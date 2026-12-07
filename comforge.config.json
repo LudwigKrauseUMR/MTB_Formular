@@ -1,46 +1,56 @@
 {
-  "checkout": {
-    "provision": []
-  },
-  "security": { 
-    "capabilities": ["pulls:create", "pulls:update", "issues:comment", "issues:create"],
-    "credentials": { "source": "env", "variable": "GITHUB_TOKEN" }
-  }
-  "completion": {
-    "markerNamespace": "mtb-formular-lifecycle",
-    "runner": {
-      "id": "agent",
-      "label": "coding agent"
-    },
-    "scheme": "mtb-formular-completion/v1"
-  },
-  "evidence": {
-    "reportDir": "comforge-reports"
-  },
-  "repository": {
-    "baseBranch": "main",
-    "name": "MTB_Formular",
-    "owner": "LudwigKrauseUMR",
-    "remote": "origin"
-  },
-  "schema": "comforge-config/v1",
-  "specification": {
-    "digestScheme": "mtb-formular-spec/v1",
-    "markerNamespace": "mtb-formular-spec",
-    "publishToolName": "comforge_spec_publish",
-    "publisherName": "MTB-Formular specifications",
-    "required": true
-  },
-  "validation": {
-    "commands": [
-      {
-        "name": "configure-validation",
-        "run": [
-          "sh",
-          "-c",
-          "echo \"configure validation.commands in comforge.config.json\" >&2; exit 1"
-        ]
+   "checkout":{
+      "provision":[
+         
+      ]
+   },
+   "security":{
+      "capabilities":[
+         "pulls:create",
+         "pulls:update",
+         "issues:comment",
+         "issues:create"
+      ],
+      "credentials":{
+         "source":"env",
+         "variable":"GITHUB_TOKEN"
       }
-    ]
-  }
+   },
+   "completion":{
+      "markerNamespace":"mtb-formular-lifecycle",
+      "runner":{
+         "id":"agent",
+         "label":"coding agent"
+      },
+      "scheme":"mtb-formular-completion/v1"
+   },
+   "evidence":{
+      "reportDir":"comforge-reports"
+   },
+   "repository":{
+      "baseBranch":"main",
+      "name":"MTB_Formular",
+      "owner":"LudwigKrauseUMR",
+      "remote":"origin"
+   },
+   "schema":"comforge-config/v1",
+   "specification":{
+      "digestScheme":"mtb-formular-spec/v1",
+      "markerNamespace":"mtb-formular-spec",
+      "publishToolName":"comforge_spec_publish",
+      "publisherName":"MTB-Formular specifications",
+      "required":true
+   },
+   "validation":{
+      "commands":[
+         {
+            "name":"configure-validation",
+            "run":[
+               "sh",
+               "-c",
+               "echo \"configure validation.commands in comforge.config.json\" >&2; exit 1"
+            ]
+         }
+      ]
+   }
 }
