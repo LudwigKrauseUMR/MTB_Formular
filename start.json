@@ -1,0 +1,21 @@
+{
+  "base": {
+    "branch": "main",
+    "remote": "origin",
+    "sha": "79047bf5d4dfb576e2223e87c9a0cf843bc7a885"
+  },
+  "branch": "agent/mtb-101",
+  "checkout": "/home/onkostar_user/MTB_Formular/MTB_Formular-agents/mtb-101",
+  "initiative": "MTB-101",
+  "primaryCheckout": {
+    "trackedChanges": 1,
+    "untouched": true,
+    "untrackedFiles": 1
+  },
+  "provisioned": [],
+  "provisioning": [],
+  "specification": {
+    "digest": "47b3e3474749eb2a0e3cc9a9dfad7014766d0573adfebe39bc33b3b0ab290dcd",
+    "issueNumber": 1
+  }
+}
