@@ -1,0 +1,177 @@
+package de.example.notes.mtbdiagnosis.domain;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
+
+/**
+ * Persistent MTB diagnosis. Field-for-field counterpart of the MV64e DTO
+ * {@code dev.pcvolkmer.mv64e.model.MtbDiagnosis} (libs/mtb64e-dto-library/dto/MtbDiagnosis.java).
+ */
+@Entity
+@Table(name = "mtb_diagnosis")
+public class MtbDiagnosis {
+
+	/** Technical primary key; the DTO's {@code id} is stored in {@link #diagnosisId}. */
+	@Id
+	@GeneratedValue
+	private Long pk;
+
+	@Column(name = "diagnosis_id", nullable = false, unique = true)
+	private String diagnosisId;
+
+	@Embedded
+	@AttributeOverrides({
+			@AttributeOverride(name = "id", column = @Column(name = "patient_id", nullable = false)),
+			@AttributeOverride(name = "display", column = @Column(name = "patient_display")),
+			@AttributeOverride(name = "system", column = @Column(name = "patient_system")),
+			@AttributeOverride(name = "type", column = @Column(name = "patient_type")) })
+	private ReferenceValue patient;
+
+	@Column(name = "recorded_on", nullable = false)
+	private LocalDate recordedOn;
+
+	@Embedded
+	@AttributeOverrides({
+			@AttributeOverride(name = "code", column = @Column(name = "icd10_code", nullable = false)),
+			@AttributeOverride(name = "display", column = @Column(name = "icd10_display")),
+			@AttributeOverride(name = "system", column = @Column(name = "icd10_system")),
+			@AttributeOverride(name = "version", column = @Column(name = "icd10_version")) })
+	private CodingValue code;
+
+	@Embedded
+	@AttributeOverrides({
+			@AttributeOverride(name = "code", column = @Column(name = "topography_code", nullable = false)),
+			@AttributeOverride(name = "display", column = @Column(name = "topography_display")),
+			@AttributeOverride(name = "system", column = @Column(name = "topography_system")),
+			@AttributeOverride(name = "version", column = @Column(name = "topography_version")) })
+	private CodingValue topography;
+
+	@ElementCollection
+	@CollectionTable(name = "mtb_diagnosis_type", joinColumns = @JoinColumn(name = "diagnosis_pk"))
+	@OrderColumn(name = "position")
+	private List<DiagnosisTypeEntry> typeHistory = new ArrayList<>();
+
+	@ElementCollection
+	@CollectionTable(name = "mtb_diagnosis_germline_code", joinColumns = @JoinColumn(name = "diagnosis_pk"))
+	@OrderColumn(name = "position")
+	private List<CodingValue> germlineCodes = new ArrayList<>();
+
+	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+	@JoinColumn(name = "diagnosis_pk")
+	@OrderColumn(name = "position")
+	private List<GradingEntry> gradingHistory = new ArrayList<>();
+
+	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+	@JoinColumn(name = "diagnosis_pk")
+	@OrderColumn(name = "position")
+	private List<StagingEntry> stagingHistory = new ArrayList<>();
+
+	@ElementCollection
+	@CollectionTable(name = "mtb_diagnosis_histology", joinColumns = @JoinColumn(name = "diagnosis_pk"))
+	@OrderColumn(name = "position")
+	private List<ReferenceValue> histology = new ArrayList<>();
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "guideline_treatment_status")
+	private GuidelineTreatmentStatusCode guidelineTreatmentStatus;
+
+	@ElementCollection
+	@CollectionTable(name = "mtb_diagnosis_note", joinColumns = @JoinColumn(name = "diagnosis_pk"))
+	@OrderColumn(name = "position")
+	@Column(name = "note", length = 4000)
+	private List<String> notes = new ArrayList<>();
+
+	public Long getPk() {
+		return pk;
+	}
+
+	public String getDiagnosisId() {
+		return diagnosisId;
+	}
+
+	public void setDiagnosisId(String diagnosisId) {
+		this.diagnosisId = diagnosisId;
+	}
+
+	public ReferenceValue getPatient() {
+		return patient;
+	}
+
+	public void setPatient(ReferenceValue patient) {
+		this.patient = patient;
+	}
+
+	public LocalDate getRecordedOn() {
+		return recordedOn;
+	}
+
+	public void setRecordedOn(LocalDate recordedOn) {
+		this.recordedOn = recordedOn;
+	}
+
+	public CodingValue getCode() {
+		return code;
+	}
+
+	public void setCode(CodingValue code) {
+		this.code = code;
+	}
+
+	public CodingValue getTopography() {
+		return topography;
+	}
+
+	public void setTopography(CodingValue topography) {
+		this.topography = topography;
+	}
+
+	public List<DiagnosisTypeEntry> getTypeHistory() {
+		return typeHistory;
+	}
+
+	public List<CodingValue> getGermlineCodes() {
+		return germlineCodes;
+	}
+
+	public List<GradingEntry> getGradingHistory() {
+		return gradingHistory;
+	}
+
+	public List<StagingEntry> getStagingHistory() {
+		return stagingHistory;
+	}
+
+	public List<ReferenceValue> getHistology() {
+		return histology;
+	}
+
+	public GuidelineTreatmentStatusCode getGuidelineTreatmentStatus() {
+		return guidelineTreatmentStatus;
+	}
+
+	public void setGuidelineTreatmentStatus(GuidelineTreatmentStatusCode guidelineTreatmentStatus) {
+		this.guidelineTreatmentStatus = guidelineTreatmentStatus;
+	}
+
+	public List<String> getNotes() {
+		return notes;
+	}
+}

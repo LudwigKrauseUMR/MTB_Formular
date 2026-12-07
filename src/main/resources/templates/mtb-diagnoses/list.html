@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Diagnoses')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+	<div th:replace="~{fragments :: flash}"></div>
+	<div class="title-row">
+		<h1>MTB diagnoses</h1>
+		<a class="button" th:href="@{/mtb-diagnoses/new}">New diagnosis</a>
+	</div>
+
+	<p th:if="${#lists.isEmpty(diagnoses)}" class="empty">No diagnoses recorded yet.</p>
+
+	<table th:unless="${#lists.isEmpty(diagnoses)}" class="table">
+		<thead>
+		<tr>
+			<th>Diagnosis ID</th>
+			<th>Patient</th>
+			<th>ICD-10</th>
+			<th>Recorded on</th>
+			<th></th>
+		</tr>
+		</thead>
+		<tbody>
+		<tr th:each="d : ${diagnoses}">
+			<td><a th:href="@{/mtb-diagnoses/{pk}(pk=${d.pk})}" th:text="${d.diagnosisId}">D-1</a></td>
+			<td th:text="${d.patientId}">P-1</td>
+			<td><code th:text="${d.icd10Code}">C34.1</code> <span th:text="${d.icd10Display}"></span></td>
+			<td th:text="${#temporals.format(d.recordedOn, 'dd.MM.yyyy')}">01.01.2026</td>
+			<td class="actions"><a th:href="@{/mtb-diagnoses/{pk}/edit(pk=${d.pk})}">Edit</a></td>
+		</tr>
+		</tbody>
+	</table>
+</main>
+</body>
+</html>
