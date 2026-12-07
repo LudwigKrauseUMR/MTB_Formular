@@ -14,6 +14,9 @@
       "credentials":{
          "source":"env",
          "variable":"GITHUB_TOKEN"
+      },
+      "authorization":{
+        "mode":"operator"
       }
    },
    "completion":{
