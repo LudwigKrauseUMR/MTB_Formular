@@ -44,16 +44,9 @@
       "publisherName":"MTB-Formular specifications",
       "required":true
    },
-   "validation":{
-      "commands":[
-         {
-            "name":"configure-validation",
-            "run":[
-               "sh",
-               "-c",
-               "echo \"configure validation.commands in comforge.config.json\" >&2; exit 1"
-            ]
-         }
-      ]
-   }
+  "validation": {
+    "commands": [
+      { "name": "build-and-test", "run": ["./mvnw", "-B", "verify"] }
+    ]
+  }   
 }
