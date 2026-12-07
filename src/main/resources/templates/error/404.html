@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Not found')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+	<h1>Not found</h1>
+	<p>The requested diagnosis does not exist.</p>
+	<p><a th:href="@{/mtb-diagnoses}">← Back to overview</a></p>
+</main>
+</body>
+</html>

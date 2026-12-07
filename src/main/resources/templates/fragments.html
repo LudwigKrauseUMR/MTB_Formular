@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:fragment="head(title)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${title} + ' · MTB Formular'">MTB Formular</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="header" class="site-header">
+	<a th:href="@{/mtb-diagnoses}" class="brand">MTB Formular</a>
+	<nav>
+		<a th:href="@{/mtb-diagnoses}">Diagnoses</a>
+		<a th:href="@{/mtb-diagnoses/new}">New diagnosis</a>
+	</nav>
+</header>
+
+<div th:fragment="flash" th:if="${message}" class="flash" role="status" th:text="${message}">Saved.</div>
+
+<!--/* Editable Coding (code, display, system, version). path is relative to the form object. */-->
+<div th:fragment="coding(path, required, removeAction)" class="row coding">
+	<label>Code<span th:if="${required}" class="req" aria-hidden="true">*</span>
+		<input type="text" th:field="*{__${path}__.code}" th:errorclass="invalid">
+		<small class="error" th:if="${#fields.hasErrors('__${path}__.code')}" th:errors="*{__${path}__.code}"></small>
+	</label>
+	<label>Display
+		<input type="text" th:field="*{__${path}__.display}">
+	</label>
+	<label>System
+		<input type="text" th:field="*{__${path}__.system}">
+	</label>
+	<label class="narrow">Version
+		<input type="text" th:field="*{__${path}__.version}">
+	</label>
+	<button th:if="${removeAction}" type="submit" name="action" th:value="${removeAction}" class="link danger"
+			formnovalidate aria-label="Remove row">Remove</button>
+</div>
+
+<!--/* Editable Reference (id, display, system, type). */-->
+<div th:fragment="reference(path, removeAction)" class="row coding">
+	<label>ID<span class="req" aria-hidden="true">*</span>
+		<input type="text" th:field="*{__${path}__.id}" th:errorclass="invalid">
+		<small class="error" th:if="${#fields.hasErrors('__${path}__.id')}" th:errors="*{__${path}__.id}"></small>
+	</label>
+	<label>Display
+		<input type="text" th:field="*{__${path}__.display}">
+	</label>
+	<label>System
+		<input type="text" th:field="*{__${path}__.system}">
+	</label>
+	<label class="narrow">Type
+		<input type="text" th:field="*{__${path}__.type}">
+	</label>
+	<button th:if="${removeAction}" type="submit" name="action" th:value="${removeAction}" class="link danger"
+			formnovalidate aria-label="Remove row">Remove</button>
+</div>
+
+<!--/* Read-only Coding. */-->
+<span th:fragment="codingText(c)" th:if="${c != null and c.code != null}">
+	<code th:text="${c.code}">C34.1</code>
+	<span th:if="${c.display}" th:text="${c.display}">display</span>
+	<small class="muted" th:if="${c.system}"
+		   th:text="${c.system} + (${c.version} ? ' (' + ${c.version} + ')' : '')">system</small>
+</span>
+
+</body>
+</html>

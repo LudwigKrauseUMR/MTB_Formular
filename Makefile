@@ -1,0 +1,2 @@
+mtbdiagnoses:
+	@echo mtbdiagnoses

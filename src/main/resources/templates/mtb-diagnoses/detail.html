@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Diagnosis ' + ${diagnosis.id})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main th:object="${diagnosis}">
+	<div th:replace="~{fragments :: flash}"></div>
+	<div class="title-row">
+		<h1>Diagnosis <span th:text="*{id}">D-1</span></h1>
+		<div class="actions">
+			<a class="button" th:href="@{/mtb-diagnoses/{pk}/edit(pk=${pk})}">Edit</a>
+			<form method="post" th:action="@{/mtb-diagnoses/{pk}/delete(pk=${pk})}"
+				  onsubmit="return confirm('Delete this diagnosis?');">
+				<button type="submit" class="danger">Delete</button>
+			</form>
+		</div>
+	</div>
+
+	<section class="card">
+		<dl class="facts">
+			<dt>Patient</dt>
+			<dd>
+				<code th:text="*{patient.id}">P-1</code>
+				<span th:text="*{patient.display}"></span>
+				<small class="muted" th:text="*{patient.system}"></small>
+				<small class="muted" th:if="*{patient.type}" th:text="'(' + *{patient.type} + ')'"></small>
+			</dd>
+			<dt>Recorded on</dt>
+			<dd th:text="*{#temporals.format(recordedOn, 'dd.MM.yyyy')}">01.01.2026</dd>
+			<dt>Diagnosis code</dt>
+			<dd th:insert="~{fragments :: codingText(*{code})}"></dd>
+			<dt>Topography</dt>
+			<dd th:insert="~{fragments :: codingText(*{topography})}"></dd>
+			<dt>Guideline treatment status</dt>
+			<dd th:text="*{guidelineTreatmentStatus} ? *{guidelineTreatmentStatus.label} : '–'">–</dd>
+		</dl>
+	</section>
+
+	<section class="card">
+		<h2>Diagnosis type history</h2>
+		<ul>
+			<li th:each="t : *{typeHistory}">
+				<span th:text="${#temporals.format(t.date, 'dd.MM.yyyy')}"></span>: <strong th:text="${t.value.label}"></strong>
+			</li>
+		</ul>
+	</section>
+
+	<section class="card">
+		<h2>Grading history</h2>
+		<p th:if="*{#lists.isEmpty(gradingHistory)}" class="muted">–</p>
+		<div th:each="g : *{gradingHistory}" class="entry-view">
+			<strong th:text="${#temporals.format(g.date, 'dd.MM.yyyy')}"></strong>
+			<ul><li th:each="c : ${g.codes}" th:insert="~{fragments :: codingText(${c})}"></li></ul>
+		</div>
+	</section>
+
+	<section class="card">
+		<h2>Staging history</h2>
+		<p th:if="*{#lists.isEmpty(stagingHistory)}" class="muted">–</p>
+		<div th:each="s : *{stagingHistory}" class="entry-view">
+			<strong th:text="${#temporals.format(s.date, 'dd.MM.yyyy')} + ' · ' + ${s.method.label}"></strong>
+			<div th:unless="${s.tnmClassification.blank}">
+				TNM:
+				<code th:text="${s.tnmClassification.tumor.code}">T1</code>
+				<code th:text="${s.tnmClassification.nodes.code}">N0</code>
+				<code th:text="${s.tnmClassification.metastasis.code}">M0</code>
+			</div>
+			<ul><li th:each="c : ${s.otherClassifications}" th:insert="~{fragments :: codingText(${c})}"></li></ul>
+		</div>
+	</section>
+
+	<section class="card">
+		<h2>Germline codes</h2>
+		<p th:if="*{#lists.isEmpty(germlineCodes)}" class="muted">–</p>
+		<ul><li th:each="c : *{germlineCodes}" th:insert="~{fragments :: codingText(${c})}"></li></ul>
+	</section>
+
+	<section class="card">
+		<h2>Histology</h2>
+		<p th:if="*{#lists.isEmpty(histology)}" class="muted">–</p>
+		<ul>
+			<li th:each="h : *{histology}">
+				<code th:text="${h.id}"></code> <span th:text="${h.display}"></span>
+				<small class="muted" th:text="${h.system}"></small>
+			</li>
+		</ul>
+	</section>
+
+	<section class="card">
+		<h2>Notes</h2>
+		<p th:if="*{#lists.isEmpty(notes)}" class="muted">–</p>
+		<p th:each="n : *{notes}" class="note" th:text="${n}"></p>
+	</section>
+
+	<p><a th:href="@{/mtb-diagnoses}">← Back to overview</a></p>
+</main>
+</body>
+</html>
