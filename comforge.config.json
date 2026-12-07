@@ -24,7 +24,7 @@
     "digestScheme": "mtb-formular-spec/v1",
     "markerNamespace": "mtb-formular-spec",
     "publishToolName": "comforge_spec_publish",
-    "publisherName": "MTB_Formular specifications",
+    "publisherName": "MTB_Formular_specifications",
     "required": true
   },
   "validation": {
