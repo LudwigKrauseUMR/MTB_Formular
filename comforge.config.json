@@ -2,6 +2,10 @@
   "checkout": {
     "provision": []
   },
+  "security": { 
+    "capabilities": ["pulls:create", "pulls:update", "issues:comment", "issues:create"],
+    "credentials": { "source": "env", "variable": "GITHUB_TOKEN" }
+  }
   "completion": {
     "markerNamespace": "mtb-formular-lifecycle",
     "runner": {
