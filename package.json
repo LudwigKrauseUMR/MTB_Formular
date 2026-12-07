@@ -1,0 +1,26 @@
+{
+  "name": "mtb_formular",
+  "version": "1.0.0",
+  "description": "This project includes code from the following projects:",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LudwigKrauseUMR/MTB_Formular.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/LudwigKrauseUMR/MTB_Formular/issues"
+  },
+  "homepage": "https://github.com/LudwigKrauseUMR/MTB_Formular#readme",
+  "devDependencies": {
+    "@comforge/cli": "0.18.0",
+    "@comforge/knowledge": "0.1.1",
+    "@comforge/mcp": "0.12.0"
+  }
+}

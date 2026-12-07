@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "comforge": {
+      "type": "stdio",
+      "command": "node_modules/.bin/comforge-mcp",
+      "args": [
+        "--repository",
+        ".",
+        "--profile",
+        "read-only",
+        "--compact-discovery",
+        "--toolset",
+        "investigation"
+      ]
+    }
+  }
+}
