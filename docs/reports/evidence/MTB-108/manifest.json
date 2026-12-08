@@ -12,9 +12,9 @@
     "path": "docs/reports/evidence/MTB-108/observations.json"
   },
   "report": {
-    "bytes": 10450,
+    "bytes": 10480,
     "path": "docs/reports/MTB-108-report.md",
-    "sha256": "73eafb36eab0b34397f5ae8ec7cec1032e44615fc4c5ba8781390141c24cf8d1"
+    "sha256": "e3e11ca35ed618d0a2bfcc702d60d18f4c309d33814a6729f02ed00ecce93edb"
   },
   "reportType": "implementation",
   "schema": "comforge-evidence-manifest/v2",

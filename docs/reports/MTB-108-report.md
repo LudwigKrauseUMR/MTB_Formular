@@ -22,7 +22,7 @@ regenerate. Everything else is the author's narrative and is not verified by any
 ## Changed behavior
 
 **What was built.** The diagnosis form now has inputs for the MV64e `Patient` DTO
-(`libs/mtb64e-dto-library/.../model/Patient.java`). They are saved in the database together with the
+(`libs/mtb64e-dto-library/src/main/java/dev/pcvolkmer/mv64e/model/Patient.java`). They are saved in the database together with the
 diagnosis. The form (`/mtb-diagnoses/new`, `/mtb-diagnoses/{pk}/edit`) and the detail page
 (`/mtb-diagnoses/{pk}`) are each one long page: **Patient** first, **Diagnosis** below. A navigation
 column on the left links to the start of every section, so you can jump instead of scrolling.
