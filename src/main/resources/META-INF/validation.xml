@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Jakarta Validation bootstrap configuration. The vendored MV64e DTOs (libs/, read-only) carry no
+  constraint annotations, so their constraints are declared in XML here instead.
+  See docs/decisions/0004-mv64e-dtos-as-form-objects.md.
+-->
+<validation-config xmlns="https://jakarta.ee/xml/ns/validation/configuration"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="https://jakarta.ee/xml/ns/validation/configuration https://jakarta.ee/xml/ns/validation/validation-configuration-3.0.xsd"
+		version="3.0">
+	<constraint-mapping>META-INF/validation/mv64e-mtb-diagnosis.xml</constraint-mapping>
+</validation-config>

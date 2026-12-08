@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Constraints for the MV64e DTOs used as form objects of the diagnosis form. They replace the
+  annotations of the former form DTOs (de.example.notes.mtbdiagnosis.dto) one to one.
+
+  Deliberately not cascaded here (checked in MtbDiagnosisFormValidator instead):
+  - MtbDiagnosis.germlineCodes: a Set, so violations would have no row index ("germlineCodes[].code");
+    the validator validates each element with its index.
+  - TumorStaging.tnmClassification: optional as a whole; T, N and M are required together.
+-->
+<constraint-mappings xmlns="https://jakarta.ee/xml/ns/validation/mapping"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="https://jakarta.ee/xml/ns/validation/mapping https://jakarta.ee/xml/ns/validation/validation-mapping-3.0.xsd"
+		version="3.0">
+
+	<default-package>dev.pcvolkmer.mv64e.model</default-package>
+
+	<bean class="MtbDiagnosis">
+		<field name="id">
+			<constraint annotation="jakarta.validation.constraints.NotBlank">
+				<message>Diagnosis ID is required</message>
+			</constraint>
+			<constraint annotation="jakarta.validation.constraints.Size">
+				<element name="max">255</element>
+			</constraint>
+		</field>
+		<field name="patient">
+			<valid/>
+			<constraint annotation="jakarta.validation.constraints.NotNull"/>
+		</field>
+		<field name="recordedOn">
+			<constraint annotation="jakarta.validation.constraints.NotNull">
+				<message>Recorded on is required</message>
+			</constraint>
+			<constraint annotation="jakarta.validation.constraints.PastOrPresent">
+				<message>Recorded on must not be in the future</message>
+			</constraint>
+		</field>
+		<field name="code">
+			<valid/>
+			<constraint annotation="jakarta.validation.constraints.NotNull"/>
+		</field>
+		<field name="topography">
+			<valid/>
+			<constraint annotation="jakarta.validation.constraints.NotNull"/>
+		</field>
+		<field name="type">
+			<valid/>
+			<constraint annotation="jakarta.validation.constraints.NotNull"/>
+		</field>
+		<field name="grading">
+			<valid/>
+		</field>
+		<field name="staging">
+			<valid/>
+		</field>
+		<field name="histology">
+			<container-element-type>
+				<valid/>
+			</container-element-type>
+		</field>
+		<field name="notes">
+			<container-element-type>
+				<constraint annotation="jakarta.validation.constraints.Size">
+					<element name="max">4000</element>
+				</constraint>
+			</container-element-type>
+		</field>
+	</bean>
+
+	<bean class="Coding">
+		<field name="code">
+			<constraint annotation="jakarta.validation.constraints.NotBlank">
+				<message>Code is required</message>
+			</constraint>
+			<constraint annotation="jakarta.validation.constraints.Size">
+				<element name="max">255</element>
+			</constraint>
+		</field>
+		<field name="display">
+			<constraint annotation="jakarta.validation.constraints.Size">
+				<element name="max">255</element>
+			</constraint>
+		</field>
+		<field name="system">
+			<constraint annotation="jakarta.validation.constraints.Size">
+				<element name="max">255</element>
+			</constraint>
+		</field>
+		<field name="version">
+			<constraint annotation="jakarta.validation.constraints.Size">
+				<element name="max">255</element>
+			</constraint>
+		</field>
+	</bean>
+
+	<bean class="Reference">
+		<field name="id">
+			<constraint annotation="jakarta.validation.constraints.NotBlank">
+				<message>ID is required</message>
+			</constraint>
+			<constraint annotation="jakarta.validation.constraints.Size">
+				<element name="max">255</element>
+			</constraint>
+		</field>
+		<field name="display">
+			<constraint annotation="jakarta.validation.constraints.Size">
+				<element name="max">255</element>
+			</constraint>
+		</field>
+		<field name="system">
+			<constraint annotation="jakarta.validation.constraints.Size">
+				<element name="max">255</element>
+			</constraint>
+		</field>
+		<field name="type">
+			<constraint annotation="jakarta.validation.constraints.Size">
+				<element name="max">255</element>
+			</constraint>
+		</field>
+	</bean>
+
+	<bean class="MtbDiagnosisType">
+		<field name="history">
+			<container-element-type>
+				<valid/>
+			</container-element-type>
+			<constraint annotation="jakarta.validation.constraints.NotEmpty">
+				<message>At least one diagnosis type entry is required</message>
+			</constraint>
+		</field>
+	</bean>
+
+	<bean class="MtbDiagnosisTypeHistoryInner">
+		<field name="value">
+			<valid/>
+			<constraint annotation="jakarta.validation.constraints.NotNull">
+				<message>Type is required</message>
+			</constraint>
+		</field>
+		<field name="date">
+			<constraint annotation="jakarta.validation.constraints.NotNull">
+				<message>Date is required</message>
+			</constraint>
+		</field>
+	</bean>
+
+	<bean class="MtbDiagnosisTypeCoding">
+		<field name="code">
+			<constraint annotation="jakarta.validation.constraints.NotNull">
+				<message>Type is required</message>
+			</constraint>
+		</field>
+	</bean>
+
+	<bean class="MtbDiagnosisGrading">
+		<field name="history">
+			<container-element-type>
+				<valid/>
+			</container-element-type>
+		</field>
+	</bean>
+
+	<bean class="TumorGrading">
+		<field name="date">
+			<constraint annotation="jakarta.validation.constraints.NotNull">
+				<message>Date is required</message>
+			</constraint>
+		</field>
+		<field name="codes">
+			<container-element-type>
+				<valid/>
+			</container-element-type>
+			<constraint annotation="jakarta.validation.constraints.NotEmpty">
+				<message>At least one grading code is required</message>
+			</constraint>
+		</field>
+	</bean>
+
+	<bean class="MtbDiagnosisStaging">
+		<field name="history">
+			<container-element-type>
+				<valid/>
+			</container-element-type>
+		</field>
+	</bean>
+
+	<bean class="TumorStaging">
+		<field name="date">
+			<constraint annotation="jakarta.validation.constraints.NotNull">
+				<message>Date is required</message>
+			</constraint>
+		</field>
+		<field name="method">
+			<valid/>
+			<constraint annotation="jakarta.validation.constraints.NotNull">
+				<message>Method is required</message>
+			</constraint>
+		</field>
+		<field name="otherClassifications">
+			<container-element-type>
+				<valid/>
+			</container-element-type>
+		</field>
+	</bean>
+
+	<bean class="TumorStagingMethodCoding">
+		<field name="code">
+			<constraint annotation="jakarta.validation.constraints.NotNull">
+				<message>Method is required</message>
+			</constraint>
+		</field>
+	</bean>
+</constraint-mappings>

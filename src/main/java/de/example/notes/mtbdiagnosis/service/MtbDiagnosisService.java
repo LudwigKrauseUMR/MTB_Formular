@@ -1,16 +1,16 @@
 package de.example.notes.mtbdiagnosis.service;
 
-import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import de.example.notes.mtbdiagnosis.domain.MtbDiagnosis;
-import de.example.notes.mtbdiagnosis.dto.MtbDiagnosisForm;
-import de.example.notes.mtbdiagnosis.dto.MtbDiagnosisSummary;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
 
+/** Stores and reads diagnoses; callers work with the MV64e DTO {@link dev.pcvolkmer.mv64e.model.MtbDiagnosis}. */
 @Service
 @Transactional
 public class MtbDiagnosisService {
@@ -24,37 +24,38 @@ public class MtbDiagnosisService {
 		this.mapper = mapper;
 	}
 
+	/** All diagnoses, newest first, keyed by their technical key (used in URLs). */
 	@Transactional(readOnly = true)
-	public List<MtbDiagnosisSummary> findAll() {
-		return repository.findAll(Sort.by(Sort.Direction.DESC, "recordedOn", "pk"))
-			.stream()
-			.map(mapper::toSummary)
-			.toList();
+	public Map<Long, dev.pcvolkmer.mv64e.model.MtbDiagnosis> findAll() {
+		Map<Long, dev.pcvolkmer.mv64e.model.MtbDiagnosis> result = new LinkedHashMap<>();
+		repository.findAll(Sort.by(Sort.Direction.DESC, "recordedOn", "pk"))
+			.forEach(entity -> result.put(entity.getPk(), mapper.toDto(entity)));
+		return result;
 	}
 
 	@Transactional(readOnly = true)
-	public MtbDiagnosisForm get(Long pk) {
-		return mapper.toForm(load(pk));
+	public dev.pcvolkmer.mv64e.model.MtbDiagnosis get(Long pk) {
+		return mapper.toDto(load(pk));
 	}
 
 	/** Stores a new diagnosis and returns its technical key. */
-	public Long create(MtbDiagnosisForm form) {
-		String diagnosisId = form.getId().strip();
+	public Long create(dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
+		String diagnosisId = diagnosis.getId().strip();
 		if (repository.existsByDiagnosisId(diagnosisId)) {
 			throw new DuplicateDiagnosisIdException(diagnosisId);
 		}
 		MtbDiagnosis entity = new MtbDiagnosis();
-		mapper.copyToEntity(form, entity);
+		mapper.copyToEntity(diagnosis, entity);
 		return repository.save(entity).getPk();
 	}
 
-	public void update(Long pk, MtbDiagnosisForm form) {
+	public void update(Long pk, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
 		MtbDiagnosis entity = load(pk);
-		String diagnosisId = form.getId().strip();
+		String diagnosisId = diagnosis.getId().strip();
 		if (repository.existsByDiagnosisIdAndPkNot(diagnosisId, pk)) {
 			throw new DuplicateDiagnosisIdException(diagnosisId);
 		}
-		mapper.copyToEntity(form, entity);
+		mapper.copyToEntity(diagnosis, entity);
 	}
 
 	public void delete(Long pk) {
