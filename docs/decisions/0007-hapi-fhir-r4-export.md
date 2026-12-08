@@ -38,4 +38,6 @@ and an XML export, explicitly without validation. An earlier attempt (MTB-107) w
 - Validation (HL7 validator / HAPI `hapi-fhir-validation` with the MII packages) can be added on top of
   these objects later; the mapping will need adjustments then (e.g. non-URI coding systems such as
   `UICC`, required profile elements).
-- HAPI adds ~20 MB of dependencies; `FhirContext` start-up costs a few seconds on first use.
+- HAPI's own jars are about 17 MB; transitively it also brings Guava, Saxon-HE, ICU4J, Apache Jena,
+  commons-* and OpenTelemetry API, so the application archive grows considerably. Creating the
+  `FhirContext` takes a few seconds (once, at start-up).
