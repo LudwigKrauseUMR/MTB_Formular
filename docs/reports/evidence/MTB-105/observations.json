@@ -1,0 +1,225 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-105",
+  "initiative": "MTB-105",
+  "issueNumber": 8,
+  "specification": {
+    "digest": "0cad5cb2713a65d0e7d043ed0819fa9c8103ef9d1aed39f9967ef5995a2b9905",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "6f666c094d6664fb9d55ea708e36801b443c0128"
+  },
+  "candidate": {
+    "commit": "75aead9feb5df56cf9b6a1b0a7e7ad6523e92d00",
+    "tree": "5956714ffe226c2236fa197655b0d124e540baef"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "README.md",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 1
+      },
+      {
+        "path": "docs/decisions/0004-mv64e-dtos-as-form-objects.md",
+        "change": "added",
+        "additions": 50,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/CodingForm.java",
+        "change": "deleted",
+        "additions": 0,
+        "deletions": 76
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/GradingEntryForm.java",
+        "change": "deleted",
+        "additions": 0,
+        "deletions": 39
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/MtbDiagnosisForm.java",
+        "change": "deleted",
+        "additions": 0,
+        "deletions": 172
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/MtbDiagnosisSummary.java",
+        "change": "deleted",
+        "additions": 0,
+        "deletions": 8
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/ReferenceForm.java",
+        "change": "deleted",
+        "additions": 0,
+        "deletions": 63
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/StagingEntryForm.java",
+        "change": "deleted",
+        "additions": 0,
+        "deletions": 60
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/TnmForm.java",
+        "change": "deleted",
+        "additions": 0,
+        "deletions": 42
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/TypeEntryForm.java",
+        "change": "deleted",
+        "additions": 0,
+        "deletions": 43
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisMapper.java",
+        "change": "modified",
+        "additions": 146,
+        "deletions": 79
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisService.java",
+        "change": "modified",
+        "additions": 17,
+        "deletions": 16
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/DiagnosisFormSupport.java",
+        "change": "added",
+        "additions": 154,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/FormRowActions.java",
+        "change": "modified",
+        "additions": 40,
+        "deletions": 30
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/GermlineCodesBinding.java",
+        "change": "added",
+        "additions": 77,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisController.java",
+        "change": "modified",
+        "additions": 104,
+        "deletions": 29
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisFormValidator.java",
+        "change": "modified",
+        "additions": 44,
+        "deletions": 14
+      },
+      {
+        "path": "src/main/resources/META-INF/validation.xml",
+        "change": "added",
+        "additions": 12,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/META-INF/validation/mv64e-mtb-diagnosis.xml",
+        "change": "added",
+        "additions": 214,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/detail.html",
+        "change": "modified",
+        "additions": 12,
+        "deletions": 12
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/form.html",
+        "change": "modified",
+        "additions": 31,
+        "deletions": 30
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/list.html",
+        "change": "modified",
+        "additions": 7,
+        "deletions": 7
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/TestData.java",
+        "change": "modified",
+        "additions": 58,
+        "deletions": 38
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisServiceTest.java",
+        "change": "modified",
+        "additions": 62,
+        "deletions": 52
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 221,
+        "deletions": 58
+      }
+    ],
+    "count": 25,
+    "additions": 1254,
+    "deletions": 869,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-08T09:58:54.724Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 224619
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10744
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 1866
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
