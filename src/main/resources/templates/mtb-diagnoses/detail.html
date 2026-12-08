@@ -15,6 +15,7 @@
 			<li><a href="#type-history">Type history</a></li>
 			<li><a href="#grading">Grading</a></li>
 			<li><a href="#staging">Staging</a></li>
+			<li><a href="#tumorausbreitung">Tumorausbreitung</a></li>
 			<li><a href="#germline">Germline codes</a></li>
 			<li><a href="#histology">Histology</a></li>
 			<li><a href="#notes">Notes</a></li>
@@ -112,6 +113,19 @@
 			</div>
 			<ul><li th:each="c : ${s.otherClassifications}" th:insert="~{fragments :: codingText(${c})}"></li></ul>
 		</div>
+	</section>
+
+	<section class="card" id="tumorausbreitung">
+		<h2>Tumorausbreitung</h2>
+		<p class="muted">MII Kerndatensatz Molekulares Tumorboard 2026.0.1, not part of MV64e.</p>
+		<dl class="facts">
+			<th:block th:each="t : ${ {tumorausbreitung.erstdiagnose, tumorausbreitung.molekularesTumorboard} }">
+				<dt th:text="${t.zeitpunkt.label}">Tumorausbreitung Erstdiagnose</dt>
+				<dd th:if="${t.empty}" class="muted">–</dd>
+				<dd th:unless="${t.empty}" th:text="${t.wert.display} + ' (SNOMED ' + ${t.wert.snomedCode} + ') · '
+						+ ${#temporals.format(t.datum, 'dd.MM.yyyy')}">Metastases · 01.02.2026</dd>
+			</th:block>
+		</dl>
 	</section>
 
 	<section class="card" id="germline">

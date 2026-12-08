@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Condition;
 import org.hl7.fhir.r4.model.Patient;
+import org.hl7.fhir.r4.model.Observation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,10 @@ import ca.uhn.fhir.context.FhirContext;
 import de.example.notes.mtbdiagnosis.TestData;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungZeitpunkt;
 
 /** Export from the real H2 database; the XML is parsed back with HAPI FHIR. */
 @SpringBootTest
@@ -45,7 +50,8 @@ class MtbFhirExportServiceTest {
 
 	@Test
 	void exportsPatientAndDiagnosisAsCollectionBundle() {
-		Long pk = service.create(TestData.fullPatient("P-1"), TestData.fullDiagnosis("ignored"));
+		Long pk = service.create(TestData.fullPatient("P-1"), TestData.fullDiagnosis("ignored"),
+				new MiiDiagnoseTumorausbreitung());
 		String diagnosisId = service.get(pk).getId();
 
 		FhirXmlExport result = export.exportXml(pk);
@@ -73,7 +79,8 @@ class MtbFhirExportServiceTest {
 
 	@Test
 	void diagnosisWithoutStoredPatientDataStillExports() {
-		Long pk = service.create(new dev.pcvolkmer.mv64e.model.Patient().id("P-2"), new dev.pcvolkmer.mv64e.model.MtbDiagnosis());
+		Long pk = service.create(new dev.pcvolkmer.mv64e.model.Patient().id("P-2"), new dev.pcvolkmer.mv64e.model.MtbDiagnosis(),
+				new MiiDiagnoseTumorausbreitung());
 
 		Bundle bundle = export.toBundle(pk);
 
@@ -85,5 +92,29 @@ class MtbFhirExportServiceTest {
 	@Test
 	void unknownDiagnosisIsNotFound() {
 		assertThatThrownBy(() -> export.exportXml(-1L)).isInstanceOf(MtbDiagnosisNotFoundException.class);
+	}
+
+	@Test
+	void exportsTumorausbreitungAsObservationsReferencedFromConditionStage() {
+		MiiDiagnoseTumorausbreitung given = new MiiDiagnoseTumorausbreitung(
+				new MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt.ERSTDIAGNOSE, java.time.LocalDate.of(2025, 6, 1),
+						MiiTumorausbreitungWert.LOCAL_TUMOR_SPREAD),
+				new MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt.MOLEKULARES_TUMORBOARD));
+		Long pk = service.create(TestData.fullPatient("P-3"), TestData.fullDiagnosis("x"), given);
+
+		String xml = new String(export.exportXml(pk).content(), StandardCharsets.UTF_8);
+		Bundle bundle = fhirContext.newXmlParser().parseResource(Bundle.class, xml);
+
+		assertThat(bundle.getEntry()).as("patient, condition, one observation (MTB time point is empty)").hasSize(3);
+		Condition condition = (Condition) bundle.getEntry().get(1).getResource();
+		Observation observation = (Observation) bundle.getEntry().get(2).getResource();
+		String observationUrl = bundle.getEntry().get(2).getFullUrl();
+		assertThat(condition.getStage()).filteredOn(s -> "C19251".equals(s.getType().getCodingFirstRep().getCode()))
+			.singleElement()
+			.satisfies(s -> assertThat(s.getAssessmentFirstRep().getReference()).isEqualTo(observationUrl));
+		assertThat(observation.getSubject().getReference()).isEqualTo(bundle.getEntry().get(0).getFullUrl());
+		assertThat(observation.getCategoryFirstRep().getCodingFirstRep().getCode()).isEqualTo("473302008");
+		assertThat(observation.getValueCodeableConcept().getCodingFirstRep().getCode()).isEqualTo("255127006");
+		assertThat(observation.getEffectiveDateTimeType().getValueAsString()).isEqualTo("2025-06-01");
 	}
 }

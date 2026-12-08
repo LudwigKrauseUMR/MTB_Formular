@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import de.example.notes.mtbdiagnosis.domain.MtbDiagnosis;
 import de.example.notes.mtbdiagnosis.domain.MtbPatient;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
 import dev.pcvolkmer.mv64e.model.Patient;
@@ -37,12 +38,15 @@ public class MtbDiagnosisService {
 
 	private final MtbPatientMapper patientMapper;
 
+	private final MiiTumorausbreitungMapper tumorausbreitungMapper;
+
 	public MtbDiagnosisService(MtbDiagnosisRepository repository, MtbPatientRepository patients,
-			MtbDiagnosisMapper mapper, MtbPatientMapper patientMapper) {
+			MtbDiagnosisMapper mapper, MtbPatientMapper patientMapper, MiiTumorausbreitungMapper tumorausbreitungMapper) {
 		this.repository = repository;
 		this.patients = patients;
 		this.mapper = mapper;
 		this.patientMapper = patientMapper;
+		this.tumorausbreitungMapper = tumorausbreitungMapper;
 	}
 
 	/** All diagnoses, newest first, keyed by their technical key (used in URLs). */
@@ -57,6 +61,12 @@ public class MtbDiagnosisService {
 	@Transactional(readOnly = true)
 	public dev.pcvolkmer.mv64e.model.MtbDiagnosis get(Long pk) {
 		return mapper.toDto(load(pk));
+	}
+
+	/** The MII Tumorausbreitungen of diagnosis {@code pk} (empty objects where none is stored). */
+	@Transactional(readOnly = true)
+	public MiiDiagnoseTumorausbreitung getTumorausbreitung(Long pk) {
+		return tumorausbreitungMapper.toDto(load(pk));
 	}
 
 	/**
@@ -76,20 +86,27 @@ public class MtbDiagnosisService {
 	 * is generated here (a random UUID); an ID in {@code diagnosis} is ignored. The diagnosis refers to
 	 * {@code patient} by its ID.
 	 */
-	public Long create(Patient patient, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
+	public Long create(Patient patient, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis,
+			MiiDiagnoseTumorausbreitung tumorausbreitung) {
 		savePatient(patient, diagnosis);
 		MtbDiagnosis entity = new MtbDiagnosis();
 		entity.setDiagnosisId(UUID.randomUUID().toString());
 		mapper.copyToEntity(diagnosis, entity);
+		tumorausbreitungMapper.copyToEntity(tumorausbreitung, entity);
 		return repository.save(entity).getPk();
 	}
 
-	/** Replaces the values of a stored diagnosis and its patient; the diagnosis ID never changes. */
-	public void update(Long pk, Patient patient, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
+	/**
+	 * Replaces the values of a stored diagnosis, its patient and its Tumorausbreitungen; the diagnosis ID never
+	 * changes.
+	 */
+	public void update(Long pk, Patient patient, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis,
+			MiiDiagnoseTumorausbreitung tumorausbreitung) {
 		MtbDiagnosis entity = load(pk);
 		String previousPatientId = entity.getPatient() == null ? null : entity.getPatient().getId();
 		savePatient(patient, diagnosis);
 		mapper.copyToEntity(diagnosis, entity);
+		tumorausbreitungMapper.copyToEntity(tumorausbreitung, entity);
 		repository.flush();
 		deletePatientIfUnused(previousPatientId);
 	}

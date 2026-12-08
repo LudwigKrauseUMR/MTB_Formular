@@ -4,6 +4,7 @@ import java.time.LocalDate;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.PastOrPresent;
 
 /**
@@ -51,6 +52,15 @@ public class MiiTumorausbreitung {
 
 	public void setWert(MiiTumorausbreitungWert wert) {
 		this.wert = wert;
+	}
+
+	/**
+	 * The profile requires both {@code effective[x]} and {@code value[x]} (1..1): either both are given or
+	 * neither.
+	 */
+	@AssertTrue(message = "Enter both date and Tumorausbreitung, or neither")
+	public boolean isComplete() {
+		return (datum == null) == (wert == null);
 	}
 
 	/** Nothing entered. */

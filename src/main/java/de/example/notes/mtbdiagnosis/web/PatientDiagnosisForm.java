@@ -1,5 +1,6 @@
 package de.example.notes.mtbdiagnosis.web;
 
+import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.Patient;
 import jakarta.validation.Valid;
@@ -8,6 +9,8 @@ import jakarta.validation.Valid;
  * The object behind the diagnosis form (MTB-108): the patient on top, the diagnosis below. Both parts
  * are the MV64e DTOs themselves; form inputs are named {@code patient.*} and {@code diagnosis.*}.
  * Validation cascades into both (constraints in {@code META-INF/validation/mv64e-mtb-diagnosis.xml}).
+ * Since MTB-110 the form also holds the diagnosis' Tumorausbreitungen ({@code tumorausbreitung.*}),
+ * which are MII DTOs of our own ({@code dto.mii}), not MV64e.
  */
 public class PatientDiagnosisForm {
 
@@ -17,13 +20,17 @@ public class PatientDiagnosisForm {
 	@Valid
 	private MtbDiagnosis diagnosis;
 
+	@Valid
+	private MiiDiagnoseTumorausbreitung tumorausbreitung;
+
 	public PatientDiagnosisForm() {
-		this(new Patient(), new MtbDiagnosis());
+		this(new Patient(), new MtbDiagnosis(), new MiiDiagnoseTumorausbreitung());
 	}
 
-	public PatientDiagnosisForm(Patient patient, MtbDiagnosis diagnosis) {
+	public PatientDiagnosisForm(Patient patient, MtbDiagnosis diagnosis, MiiDiagnoseTumorausbreitung tumorausbreitung) {
 		this.patient = patient;
 		this.diagnosis = diagnosis;
+		this.tumorausbreitung = tumorausbreitung;
 	}
 
 	public Patient getPatient() {
@@ -40,5 +47,13 @@ public class PatientDiagnosisForm {
 
 	public void setDiagnosis(MtbDiagnosis diagnosis) {
 		this.diagnosis = diagnosis;
+	}
+
+	public MiiDiagnoseTumorausbreitung getTumorausbreitung() {
+		return tumorausbreitung;
+	}
+
+	public void setTumorausbreitung(MiiDiagnoseTumorausbreitung tumorausbreitung) {
+		this.tumorausbreitung = tumorausbreitung;
 	}
 }
