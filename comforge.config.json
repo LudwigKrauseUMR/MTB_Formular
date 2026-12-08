@@ -1,52 +1,61 @@
 {
-   "checkout":{
-      "provision":[
-
-      ]
-   },
-   "security":{
-      "capabilities":[
-         "pulls:create",
-         "pulls:update",
-         "issues:comment",
-         "issues:create"
-      ],
-      "credentials":{
-         "source":"env",
-         "variable":"GITHUB_TOKEN"
-      },
-      "authorization":{
-        "mode":"operator"
-      }
-   },
-   "completion":{
-      "markerNamespace":"mtb-formular-lifecycle",
-      "runner":{
-         "id":"agent",
-         "label":"coding agent"
-      },
-      "scheme":"mtb-formular-completion/v1"
-   },
-   "evidence":{
-      "reportDir":"docs/reports"
-   },
-   "repository":{
-      "baseBranch":"main",
-      "name":"MTB_Formular",
-      "owner":"LudwigKrauseUMR",
-      "remote":"origin"
-   },
-   "schema":"comforge-config/v1",
-   "specification":{
-      "digestScheme":"mtb-formular-spec/v1",
-      "markerNamespace":"mtb-formular-spec",
-      "publishToolName":"comforge_spec_publish",
-      "publisherName":"MTB-Formular specifications",
-      "required":true
-   },
+  "schema": "comforge-config/v1",
+  "repository": {
+    "owner": "LudwigKrauseUMR",
+    "name": "MTB_Formular",
+    "baseBranch": "main",
+    "remote": "origin"
+  },
+  "tickets": {
+    "pattern": "^MTB-[0-9]{3,}$",
+    "branchPrefix": "agent/"
+  },
+  "commits": {
+    "trailer": "Ticket"
+  },
+  "checkout": {
+    "provision": [
+      ["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"]
+    ]
+  },
   "validation": {
     "commands": [
-      { "name": "build-and-test", "run": ["./mvnw", "-B", "verify"] }
-    ]
-  }   
+      { "name": "build-and-test", "run": ["./mvnw", "-B", "verify"] },
+      { "name": "hygiene", "run": ["npx", "--no-install", "comforge", "hygiene", "validate"] }
+    ],
+    "timeoutSeconds": 1800
+  },
+  "verification": {
+    "security": { "policy": "comforge.security.json" }
+  },
+  "specification": {
+    "required": true,
+    "digestScheme": "mtb-formular-spec/v1",
+    "markerNamespace": "mtb-formular-spec",
+    "publisherName": "MTB-Formular specifications",
+    "publishToolName": "comforge_spec_publish"
+  },
+  "completion": {
+    "scheme": "mtb-formular-completion/v1",
+    "markerNamespace": "mtb-formular-lifecycle",
+    "runner": { "id": "claude-code", "label": "Claude Code" }
+  },
+  "evidence": {
+    "reportDir": "docs/reports"
+  },
+  "cleanup": {
+    "fastForwardPrimary": true,
+    "deleteLocalBranch": true
+  },
+  "security": {
+    "capabilities": [
+      "pulls:create",
+      "pulls:update",
+      "issues:comment",
+      "issues:create",
+      "issues:update"
+    ],
+    "authorization": { "mode": "operator" },
+    "credentials": { "source": "env", "variable": "GITHUB_TOKEN" }
+  }
 }

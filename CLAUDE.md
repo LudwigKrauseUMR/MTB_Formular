@@ -1,0 +1,49 @@
+# Project: MTB_Formular (Spring Boot 4.2, Java 21, Maven, Thymeleaf, H2)
+
+Web forms to enter MV64e MTB data and store it in H2. Owner: LudwigKrauseUMR.
+
+## How work happens here
+
+All code changes go through Comforge tickets (`MTB-<number>`). The owner writes the specification
+and accepts or declines the pull request. You do everything in between, using the
+`mtb-iteration` skill (`.claude/skills/mtb-iteration/SKILL.md`): adopt or publish the spec, start
+the ticket, implement, verify, write the report, deliver the pull request.
+
+Standing authorization from the owner: for a ticket the owner asked you to implement in this
+session, you may run the `--execute` step of `comforge spec adopt`, `comforge spec publish`,
+`comforge deliver` and `comforge cleanup` without asking again. You never merge, approve, close
+issues, or push to `main`. Everything else that writes to GitHub: ask first.
+
+Run every `comforge` command from the primary clone (this directory) as
+`npx comforge <command> --agent`. Code, commits and reports go in the ticket's checkout
+(`../MTB_Formular-agents/mtb-<number>`), never in the primary clone.
+
+## Code rules (enforced by src/test/java/de/example/notes/ArchitectureTest.java)
+
+- Per feature package `de.example.notes.<feature>`: `web` (controllers, validators) → `service`
+  (transactions, mapping) → `repository` (Spring Data) → `domain` (JPA entities). `dto` holds
+  form/view objects, used only by `web` and `service`.
+- Entities (`@Entity`, `@Embeddable`) never reach `web` or `dto`.
+- Constructor injection only; no `System.out`, no `java.util.logging`, no generic exceptions.
+- The MV64e DTOs (`dev.pcvolkmer.mv64e.model`, in `libs/`) are vendored and read-only. Use them,
+  never edit them. Put adaptations (binding, validation, mapping) in our own code.
+- Validate input with jakarta.validation; return proper HTTP status codes.
+- Every endpoint gets a test (`@WebMvcTest` or `@SpringBootTest` + MockMvc).
+- Dependencies: only through pom.xml, and say why in the report. Only `./mvnw`, never `mvn`.
+
+## Owner-controlled files (a ticket that changes them fails `comforge verify`)
+
+`comforge.*.json`, `CLAUDE.md`, `.claude/**`, `.mcp.json`, `package.json`, `package-lock.json`,
+`.github/**`, `libs/**`, `src/test/java/de/example/notes/ArchitectureTest.java`.
+If the specification cannot be done without changing one of them, stop and tell the owner.
+
+## Commands
+
+- Build and test: `./mvnw -B verify` (compiles, runs all tests including ArchitectureTest)
+- Run: `./mvnw spring-boot:run` (port 8080, H2 console at /h2-console)
+- Knowledge: `npx comforge knowledge search "<topic>" --agent` before design decisions; cite only
+  results marked committed.
+
+## Commits
+
+Every commit message ends with a blank line and `Ticket: MTB-<number>`.

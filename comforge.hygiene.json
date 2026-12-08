@@ -1,0 +1,36 @@
+{
+  "schema": "comforge-hygiene-policy/v1",
+  "files": { "ignoreDirectories": ["node_modules", ".git", "target", "data", ".comforge-work"] },
+  "pathSets": {
+    "required": [
+      { "path": "libs/mtb64e-dto-library/LICENSE.txt", "reason": "MIT license of the vendored MV64e DTOs must ship with them" },
+      { "path": "libs/mtb64e-dto-library/README.MD", "reason": "provenance (source, version, commit) of the vendored DTOs" },
+      { "path": "src/test/java/de/example/notes/ArchitectureTest.java", "reason": "architecture rules run in ./mvnw verify" },
+      { "path": "CLAUDE.md", "reason": "agent instructions and the iteration workflow" }
+    ]
+  },
+  "rules": [
+    {
+      "id": "required-files",
+      "type": "path-exists",
+      "severity": "error",
+      "set": "required",
+      "remediation": "Restore the file; only the owner removes it, on main."
+    },
+    {
+      "id": "doc-references",
+      "type": "reference-integrity",
+      "severity": "error",
+      "sources": ["README.md", "docs/**/*.md"],
+      "references": { "prefixes": ["src", "libs", "docs"], "extensions": ["java", "html", "md", "properties", "json", "css"] },
+      "remediation": "A document names a file that does not exist: fix the path or the document."
+    },
+    {
+      "id": "large-files",
+      "type": "large-file",
+      "severity": "error",
+      "maxBytes": 1000000,
+      "remediation": "Do not commit large binaries; attach evidence to the pull request instead."
+    }
+  ]
+}

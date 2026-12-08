@@ -13,7 +13,7 @@ This project includes code from the following projects:
 # MTB diagnosis form
 
 A server-rendered (Spring MVC + Thymeleaf) web form to enter the fields of the MV64e DTO
-`MtbDiagnosis` (`libs/mtb64e-dto-library/dto/MtbDiagnosis.java`) and store them in H2.
+`MtbDiagnosis` (`libs/mtb64e-dto-library/src/main/java/dev/pcvolkmer/mv64e/model/MtbDiagnosis.java`) and store them in H2.
 
 Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects to `/mtb-diagnoses`).
 

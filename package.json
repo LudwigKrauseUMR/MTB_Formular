@@ -19,8 +19,9 @@
   },
   "homepage": "https://github.com/LudwigKrauseUMR/MTB_Formular#readme",
   "devDependencies": {
-    "@comforge/cli": "0.18.0",
-    "@comforge/knowledge": "0.1.1",
-    "@comforge/mcp": "0.12.0"
+    "@comforge/cli": "0.18.2",
+    "@comforge/knowledge": "0.1.2",
+    "@comforge/mcp": "0.12.2",
+    "@comforge/validation": "0.4.0"
   }
 }

@@ -1,0 +1,38 @@
+{
+  "schema": "comforge-security-policy/v1",
+  "rules": [
+    { "id": "agent", "type": "agent-permissions", "action": "deny" },
+    { "id": "mcp", "type": "mcp-servers", "action": "deny" },
+    { "id": "manifest", "type": "package-manifest", "action": "deny" },
+    { "id": "secrets", "type": "secrets", "action": "deny" },
+    { "id": "instructions", "type": "instruction-signals", "action": "warn" },
+    {
+      "id": "owner-files",
+      "type": "protected-path",
+      "action": "deny",
+      "paths": [
+        "comforge.config.json",
+        "comforge.security.json",
+        "comforge.hygiene.json",
+        "CLAUDE.md",
+        ".claude/**",
+        ".mcp.json",
+        "package.json",
+        "package-lock.json",
+        ".github/**"
+      ]
+    },
+    {
+      "id": "architecture-rules",
+      "type": "protected-path",
+      "action": "deny",
+      "paths": ["src/test/java/de/example/notes/ArchitectureTest.java"]
+    },
+    {
+      "id": "vendored-dtos",
+      "type": "protected-path",
+      "action": "deny",
+      "paths": ["libs/**"]
+    }
+  ]
+}

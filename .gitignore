@@ -33,3 +33,9 @@ build/
 .vscode/
 node_modules/
 data/
+
+### Comforge working files (plans, results) ###
+.comforge-work/
+result.json
+spec.json
+start.json

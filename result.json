@@ -1,6 +1,0 @@
-{ "contract": "mtb-formular-completion/v1", "issueType": "implementation", "outcome": "completed",
-  "sourceRevision": "d75b0a64428c26596cb7a74f10f3dd31718ed6e2", "execution": { "runner": "agent", "model": "none" },
-  "summary": "MtbDiagnose GUI, DTO H2 database,  spring boot, thymeleaf", "sections": { "changed_behavior": "first webapp MTB" },
-  "findings": [], "changedArtifacts": [], "evidence": [],
-  "validation": [{ "gate": "test", "command": "./mvnw -B verify", "status": "PASS" }],
-  "limitations": [], "nextSteps": [] }
