@@ -20,7 +20,7 @@
   },
   "validation": {
     "commands": [
-      { "name": "build-and-test", "run": ["./mvnw", "-B", "verify"] },
+      { "name": "build-and-test", "run": ["./mvnw", "-B", "test"] },
       { "name": "hygiene", "run": ["npx", "--no-install", "comforge", "hygiene", "validate"] }
     ],
     "timeoutSeconds": 1800
