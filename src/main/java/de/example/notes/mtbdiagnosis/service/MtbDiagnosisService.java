@@ -9,20 +9,40 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import de.example.notes.mtbdiagnosis.domain.MtbDiagnosis;
+import de.example.notes.mtbdiagnosis.domain.MtbPatient;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
+import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
+import dev.pcvolkmer.mv64e.model.Patient;
+import dev.pcvolkmer.mv64e.model.Reference;
 
-/** Stores and reads diagnoses; callers work with the MV64e DTO {@link dev.pcvolkmer.mv64e.model.MtbDiagnosis}. */
+/**
+ * Stores and reads diagnoses and their patients; callers work with the MV64e DTOs
+ * {@link dev.pcvolkmer.mv64e.model.MtbDiagnosis} and {@link Patient}.
+ *
+ * <p>A patient is stored once per patient ID and shared by all diagnoses that refer to that ID
+ * ({@code MtbDiagnosis.patient.id}). Saving a diagnosis saves its patient too (created or updated); a
+ * patient no diagnosis refers to any more is deleted.
+ */
 @Service
 @Transactional
 public class MtbDiagnosisService {
 
+	static final String PATIENT_TYPE = "Patient";
+
 	private final MtbDiagnosisRepository repository;
+
+	private final MtbPatientRepository patients;
 
 	private final MtbDiagnosisMapper mapper;
 
-	public MtbDiagnosisService(MtbDiagnosisRepository repository, MtbDiagnosisMapper mapper) {
+	private final MtbPatientMapper patientMapper;
+
+	public MtbDiagnosisService(MtbDiagnosisRepository repository, MtbPatientRepository patients,
+			MtbDiagnosisMapper mapper, MtbPatientMapper patientMapper) {
 		this.repository = repository;
+		this.patients = patients;
 		this.mapper = mapper;
+		this.patientMapper = patientMapper;
 	}
 
 	/** All diagnoses, newest first, keyed by their technical key (used in URLs). */
@@ -40,23 +60,66 @@ public class MtbDiagnosisService {
 	}
 
 	/**
-	 * Stores a new diagnosis and returns its technical key. The diagnosis ID is generated here (a random
-	 * UUID); an ID in {@code diagnosis} is ignored.
+	 * The stored patient with this ID; a patient with only the ID when none is stored (diagnoses saved
+	 * before MTB-108 have no patient data) or when {@code patientId} is null.
 	 */
-	public Long create(dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
+	@Transactional(readOnly = true)
+	public Patient getPatient(String patientId) {
+		if (patientId == null) {
+			return new Patient();
+		}
+		return patients.findByPatientId(patientId).map(patientMapper::toDto).orElseGet(() -> new Patient().id(patientId));
+	}
+
+	/**
+	 * Stores a new diagnosis with its patient and returns the diagnosis' technical key. The diagnosis ID
+	 * is generated here (a random UUID); an ID in {@code diagnosis} is ignored. The diagnosis refers to
+	 * {@code patient} by its ID.
+	 */
+	public Long create(Patient patient, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
+		savePatient(patient, diagnosis);
 		MtbDiagnosis entity = new MtbDiagnosis();
 		entity.setDiagnosisId(UUID.randomUUID().toString());
 		mapper.copyToEntity(diagnosis, entity);
 		return repository.save(entity).getPk();
 	}
 
-	/** Replaces the values of a stored diagnosis; its diagnosis ID never changes. */
-	public void update(Long pk, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
-		mapper.copyToEntity(diagnosis, load(pk));
+	/** Replaces the values of a stored diagnosis and its patient; the diagnosis ID never changes. */
+	public void update(Long pk, Patient patient, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
+		MtbDiagnosis entity = load(pk);
+		String previousPatientId = entity.getPatient() == null ? null : entity.getPatient().getId();
+		savePatient(patient, diagnosis);
+		mapper.copyToEntity(diagnosis, entity);
+		repository.flush();
+		deletePatientIfUnused(previousPatientId);
 	}
 
 	public void delete(Long pk) {
-		repository.delete(load(pk));
+		MtbDiagnosis entity = load(pk);
+		String patientId = entity.getPatient() == null ? null : entity.getPatient().getId();
+		repository.delete(entity);
+		repository.flush();
+		deletePatientIfUnused(patientId);
+	}
+
+	/** Creates or updates the patient and points the diagnosis' patient reference at its ID. */
+	private void savePatient(Patient patient, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
+		String patientId = patient.getId().strip();
+		MtbPatient entity = patients.findByPatientId(patientId).orElseGet(() -> new MtbPatient(patientId));
+		patientMapper.copyToEntity(patient, entity);
+		patients.save(entity);
+		Reference reference = diagnosis.getPatient() == null ? new Reference() : diagnosis.getPatient();
+		reference.setId(patientId);
+		if (reference.getType() == null || reference.getType().isBlank()) {
+			reference.setType(PATIENT_TYPE);
+		}
+		diagnosis.setPatient(reference);
+	}
+
+	private void deletePatientIfUnused(String patientId) {
+		if (patientId != null && !repository.existsByPatient_Id(patientId)) {
+			patients.findByPatientId(patientId).ifPresent(patients::delete);
+		}
 	}
 
 	private MtbDiagnosis load(Long pk) {

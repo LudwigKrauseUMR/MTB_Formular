@@ -12,8 +12,12 @@ This project includes code from the following projects:
 
 # MTB diagnosis form
 
-A server-rendered (Spring MVC + Thymeleaf) web form to enter the fields of the MV64e DTO
-`MtbDiagnosis` (`libs/mtb64e-dto-library/src/main/java/dev/pcvolkmer/mv64e/model/MtbDiagnosis.java`) and store them in H2.
+A server-rendered (Spring MVC + Thymeleaf) web form to enter the fields of the MV64e DTOs
+`Patient` and `MtbDiagnosis` (`libs/mtb64e-dto-library/src/main/java/dev/pcvolkmer/mv64e/model/`) and store them in H2.
+
+The form and the detail page are one long page each: the patient on top, the diagnosis below. A
+navigation on the left (sticky; above the form on narrow screens) links to the start of every section,
+so there is no need to scroll through the whole page.
 
 Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects to `/mtb-diagnoses`).
 
@@ -29,6 +33,12 @@ Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects
 
 Status codes: a successful save redirects (302), validation errors re-render the form with 400,
 an unknown diagnosis gives 404.
+
+Patient (MTB-108): ID, gender, birth date, vital status, date of death, age and unit, health
+insurance type and ID (IK number), municipality code, managing site. A patient is stored once per
+patient ID (table `mtb_patient`) and shared by all diagnoses with that patient ID; saving a diagnosis
+saves its patient, and a patient no diagnosis refers to any more is deleted (see
+`docs/decisions/0006-patient-with-diagnosis-form.md`).
 
 Required input: only the patient ID. Everything else may be left empty; the only other checks are
 length limits and "recorded on" not in the future. Rows where nothing was entered are dropped on save.
@@ -46,7 +56,8 @@ server, so the form works without JavaScript. Every part of a TNM classification
 
 Layers (`de.example.notes.mtbdiagnosis`): `web` (controller, form validator) → `service`
 (transactions, DTO ↔ entity mapping) → `repository` (Spring Data JPA) → `domain` (JPA entities).
-The form is bound directly to the MV64e DTO `dev.pcvolkmer.mv64e.model.MtbDiagnosis`; its
+The form is bound to `PatientDiagnosisForm` (web layer), which holds the MV64e DTOs `Patient` and
+`MtbDiagnosis` themselves (inputs `patient.*` and `diagnosis.*`); their
 jakarta.validation constraints are declared in
 `src/main/resources/META-INF/validation/mv64e-mtb-diagnosis.xml`, because the vendored classes in
 `libs/` stay unchanged (see `docs/decisions/0004-mv64e-dtos-as-form-objects.md`). Entities never
