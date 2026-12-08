@@ -1,6 +1,7 @@
 package de.example.notes.mtbdiagnosis.service;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -20,9 +21,13 @@ public class MtbDiagnosisService {
 
 	private final MtbDiagnosisMapper mapper;
 
-	public MtbDiagnosisService(MtbDiagnosisRepository repository, MtbDiagnosisMapper mapper) {
+	private final MtbDiagnosisFhirExporter fhirExporter;
+
+	public MtbDiagnosisService(MtbDiagnosisRepository repository, MtbDiagnosisMapper mapper,
+			MtbDiagnosisFhirExporter fhirExporter) {
 		this.repository = repository;
 		this.mapper = mapper;
+		this.fhirExporter = fhirExporter;
 	}
 
 	/** All diagnoses, newest first, keyed by their technical key (used in URLs). */
@@ -53,6 +58,21 @@ public class MtbDiagnosisService {
 	/** Replaces the values of a stored diagnosis; its diagnosis ID never changes. */
 	public void update(Long pk, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
 		mapper.copyToEntity(diagnosis, load(pk));
+	}
+
+	/**
+	 * The stored diagnosis as FHIR XML {@code Condition} (MII MTB profile Diagnose Primärtumor).
+	 * @throws MtbDiagnosisNotExportableException when data the profile requires is missing
+	 */
+	@Transactional(readOnly = true)
+	public FhirXmlExport exportFhirXml(Long pk) {
+		dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis = get(pk);
+		return new FhirXmlExport(fhirExporter.fileName(diagnosis), fhirExporter.toXml(diagnosis));
+	}
+
+	/** What a diagnosis lacks for the FHIR XML export; empty when it can be exported. */
+	public List<String> missingForFhirExport(dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
+		return fhirExporter.missingFields(diagnosis);
 	}
 
 	public void delete(Long pk) {

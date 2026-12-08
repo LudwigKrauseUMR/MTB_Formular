@@ -10,12 +10,17 @@ import java.util.function.Function;
 
 import org.springframework.beans.propertyeditors.CustomDateEditor;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.MultiValueMap;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -29,6 +34,8 @@ import de.example.notes.mtbdiagnosis.domain.CodedValue;
 import de.example.notes.mtbdiagnosis.domain.DiagnosisTypeCode;
 import de.example.notes.mtbdiagnosis.domain.GuidelineTreatmentStatusCode;
 import de.example.notes.mtbdiagnosis.domain.StagingMethodCode;
+import de.example.notes.mtbdiagnosis.service.FhirXmlExport;
+import de.example.notes.mtbdiagnosis.service.MtbDiagnosisNotExportableException;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosisGuidelineTreatmentStatusCoding;
@@ -53,6 +60,9 @@ public class MtbDiagnosisController {
 	private static final String LIST_VIEW = "mtb-diagnoses/list";
 	private static final String FORM_VIEW = "mtb-diagnoses/form";
 	private static final String DETAIL_VIEW = "mtb-diagnoses/detail";
+
+	/** FHIR XML media type (FHIR R4, http.html#mime). */
+	static final MediaType FHIR_XML = MediaType.parseMediaType("application/fhir+xml;charset=UTF-8");
 
 	private final MtbDiagnosisService service;
 
@@ -120,9 +130,31 @@ public class MtbDiagnosisController {
 
 	@GetMapping("/{pk}")
 	String show(@PathVariable Long pk, Model model) {
+		MtbDiagnosis diagnosis = service.get(pk);
 		model.addAttribute("pk", pk);
-		model.addAttribute(FORM_ATTRIBUTE, service.get(pk));
+		model.addAttribute(FORM_ATTRIBUTE, diagnosis);
+		model.addAttribute("fhirExportMissing", service.missingForFhirExport(diagnosis));
 		return DETAIL_VIEW;
+	}
+
+	/** Downloads the diagnosis as FHIR XML file (Condition, MII MTB profile Diagnose Primärtumor). */
+	@GetMapping("/{pk}/fhir.xml")
+	ResponseEntity<byte[]> exportFhirXml(@PathVariable Long pk) {
+		FhirXmlExport export = service.exportFhirXml(pk);
+		return ResponseEntity.ok()
+			.contentType(FHIR_XML)
+			.header(HttpHeaders.CONTENT_DISPOSITION,
+					ContentDisposition.attachment().filename(export.fileName()).build().toString())
+			.body(export.content());
+	}
+
+	/** 422 with a plain-text list of what the diagnosis lacks for the export. */
+	@ExceptionHandler(MtbDiagnosisNotExportableException.class)
+	ResponseEntity<String> notExportable(MtbDiagnosisNotExportableException e) {
+		return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT)
+			.contentType(MediaType.TEXT_PLAIN)
+			.body("This diagnosis cannot be exported as FHIR XML. Missing: "
+					+ String.join("; ", e.getMissingFields()) + "\n");
 	}
 
 	@GetMapping("/{pk}/edit")
