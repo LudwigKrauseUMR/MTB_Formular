@@ -17,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 import dev.pcvolkmer.mv64e.model.Coding;
 
 /**
- * Binds the form rows {@code germlineCodes[i].code|display|system|version} to
+ * Binds the form rows {@code diagnosis.germlineCodes[i].code|display|system|version} to
  * {@code MtbDiagnosis.germlineCodes}.
  *
  * <p>The MV64e model declares germline codes as a {@link Set}, and Spring's data binder cannot bind
@@ -29,11 +29,14 @@ final class GermlineCodesBinding {
 
 	static final String FIELD = "germlineCodes";
 
+	/** The request parameter prefix of the rows: the diagnosis part of {@link PatientDiagnosisForm}. */
+	static final String PARAMETER_PREFIX = "diagnosis." + FIELD;
+
 	/** Upper bound for a row index, so a crafted request cannot make the form render huge row numbers. */
 	static final int MAX_ROWS = 256;
 
 	private static final Pattern PARAMETER = Pattern
-		.compile("^" + FIELD + "\\[(\\d{1,9})\\]\\.(code|display|system|version)$");
+		.compile("^" + Pattern.quote(PARAMETER_PREFIX) + "\\[(\\d{1,9})\\]\\.(code|display|system|version)$");
 
 	private GermlineCodesBinding() {
 	}

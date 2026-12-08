@@ -3,7 +3,24 @@
 <head th:replace="~{fragments :: head('Diagnosis ' + ${diagnosis.id})}"></head>
 <body>
 <header th:replace="~{fragments :: header}"></header>
-<main th:object="${diagnosis}">
+<main class="with-toc">
+	<nav class="toc" aria-label="Page sections">
+		<p class="toc-title">Patient</p>
+		<ul>
+			<li><a href="#patient">Patient data</a></li>
+		</ul>
+		<p class="toc-title">Diagnosis</p>
+		<ul>
+			<li><a href="#diagnosis">General</a></li>
+			<li><a href="#type-history">Type history</a></li>
+			<li><a href="#grading">Grading</a></li>
+			<li><a href="#staging">Staging</a></li>
+			<li><a href="#germline">Germline codes</a></li>
+			<li><a href="#histology">Histology</a></li>
+			<li><a href="#notes">Notes</a></li>
+		</ul>
+	</nav>
+	<div class="content" th:object="${diagnosis}">
 	<div th:replace="~{fragments :: flash}"></div>
 	<div class="title-row">
 		<h1>Diagnosis <span th:text="*{id}">D-1</span></h1>
@@ -16,15 +33,40 @@
 		</div>
 	</div>
 
-	<section class="card">
+	<h2 class="part-title">Patient</h2>
+	<section class="card" id="patient" th:with="p=${patient}">
 		<dl class="facts">
-			<dt>Patient</dt>
+			<dt>Patient ID</dt>
 			<dd>
-				<code th:text="*{patient.id}">P-1</code>
-				<span th:text="*{patient.display}"></span>
-				<small class="muted" th:text="*{patient.system}"></small>
-				<small class="muted" th:if="*{patient.type}" th:text="'(' + *{patient.type} + ')'"></small>
+				<code th:text="${p.id}">P-1</code>
+				<span th:text="*{patient?.display}"></span>
+				<small class="muted" th:text="*{patient?.system}"></small>
 			</dd>
+			<dt>Gender</dt>
+			<dd th:text="${p.gender?.code} ? ${genderLabels[p.gender.code.value]} : '–'">–</dd>
+			<dt>Birth date</dt>
+			<dd th:text="${p.birthDate} ? ${#dates.format(p.birthDate, 'dd.MM.yyyy')} : '–'">–</dd>
+			<dt>Vital status</dt>
+			<dd th:text="${p.vitalStatus?.code} ? ${vitalStatusLabels[p.vitalStatus.code.value]} : '–'">–</dd>
+			<dt>Date of death</dt>
+			<dd th:text="${p.dateOfDeath} ? ${#dates.format(p.dateOfDeath, 'dd.MM.yyyy')} : '–'">–</dd>
+			<dt>Age</dt>
+			<dd th:text="${p.age?.value} ? ${p.age.value} + ' ' + (${p.age.unit} ? ${ageUnitLabels[p.age.unit.value]} : '') : '–'">–</dd>
+			<dt>Health insurance</dt>
+			<dd>
+				<span th:text="${p.healthInsurance?.type?.code} ? ${insuranceTypeLabels[p.healthInsurance.type.code.value]} : '–'">–</span>
+				<code th:if="${p.healthInsurance?.reference?.id}" th:text="${p.healthInsurance.reference.id}">IK</code>
+			</dd>
+			<dt>Municipality code</dt>
+			<dd th:text="${p.address?.municipalityCode} ?: '–'">–</dd>
+			<dt>Managing site</dt>
+			<dd><span th:insert="~{fragments :: codingText(${p.managingSite})}"></span><span th:unless="${p.managingSite?.code}">–</span></dd>
+		</dl>
+	</section>
+
+	<h2 class="part-title">Diagnosis</h2>
+	<section class="card" id="diagnosis">
+		<dl class="facts">
 			<dt>Recorded on</dt>
 			<dd th:text="*{recordedOn} ? *{#dates.format(recordedOn, 'dd.MM.yyyy')} : '–'">01.01.2026</dd>
 			<dt>Diagnosis code</dt>
@@ -36,7 +78,7 @@
 		</dl>
 	</section>
 
-	<section class="card">
+	<section class="card" id="type-history">
 		<h2>Diagnosis type history</h2>
 		<ul>
 			<li th:each="t : *{type?.history}">
@@ -46,7 +88,7 @@
 		</ul>
 	</section>
 
-	<section class="card">
+	<section class="card" id="grading">
 		<h2>Grading history</h2>
 		<p th:if="*{grading == null or #lists.isEmpty(grading.history)}" class="muted">–</p>
 		<div th:each="g : *{grading?.history}" class="entry-view">
@@ -55,7 +97,7 @@
 		</div>
 	</section>
 
-	<section class="card">
+	<section class="card" id="staging">
 		<h2>Staging history</h2>
 		<p th:if="*{staging == null or #lists.isEmpty(staging.history)}" class="muted">–</p>
 		<div th:each="s : *{staging?.history}" class="entry-view">
@@ -71,13 +113,13 @@
 		</div>
 	</section>
 
-	<section class="card">
+	<section class="card" id="germline">
 		<h2>Germline codes</h2>
 		<p th:if="*{#sets.isEmpty(germlineCodes)}" class="muted">–</p>
 		<ul><li th:each="c : *{germlineCodes}" th:insert="~{fragments :: codingText(${c})}"></li></ul>
 	</section>
 
-	<section class="card">
+	<section class="card" id="histology">
 		<h2>Histology</h2>
 		<p th:if="*{#lists.isEmpty(histology)}" class="muted">–</p>
 		<ul>
@@ -88,13 +130,14 @@
 		</ul>
 	</section>
 
-	<section class="card">
+	<section class="card" id="notes">
 		<h2>Notes</h2>
 		<p th:if="*{#lists.isEmpty(notes)}" class="muted">–</p>
 		<p th:each="n : *{notes}" class="note" th:text="${n}"></p>
 	</section>
 
 	<p><a th:href="@{/mtb-diagnoses}">← Back to overview</a></p>
+	</div>
 </main>
 </body>
 </html>

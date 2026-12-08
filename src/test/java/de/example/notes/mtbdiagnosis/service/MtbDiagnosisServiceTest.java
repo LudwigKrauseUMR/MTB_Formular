@@ -10,11 +10,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import de.example.notes.mtbdiagnosis.TestData;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
+import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
 import dev.pcvolkmer.mv64e.model.Coding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosisGuidelineTreatmentStatusCoding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosisTypeCoding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosisTypeHistoryInner;
+import dev.pcvolkmer.mv64e.model.Patient;
 import dev.pcvolkmer.mv64e.model.Reference;
 import dev.pcvolkmer.mv64e.model.TumorStaging;
 import dev.pcvolkmer.mv64e.model.TumorStagingMethodCoding;
@@ -31,14 +33,23 @@ class MtbDiagnosisServiceTest {
 	@Autowired
 	MtbDiagnosisRepository repository;
 
+	@Autowired
+	MtbPatientRepository patients;
+
+	/** Creates the diagnosis with a patient that has only the diagnosis' patient ID. */
+	Long create(MtbDiagnosis diagnosis) {
+		return service.create(TestData.patientFor(diagnosis), diagnosis);
+	}
+
 	@BeforeEach
 	void clean() {
 		repository.deleteAll();
+		patients.deleteAll();
 	}
 
 	@Test
 	void createAndReadBackAllFields() {
-		Long pk = service.create(TestData.fullDiagnosis("D-1"));
+		Long pk = create(TestData.fullDiagnosis("D-1"));
 
 		MtbDiagnosis read = service.get(pk);
 		assertThat(read.getId()).as("generated, the given ID is ignored").matches(UUID_PATTERN);
@@ -85,7 +96,7 @@ class MtbDiagnosisServiceTest {
 		diagnosis.getNotes().add("   ");
 		diagnosis.getNotes().add(null);
 
-		MtbDiagnosis read = service.get(service.create(diagnosis));
+		MtbDiagnosis read = service.get(create(diagnosis));
 
 		assertThat(read.getStaging().getHistory().get(0).getTnmClassification()).isNull();
 		assertThat(read.getStaging().getHistory().get(0).getOtherClassifications()).isNull();
@@ -98,7 +109,7 @@ class MtbDiagnosisServiceTest {
 
 	@Test
 	void updateReplacesValuesAndLists() {
-		Long pk = service.create(TestData.fullDiagnosis("D-3"));
+		Long pk = create(TestData.fullDiagnosis("D-3"));
 		MtbDiagnosis diagnosis = service.get(pk);
 		String generatedId = diagnosis.getId();
 		diagnosis.setId("CHANGED");
@@ -107,7 +118,7 @@ class MtbDiagnosisServiceTest {
 		diagnosis.setGrading(null);
 		diagnosis.getNotes().set(0, "Changed");
 
-		service.update(pk, diagnosis);
+		service.update(pk, TestData.patientFor(diagnosis), diagnosis);
 
 		MtbDiagnosis read = service.get(pk);
 		assertThat(read.getType().getHistory()).extracting(t -> t.getValue().getCode())
@@ -119,8 +130,8 @@ class MtbDiagnosisServiceTest {
 
 	@Test
 	void everyDiagnosisGetsItsOwnGeneratedId() {
-		MtbDiagnosis first = service.get(service.create(TestData.fullDiagnosis("SAME")));
-		MtbDiagnosis second = service.get(service.create(TestData.fullDiagnosis("SAME")));
+		MtbDiagnosis first = service.get(create(TestData.fullDiagnosis("SAME")));
+		MtbDiagnosis second = service.get(create(TestData.fullDiagnosis("SAME")));
 
 		assertThat(first.getId()).matches(UUID_PATTERN);
 		assertThat(second.getId()).matches(UUID_PATTERN).isNotEqualTo(first.getId());
@@ -131,7 +142,7 @@ class MtbDiagnosisServiceTest {
 		MtbDiagnosis minimal = new MtbDiagnosis();
 		minimal.setPatient(new Reference().id("P-9"));
 
-		MtbDiagnosis read = service.get(service.create(minimal));
+		MtbDiagnosis read = service.get(create(minimal));
 
 		assertThat(read.getPatient().getId()).isEqualTo("P-9");
 		assertThat(read.getRecordedOn()).isNull();
@@ -151,7 +162,7 @@ class MtbDiagnosisServiceTest {
 		staging.getTnmClassification().setNodes(null);
 		staging.getTnmClassification().setMetastasis(null);
 
-		MtbDiagnosis read = service.get(service.create(diagnosis));
+		MtbDiagnosis read = service.get(create(diagnosis));
 
 		assertThat(read.getType().getHistory()).hasSize(2)
 			.last()
@@ -167,11 +178,61 @@ class MtbDiagnosisServiceTest {
 
 	@Test
 	void deleteRemovesDiagnosis() {
-		Long pk = service.create(TestData.fullDiagnosis("D-6"));
+		Long pk = create(TestData.fullDiagnosis("D-6"));
 
 		service.delete(pk);
 
 		assertThat(repository.count()).isZero();
 		assertThatThrownBy(() -> service.get(pk)).isInstanceOf(MtbDiagnosisNotFoundException.class);
+	}
+
+	// --- MTB-108: patients ---------------------------------------------------------------------------
+
+	@Test
+	void createStoresPatientAndLinksDiagnosis() {
+		MtbDiagnosis diagnosis = TestData.fullDiagnosis("D-10");
+		diagnosis.setPatient(null);
+		Long pk = service.create(TestData.fullPatient("P-10"), diagnosis);
+
+		assertThat(service.get(pk).getPatient().getId()).isEqualTo("P-10");
+		assertThat(service.get(pk).getPatient().getType()).isEqualTo("Patient");
+		Patient read = service.getPatient("P-10");
+		assertThat(read).usingRecursiveComparison().isEqualTo(TestData.fullPatient("P-10"));
+	}
+
+	@Test
+	void patientIsSharedByDiagnosesAndUpdatedBySave() {
+		Long first = service.create(TestData.fullPatient("P-11"), TestData.fullDiagnosis("A"));
+		Patient changed = TestData.fullPatient("P-11");
+		changed.setAddress(null);
+		changed.getAge().setValue(new java.math.BigDecimal("66.5"));
+		Long second = service.create(changed, TestData.fullDiagnosis("B"));
+
+		assertThat(patients.count()).isEqualTo(1);
+		Patient read = service.getPatient("P-11");
+		assertThat(read.getAddress()).isNull();
+		assertThat(read.getAge().getValue()).isEqualByComparingTo("66.5");
+
+		service.delete(first);
+		assertThat(patients.findByPatientId("P-11")).as("still used by the second diagnosis").isPresent();
+		service.delete(second);
+		assertThat(patients.findByPatientId("P-11")).as("no diagnosis left").isEmpty();
+	}
+
+	@Test
+	void changingThePatientIdMovesTheDiagnosisAndRemovesTheUnusedPatient() {
+		Long pk = service.create(TestData.fullPatient("OLD"), TestData.fullDiagnosis("D-12"));
+
+		service.update(pk, TestData.fullPatient("NEW"), service.get(pk));
+
+		assertThat(service.get(pk).getPatient().getId()).isEqualTo("NEW");
+		assertThat(patients.findByPatientId("OLD")).isEmpty();
+		assertThat(patients.findByPatientId("NEW")).isPresent();
+	}
+
+	@Test
+	void patientWithoutStoredDataHasOnlyItsId() {
+		assertThat(service.getPatient("UNKNOWN")).usingRecursiveComparison().isEqualTo(new Patient().id("UNKNOWN"));
+		assertThat(service.getPatient(null).getId()).isNull();
 	}
 }

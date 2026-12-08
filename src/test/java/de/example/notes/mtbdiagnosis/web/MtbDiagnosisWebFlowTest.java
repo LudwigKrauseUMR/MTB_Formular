@@ -64,9 +64,9 @@ class MtbDiagnosisWebFlowTest {
 	@Test
 	void diagnosisWithOnlyPatientIdCanBeSavedShownAndEdited() throws Exception {
 		MvcResult created = mvc.perform(post("/mtb-diagnoses").param("patient.id", "FLOW-MIN")
-			.param("code.system", "http://fhir.de/CodeSystem/bfarm/icd-10-gm")
-			.param("type.history[0].value.code", "")
-			.param("type.history[0].date", ""))
+			.param("diagnosis.code.system", "http://fhir.de/CodeSystem/bfarm/icd-10-gm")
+			.param("diagnosis.type.history[0].value.code", "")
+			.param("diagnosis.type.history[0].date", ""))
 			.andExpect(status().isFound())
 			.andReturn();
 		String location = created.getResponse().getRedirectedUrl();
@@ -82,11 +82,36 @@ class MtbDiagnosisWebFlowTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("<output>" + id.group() + "</output>")));
 
-		mvc.perform(post(location).param("patient.id", "FLOW-MIN").param("staging.history[0].date", "2026-03-03"))
+		mvc.perform(post(location).param("patient.id", "FLOW-MIN").param("diagnosis.staging.history[0].date", "2026-03-03"))
 			.andExpect(status().isFound());
 		mvc.perform(get(location))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString(id.group())))
 			.andExpect(content().string(containsString("03.03.2026 · method not specified")));
+	}
+
+	@Test
+	void enterPatientWithDiagnosisAndSeeItAgain() throws Exception {
+		var params = MtbDiagnosisControllerTest.validParams();
+		params.set("patient.id", "FLOW-PAT");
+		MtbDiagnosisControllerTest.addPatientParams(params);
+
+		String location = mvc.perform(post("/mtb-diagnoses").params(params))
+			.andExpect(status().isFound())
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl();
+
+		mvc.perform(get(location))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("FLOW-PAT")))
+			.andExpect(content().string(containsString("17.05.1960")))
+			.andExpect(content().string(containsString("Deceased")))
+			.andExpect(content().string(containsString("60 Years")))
+			.andExpect(content().string(containsString("101575519")));
+		mvc.perform(get(location + "/edit"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("name=\"patient.dateOfDeath\" value=\"2026-02-01\"")))
+			.andExpect(content().string(containsString("<option value=\"GKV\" selected=\"selected\">")));
 	}
 }
