@@ -61,6 +61,10 @@ code { font-family: ui-monospace, monospace; background: #eef1f4; padding: 0 .3e
 .row > label.narrow { flex: 0 1 110px; }
 .row > label.wide { flex: 1 1 100%; }
 .row > button { margin-top: 1.6rem; }
+.row > .system-hint { flex: 1 1 100%; margin: 0; font-size: .85rem; }
+.row > .readonly-field { flex: 1 1 180px; display: flex; flex-direction: column; gap: .35rem; font-size: .85rem; }
+.readonly-field .label { font-weight: 500; color: var(--muted); }
+.readonly-field output { font-family: monospace; padding: .4rem 0; word-break: break-all; }
 
 label { display: flex; flex-direction: column; font-size: .85rem; font-weight: 500; color: var(--muted); }
 input, select, textarea {

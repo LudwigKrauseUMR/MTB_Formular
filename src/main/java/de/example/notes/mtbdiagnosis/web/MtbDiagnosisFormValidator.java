@@ -1,25 +1,24 @@
 package de.example.notes.mtbdiagnosis.web;
 
-import java.util.List;
-
 import org.springframework.stereotype.Component;
 import org.springframework.validation.Errors;
 import org.springframework.validation.SmartValidator;
 
 import dev.pcvolkmer.mv64e.model.Coding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
-import dev.pcvolkmer.mv64e.model.TumorStaging;
-import dev.pcvolkmer.mv64e.model.TumorStagingTnmClassification;
 
 /**
  * Validates an MV64e {@link MtbDiagnosis} entered in the form: the jakarta.validation constraints
  * declared for the MV64e DTOs in {@code META-INF/validation/mv64e-mtb-diagnosis.xml}, plus the rules
- * that XML cannot express (per-row germline codes, the all-or-nothing TNM classification).
+ * that XML cannot express: per-row germline codes, and the patient ID as the only required field
+ * (the XML cannot require it, because {@code Reference.id} is also the optional histology ID).
  *
  * <p>Call {@link DiagnosisFormSupport#normalize} first, so empty optional parts are {@code null}.
  */
 @Component
 public class MtbDiagnosisFormValidator {
+
+	static final String PATIENT_ID = "patient.id";
 
 	private final SmartValidator beanValidator;
 
@@ -30,14 +29,9 @@ public class MtbDiagnosisFormValidator {
 	public void validate(MtbDiagnosis diagnosis, Errors errors) {
 		beanValidator.validate(diagnosis, errors);
 		validateGermlineCodes(diagnosis, errors);
-		if (diagnosis.getStaging() != null && diagnosis.getStaging().getHistory() != null) {
-			List<TumorStaging> staging = diagnosis.getStaging().getHistory();
-			for (int i = 0; i < staging.size(); i++) {
-				if (staging.get(i) != null) {
-					validateTnm(staging.get(i).getTnmClassification(),
-							"staging.history[" + i + "].tnmClassification", errors);
-				}
-			}
+		if (diagnosis.getPatient() == null || diagnosis.getPatient().getId() == null
+				|| diagnosis.getPatient().getId().isBlank()) {
+			errors.rejectValue(PATIENT_ID, "required", "Patient ID is required");
 		}
 	}
 
@@ -59,22 +53,6 @@ public class MtbDiagnosisFormValidator {
 				errors.popNestedPath();
 			}
 			i++;
-		}
-	}
-
-	/** TNM is optional, but when any part is given, T, N and M all need a code. */
-	private void validateTnm(TumorStagingTnmClassification tnm, String path, Errors errors) {
-		if (DiagnosisFormSupport.isBlank(tnm)) {
-			return;
-		}
-		requireCode(tnm.getTumor(), path + ".tumor.code", "T", errors);
-		requireCode(tnm.getNodes(), path + ".nodes.code", "N", errors);
-		requireCode(tnm.getMetastasis(), path + ".metastasis.code", "M", errors);
-	}
-
-	private void requireCode(Coding coding, String field, String part, Errors errors) {
-		if (coding == null || coding.getCode() == null || coding.getCode().isBlank()) {
-			errors.rejectValue(field, "tnm.incomplete", part + " is required when a TNM classification is entered");
 		}
 	}
 }

@@ -2,6 +2,7 @@ package de.example.notes.mtbdiagnosis.service;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -38,24 +39,20 @@ public class MtbDiagnosisService {
 		return mapper.toDto(load(pk));
 	}
 
-	/** Stores a new diagnosis and returns its technical key. */
+	/**
+	 * Stores a new diagnosis and returns its technical key. The diagnosis ID is generated here (a random
+	 * UUID); an ID in {@code diagnosis} is ignored.
+	 */
 	public Long create(dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
-		String diagnosisId = diagnosis.getId().strip();
-		if (repository.existsByDiagnosisId(diagnosisId)) {
-			throw new DuplicateDiagnosisIdException(diagnosisId);
-		}
 		MtbDiagnosis entity = new MtbDiagnosis();
+		entity.setDiagnosisId(UUID.randomUUID().toString());
 		mapper.copyToEntity(diagnosis, entity);
 		return repository.save(entity).getPk();
 	}
 
+	/** Replaces the values of a stored diagnosis; its diagnosis ID never changes. */
 	public void update(Long pk, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis) {
-		MtbDiagnosis entity = load(pk);
-		String diagnosisId = diagnosis.getId().strip();
-		if (repository.existsByDiagnosisIdAndPkNot(diagnosisId, pk)) {
-			throw new DuplicateDiagnosisIdException(diagnosisId);
-		}
-		mapper.copyToEntity(diagnosis, entity);
+		mapper.copyToEntity(diagnosis, load(pk));
 	}
 
 	public void delete(Long pk) {

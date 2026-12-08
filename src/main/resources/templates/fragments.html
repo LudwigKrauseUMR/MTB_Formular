@@ -18,40 +18,36 @@
 
 <div th:fragment="flash" th:if="${message}" class="flash" role="status" th:text="${message}">Saved.</div>
 
-<!--/* Editable Coding (code, display, system, version). path is relative to the form object. */-->
-<div th:fragment="coding(path, required, removeAction)" class="row coding">
-	<label>Code<span th:if="${required}" class="req" aria-hidden="true">*</span>
+<!--/* Editable Coding: code and version. Display and system are not entered (MTB-106): they are carried
+	 in hidden inputs, so prefilled systems and stored values are kept. systemHint (may be null) is the
+	 read-only text of the code system to use. path is relative to the form object. */-->
+<div th:fragment="coding(path, systemHint, removeAction)" class="row coding">
+	<label>Code
 		<input type="text" th:field="*{__${path}__.code}" th:errorclass="invalid">
 		<small class="error" th:if="${#fields.hasErrors('__${path}__.code')}" th:errors="*{__${path}__.code}"></small>
 	</label>
-	<label>Display
-		<input type="text" th:field="*{__${path}__.display}">
-	</label>
-	<label>System
-		<input type="text" th:field="*{__${path}__.system}">
-	</label>
 	<label class="narrow">Version
-		<input type="text" th:field="*{__${path}__.version}">
+		<input type="text" th:field="*{__${path}__.version}" th:errorclass="invalid">
+		<small class="error" th:if="${#fields.hasErrors('__${path}__.version')}" th:errors="*{__${path}__.version}"></small>
 	</label>
+	<input type="hidden" th:field="*{__${path}__.display}">
+	<input type="hidden" th:field="*{__${path}__.system}">
+	<p th:if="${systemHint}" class="system-hint muted">Recommended system: <span th:text="${systemHint}">ICD-10-GM</span></p>
 	<button th:if="${removeAction}" type="submit" name="action" th:value="${removeAction}" class="link danger"
 			formnovalidate aria-label="Remove row">Remove</button>
 </div>
 
-<!--/* Editable Reference (id, display, system, type). */-->
-<div th:fragment="reference(path, removeAction)" class="row coding">
-	<label>ID<span class="req" aria-hidden="true">*</span>
+<!--/* Editable Reference: ID and type; display and system are carried in hidden inputs (MTB-106). */-->
+<div th:fragment="reference(path, required, removeAction)" class="row coding">
+	<label>ID<span th:if="${required}" class="req" aria-hidden="true">*</span>
 		<input type="text" th:field="*{__${path}__.id}" th:errorclass="invalid">
 		<small class="error" th:if="${#fields.hasErrors('__${path}__.id')}" th:errors="*{__${path}__.id}"></small>
-	</label>
-	<label>Display
-		<input type="text" th:field="*{__${path}__.display}">
-	</label>
-	<label>System
-		<input type="text" th:field="*{__${path}__.system}">
 	</label>
 	<label class="narrow">Type
 		<input type="text" th:field="*{__${path}__.type}">
 	</label>
+	<input type="hidden" th:field="*{__${path}__.display}">
+	<input type="hidden" th:field="*{__${path}__.system}">
 	<button th:if="${removeAction}" type="submit" name="action" th:value="${removeAction}" class="link danger"
 			formnovalidate aria-label="Remove row">Remove</button>
 </div>

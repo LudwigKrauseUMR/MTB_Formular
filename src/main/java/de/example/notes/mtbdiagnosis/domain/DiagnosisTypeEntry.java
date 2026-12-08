@@ -12,10 +12,10 @@ import jakarta.persistence.Enumerated;
 public class DiagnosisTypeEntry {
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "type_value", nullable = false)
+	@Column(name = "type_value")
 	private DiagnosisTypeCode value;
 
-	@Column(name = "type_date", nullable = false)
+	@Column(name = "type_date")
 	private LocalDate date;
 
 	protected DiagnosisTypeEntry() {

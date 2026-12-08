@@ -2,13 +2,11 @@ package de.example.notes.mtbdiagnosis.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,13 +34,13 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
 import de.example.notes.mtbdiagnosis.TestData;
-import de.example.notes.mtbdiagnosis.service.DuplicateDiagnosisIdException;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisNotFoundException;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
 import dev.pcvolkmer.mv64e.model.Coding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosisGuidelineTreatmentStatusCoding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosisTypeCoding;
+import dev.pcvolkmer.mv64e.model.TumorStaging;
 import dev.pcvolkmer.mv64e.model.TumorStagingMethodCoding;
 
 @WebMvcTest({ MtbDiagnosisController.class, HomeController.class })
@@ -58,7 +56,6 @@ class MtbDiagnosisControllerTest {
 	/** Form parameters of a complete, valid submission. */
 	static MultiValueMap<String, String> validParams() {
 		MultiValueMap<String, String> p = new LinkedMultiValueMap<>();
-		p.add("id", "D-1");
 		p.add("patient.id", "P-1");
 		p.add("patient.type", "Patient");
 		p.add("recordedOn", "2026-03-01");
@@ -129,9 +126,18 @@ class MtbDiagnosisControllerTest {
 			.andExpect(status().isOk())
 			.andExpect(view().name("mtb-diagnoses/form"))
 			.andExpect(model().attribute("diagnosis", org.hamcrest.Matchers.instanceOf(MtbDiagnosis.class)))
-			.andExpect(content().string(containsString(TestData.ICD10_SYSTEM)))
 			.andExpect(content().string(containsString("name=\"type.history[0].value.code\"")))
-			.andExpect(content().string(containsString("<option value=\"main\">")));
+			.andExpect(content().string(containsString("<option value=\"main\">")))
+			// MTB-106: the diagnosis ID is generated, not entered
+			.andExpect(content().string(containsString("generated when saved")))
+			.andExpect(content().string(not(containsString("name=\"id\""))))
+			// MTB-106: no display or system inputs; the defined systems are shown read-only
+			.andExpect(content().string(not(containsString("<label>Display"))))
+			.andExpect(content().string(not(containsString("<label>System"))))
+			.andExpect(content().string(containsString(
+					"<input type=\"hidden\" id=\"code.system\" name=\"code.system\" value=\"" + TestData.ICD10_SYSTEM + "\">")))
+			.andExpect(content().string(containsString("Recommended system: <span>ICD-10-GM (" + TestData.ICD10_SYSTEM + ")</span>")))
+			.andExpect(content().string(containsString("Recommended system: <span>ICD-O-3-T (" + TestData.ICDO3_SYSTEM + ")</span>")));
 	}
 
 	@Test
@@ -143,7 +149,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(redirectedUrl("/mtb-diagnoses/42"));
 
 		MtbDiagnosis saved = createdDiagnosis();
-		assertThat(saved.getId()).isEqualTo("D-1");
+		assertThat(saved.getCode().getSystem()).isEqualTo(TestData.ICD10_SYSTEM);
 		assertThat(saved.getRecordedOn()).isEqualTo(TestData.date(2026, 3, 1));
 		assertThat(saved.getType().getHistory().get(0).getValue().getCode())
 			.isEqualTo(MtbDiagnosisTypeCoding.CodeEnum.MAIN);
@@ -174,23 +180,84 @@ class MtbDiagnosisControllerTest {
 	}
 
 	@Test
-	void createWithMissingRequiredFieldsReturns400() throws Exception {
+	void submittedDiagnosisIdIsIgnored() throws Exception {
 		MultiValueMap<String, String> params = validParams();
-		params.remove("id");
-		params.remove("code.code");
-		params.remove("type.history[0].value.code");
-		params.set("type.history[0].date", "not-a-date");
-		params.remove("staging.history[0].method.code");
-		params.remove("grading.history[0].codes[0].code");
+		params.add("id", "CHOSEN-BY-CLIENT");
+
+		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(status().isFound());
+
+		assertThat(createdDiagnosis().getId()).isNull();
+	}
+
+	@Test
+	void onlyPatientIdIsRequired() throws Exception {
+		when(service.create(any())).thenReturn(5L);
+		MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+		params.add("patient.id", "P-1");
+		params.add("patient.type", "Patient");
+		params.add("code.system", TestData.ICD10_SYSTEM);
+		params.add("topography.system", TestData.ICDO3_SYSTEM);
+		params.add("recordedOn", "");
+		params.add("type.history[0].value.code", "");
+		params.add("type.history[0].date", "");
+		params.add("grading.history[0].codes[0].code", "");
+		params.add("staging.history[0].method.code", "");
+		params.add("staging.history[0].tnmClassification.tumor.system", "UICC");
+		params.add("germlineCodes[0].code", "");
+		params.add("histology[0].id", "");
+
+		mvc.perform(postForm("/mtb-diagnoses", params))
+			.andExpect(status().isFound())
+			.andExpect(redirectedUrl("/mtb-diagnoses/5"));
+
+		MtbDiagnosis saved = createdDiagnosis();
+		assertThat(saved.getPatient().getId()).isEqualTo("P-1");
+		assertThat(saved.getRecordedOn()).isNull();
+		assertThat(saved.getCode()).as("a prefilled system alone is no value").isNull();
+		assertThat(saved.getTopography()).isNull();
+		assertThat(saved.getType().getHistory()).as("rows without values are dropped").isEmpty();
+		assertThat(saved.getGrading().getHistory()).isEmpty();
+		assertThat(saved.getStaging().getHistory()).isEmpty();
+		assertThat(saved.getGermlineCodes()).isEmpty();
+		assertThat(saved.getHistology()).isEmpty();
+	}
+
+	@Test
+	void missingPatientIdReturns400() throws Exception {
+		MultiValueMap<String, String> params = validParams();
+		params.set("patient.id", "  ");
 
 		mvc.perform(postForm("/mtb-diagnoses", params))
 			.andExpect(status().isBadRequest())
 			.andExpect(view().name("mtb-diagnoses/form"))
-			.andExpect(model().attributeHasFieldErrors("diagnosis", "id", "code.code", "type.history[0].value.code",
-					"type.history[0].date", "staging.history[0].method.code", "grading.history[0].codes"))
-			.andExpect(content().string(containsString("Diagnosis ID is required")))
-			.andExpect(content().string(containsString("Type is required")));
+			.andExpect(model().errorCount(1))
+			.andExpect(model().attributeHasFieldErrors("diagnosis", "patient.id"))
+			.andExpect(content().string(containsString("Patient ID is required")));
 		verify(service, never()).create(any());
+	}
+
+	@Test
+	void rowsWithSomeValuesMissingAreSaved() throws Exception {
+		when(service.create(any())).thenReturn(1L);
+		MultiValueMap<String, String> params = validParams();
+		params.remove("type.history[0].value.code");
+		params.remove("grading.history[0].date");
+		params.remove("staging.history[0].method.code");
+		params.remove("staging.history[0].tnmClassification.nodes.code");
+		params.remove("staging.history[0].tnmClassification.metastasis.code");
+		params.add("staging.history[0].tnmClassification.nodes.system", "UICC");
+
+		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(status().isFound());
+
+		MtbDiagnosis saved = createdDiagnosis();
+		assertThat(saved.getType().getHistory()).singleElement().satisfies(t -> {
+			assertThat(t.getValue()).isNull();
+			assertThat(t.getDate()).isEqualTo(TestData.date(2026, 3, 1));
+		});
+		assertThat(saved.getGrading().getHistory().get(0).getDate()).isNull();
+		assertThat(saved.getStaging().getHistory().get(0).getMethod()).isNull();
+		assertThat(saved.getStaging().getHistory().get(0).getTnmClassification().getTumor().getCode()).isEqualTo("T2");
+		assertThat(saved.getStaging().getHistory().get(0).getTnmClassification().getNodes()).isNull();
 	}
 
 	@Test
@@ -213,36 +280,6 @@ class MtbDiagnosisControllerTest {
 			.andExpect(status().isBadRequest())
 			.andExpect(model().attributeHasFieldErrorCode("diagnosis", "type.history[0].value.code", "typeMismatch"));
 		verify(service, never()).create(any());
-	}
-
-	@Test
-	void createWithoutTypeHistoryReturns400() throws Exception {
-		MultiValueMap<String, String> params = validParams();
-		params.add("action", "remove-type:0");
-		// removing the only row just re-renders the form ...
-		mvc.perform(postForm("/mtb-diagnoses", params))
-			.andExpect(status().isOk())
-			.andExpect(model().attribute("diagnosis", hasProperty("type", hasProperty("history", empty()))));
-		// ... but saving without any type entry is rejected
-
-		MultiValueMap<String, String> noTypes = validParams();
-		noTypes.remove("type.history[0].value.code");
-		noTypes.remove("type.history[0].date");
-		mvc.perform(postForm("/mtb-diagnoses", noTypes))
-			.andExpect(status().isBadRequest())
-			.andExpect(model().attributeHasFieldErrors("diagnosis", "type.history"))
-			.andExpect(content().string(containsString("At least one diagnosis type entry is required")));
-	}
-
-	@Test
-	void incompleteTnmReturns400() throws Exception {
-		MultiValueMap<String, String> params = validParams();
-		params.remove("staging.history[0].tnmClassification.nodes.code");
-
-		mvc.perform(postForm("/mtb-diagnoses", params))
-			.andExpect(status().isBadRequest())
-			.andExpect(model().attributeHasFieldErrors("diagnosis", "staging.history[0].tnmClassification.nodes.code"))
-			.andExpect(content().string(containsString("N is required when a TNM classification is entered")));
 	}
 
 	@Test
@@ -273,14 +310,13 @@ class MtbDiagnosisControllerTest {
 	}
 
 	@Test
-	void germlineCodeWithoutCodeReturns400WithRowPath() throws Exception {
+	void germlineCodeTooLongReturns400WithRowPath() throws Exception {
 		MultiValueMap<String, String> params = validParams();
-		params.add("germlineCodes[1].display", "no code");
+		params.add("germlineCodes[1].code", "x".repeat(256));
 
 		mvc.perform(postForm("/mtb-diagnoses", params))
 			.andExpect(status().isBadRequest())
-			.andExpect(model().attributeHasFieldErrors("diagnosis", "germlineCodes[1].code"))
-			.andExpect(content().string(containsString("value=\"no code\"")));
+			.andExpect(model().attributeHasFieldErrors("diagnosis", "germlineCodes[1].code"));
 	}
 
 	@Test
@@ -312,15 +348,6 @@ class MtbDiagnosisControllerTest {
 	}
 
 	@Test
-	void duplicateIdReturns409() throws Exception {
-		when(service.create(any())).thenThrow(new DuplicateDiagnosisIdException("D-1"));
-
-		mvc.perform(postForm("/mtb-diagnoses", validParams()))
-			.andExpect(status().isConflict())
-			.andExpect(model().attributeHasFieldErrorCode("diagnosis", "id", "duplicate"));
-	}
-
-	@Test
 	void addRowActionReRendersFormWithoutSaving() throws Exception {
 		MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
 		params.add("action", "add-grading");
@@ -341,7 +368,8 @@ class MtbDiagnosisControllerTest {
 		mvc.perform(postForm("/mtb-diagnoses", params))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("name=\"staging.history[0].tnmClassification.tumor.code\"")))
-			.andExpect(content().string(containsString("name=\"staging.history[0].method.code\"")));
+			.andExpect(content().string(containsString("name=\"staging.history[0].method.code\"")))
+			.andExpect(content().string(containsString("Recommended system: <span>UICC TNM (UICC)</span>")));
 	}
 
 	@Test
@@ -399,6 +427,29 @@ class MtbDiagnosisControllerTest {
 	}
 
 	@Test
+	void showAndEditRenderDiagnosisWithMissingValues() throws Exception {
+		MtbDiagnosis sparse = TestData.fullDiagnosis("D-5");
+		sparse.setRecordedOn(null);
+		sparse.setCode(null);
+		sparse.setTopography(null);
+		sparse.getType().getHistory().get(0).setValue(null);
+		sparse.getType().getHistory().get(0).setDate(null);
+		sparse.getGrading().getHistory().get(0).setDate(null);
+		TumorStaging staging = sparse.getStaging().getHistory().get(0);
+		staging.setDate(null);
+		staging.setMethod(null);
+		staging.getTnmClassification().setNodes(null);
+		staging.getTnmClassification().setMetastasis(null);
+		when(service.get(5L)).thenReturn(sparse);
+
+		mvc.perform(get("/mtb-diagnoses/5"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("method not specified")))
+			.andExpect(content().string(containsString("N –")));
+		mvc.perform(get("/mtb-diagnoses/5/edit")).andExpect(status().isOk());
+	}
+
+	@Test
 	void unknownDiagnosisReturns404() throws Exception {
 		when(service.get(99L)).thenThrow(new MtbDiagnosisNotFoundException(99L));
 
@@ -414,7 +465,10 @@ class MtbDiagnosisControllerTest {
 			.andExpect(status().isOk())
 			.andExpect(view().name("mtb-diagnoses/form"))
 			.andExpect(content().string(containsString("action=\"/mtb-diagnoses/3\"")))
-			.andExpect(content().string(containsString("value=\"D-3\"")))
+			.andExpect(content().string(containsString("<output>D-3</output>")))
+			.andExpect(content().string(not(containsString("name=\"id\""))))
+			// stored display values are kept in hidden inputs
+			.andExpect(content().string(containsString("name=\"code.display\" value=\"Bronchialkarzinom Oberlappen\"")))
 			.andExpect(content().string(containsString("value=\"2026-03-01\"")))
 			.andExpect(content().string(containsString("<option value=\"exhausted\" selected=\"selected\">")))
 			.andExpect(content().string(containsString("<option value=\"pathologic\" selected=\"selected\">")));
@@ -422,6 +476,7 @@ class MtbDiagnosisControllerTest {
 
 	@Test
 	void updateWithValidDataRedirects() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
 		mvc.perform(postForm("/mtb-diagnoses/3", validParams()))
 			.andExpect(status().isFound())
 			.andExpect(redirectedUrl("/mtb-diagnoses/3"));
@@ -430,20 +485,23 @@ class MtbDiagnosisControllerTest {
 
 	@Test
 	void updateWithInvalidDataReturns400() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
 		MultiValueMap<String, String> params = validParams();
 		params.remove("patient.id");
 
 		mvc.perform(postForm("/mtb-diagnoses/3", params))
 			.andExpect(status().isBadRequest())
-			.andExpect(model().attributeHasFieldErrors("diagnosis", "patient.id"));
+			.andExpect(model().attributeHasFieldErrors("diagnosis", "patient.id"))
+			.andExpect(content().string(containsString("<output>D-3</output>")));
 		verify(service, never()).update(any(), any());
 	}
 
 	@Test
-	void updateWithDuplicateIdReturns409() throws Exception {
-		doThrow(new DuplicateDiagnosisIdException("D-1")).when(service).update(eq(3L), any());
+	void updateOfUnknownDiagnosisReturns404() throws Exception {
+		when(service.get(99L)).thenThrow(new MtbDiagnosisNotFoundException(99L));
 
-		mvc.perform(postForm("/mtb-diagnoses/3", validParams())).andExpect(status().isConflict());
+		mvc.perform(postForm("/mtb-diagnoses/99", validParams())).andExpect(status().isNotFound());
+		verify(service, never()).update(any(), any());
 	}
 
 	@Test

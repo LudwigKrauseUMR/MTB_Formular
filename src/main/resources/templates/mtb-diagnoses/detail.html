@@ -26,11 +26,11 @@
 				<small class="muted" th:if="*{patient.type}" th:text="'(' + *{patient.type} + ')'"></small>
 			</dd>
 			<dt>Recorded on</dt>
-			<dd th:text="*{#dates.format(recordedOn, 'dd.MM.yyyy')}">01.01.2026</dd>
+			<dd th:text="*{recordedOn} ? *{#dates.format(recordedOn, 'dd.MM.yyyy')} : '–'">01.01.2026</dd>
 			<dt>Diagnosis code</dt>
-			<dd th:insert="~{fragments :: codingText(*{code})}"></dd>
+			<dd><span th:insert="~{fragments :: codingText(*{code})}"></span><span th:unless="*{code?.code}">–</span></dd>
 			<dt>Topography</dt>
-			<dd th:insert="~{fragments :: codingText(*{topography})}"></dd>
+			<dd><span th:insert="~{fragments :: codingText(*{topography})}"></span><span th:unless="*{topography?.code}">–</span></dd>
 			<dt>Guideline treatment status</dt>
 			<dd th:text="*{guidelineTreatmentStatus?.code} ? ${guidelineLabels[diagnosis.guidelineTreatmentStatus.code.value]} : '–'">–</dd>
 		</dl>
@@ -40,7 +40,8 @@
 		<h2>Diagnosis type history</h2>
 		<ul>
 			<li th:each="t : *{type?.history}">
-				<span th:text="${#dates.format(t.date, 'dd.MM.yyyy')}"></span>: <strong th:text="${typeLabels[t.value.code.value]}"></strong>
+				<span th:text="${t.date} ? ${#dates.format(t.date, 'dd.MM.yyyy')} : 'no date'"></span>:
+				<strong th:text="${t.value?.code} ? ${typeLabels[t.value.code.value]} : '–'"></strong>
 			</li>
 		</ul>
 	</section>
@@ -49,7 +50,7 @@
 		<h2>Grading history</h2>
 		<p th:if="*{grading == null or #lists.isEmpty(grading.history)}" class="muted">–</p>
 		<div th:each="g : *{grading?.history}" class="entry-view">
-			<strong th:text="${#dates.format(g.date, 'dd.MM.yyyy')}"></strong>
+			<strong th:text="${g.date} ? ${#dates.format(g.date, 'dd.MM.yyyy')} : 'no date'"></strong>
 			<ul><li th:each="c : ${g.codes}" th:insert="~{fragments :: codingText(${c})}"></li></ul>
 		</div>
 	</section>
@@ -58,12 +59,13 @@
 		<h2>Staging history</h2>
 		<p th:if="*{staging == null or #lists.isEmpty(staging.history)}" class="muted">–</p>
 		<div th:each="s : *{staging?.history}" class="entry-view">
-			<strong th:text="${#dates.format(s.date, 'dd.MM.yyyy')} + ' · ' + ${stagingLabels[s.method.code.value]}"></strong>
+			<strong th:text="(${s.date} ? ${#dates.format(s.date, 'dd.MM.yyyy')} : 'no date') + ' · '
+					+ (${s.method?.code} ? ${stagingLabels[s.method.code.value]} : 'method not specified')"></strong>
 			<div th:if="${s.tnmClassification != null}">
 				TNM:
-				<code th:text="${s.tnmClassification.tumor.code}">T1</code>
-				<code th:text="${s.tnmClassification.nodes.code}">N0</code>
-				<code th:text="${s.tnmClassification.metastasis.code}">M0</code>
+				<code th:text="${s.tnmClassification.tumor?.code} ?: 'T –'">T1</code>
+				<code th:text="${s.tnmClassification.nodes?.code} ?: 'N –'">N0</code>
+				<code th:text="${s.tnmClassification.metastasis?.code} ?: 'M –'">M0</code>
 			</div>
 			<ul><li th:each="c : ${s.otherClassifications}" th:insert="~{fragments :: codingText(${c})}"></li></ul>
 		</div>

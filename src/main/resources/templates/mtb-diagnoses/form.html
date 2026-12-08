@@ -5,7 +5,7 @@
 <header th:replace="~{fragments :: header}"></header>
 <main>
 	<h1 th:text="${pk} ? 'Edit diagnosis' : 'New diagnosis'">New diagnosis</h1>
-	<p class="muted">Fields of the MV64e <code>MtbDiagnosis</code>. Fields marked <span class="req">*</span> are required.</p>
+	<p class="muted">Fields of the MV64e <code>MtbDiagnosis</code>. Only the patient ID (<span class="req">*</span>) is required.</p>
 
 	<form th:object="${diagnosis}" method="post" novalidate
 		  th:action="${pk} ? @{/mtb-diagnoses/{pk}(pk=${pk})} : @{/mtb-diagnoses}">
@@ -19,11 +19,12 @@
 		<section class="card">
 			<h2>General</h2>
 			<div class="row">
-				<label>Diagnosis ID<span class="req" aria-hidden="true">*</span>
-					<input type="text" th:field="*{id}" th:errorclass="invalid" autofocus>
-					<small class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></small>
-				</label>
-				<label>Recorded on<span class="req" aria-hidden="true">*</span>
+				<div class="readonly-field">
+					<span class="label">Diagnosis ID</span>
+					<output th:if="*{id}" th:text="*{id}">3f2c…</output>
+					<output th:unless="*{id}" class="muted">generated when saved</output>
+				</div>
+				<label>Recorded on
 					<input type="date" th:field="*{recordedOn}" th:errorclass="invalid">
 					<small class="error" th:if="${#fields.hasErrors('recordedOn')}" th:errors="*{recordedOn}"></small>
 				</label>
@@ -37,33 +38,32 @@
 		</section>
 
 		<section class="card">
-			<h2>Patient <span class="req" aria-hidden="true">*</span></h2>
-			<div th:replace="~{fragments :: reference('patient', null)}"></div>
+			<h2>Patient</h2>
+			<div th:replace="~{fragments :: reference('patient', true, null)}"></div>
 		</section>
 
 		<section class="card">
-			<h2>Diagnosis code (ICD-10-GM) <span class="req" aria-hidden="true">*</span></h2>
-			<div th:replace="~{fragments :: coding('code', true, null)}"></div>
+			<h2>Diagnosis code</h2>
+			<div th:replace="~{fragments :: coding('code', ${systemHints.icd10}, null)}"></div>
 		</section>
 
 		<section class="card">
-			<h2>Topography (ICD-O-3-T) <span class="req" aria-hidden="true">*</span></h2>
-			<div th:replace="~{fragments :: coding('topography', true, null)}"></div>
+			<h2>Topography</h2>
+			<div th:replace="~{fragments :: coding('topography', ${systemHints.icdo3}, null)}"></div>
 		</section>
 
 		<section class="card">
-			<h2>Diagnosis type history <span class="req" aria-hidden="true">*</span></h2>
-			<small class="error block" th:if="${#fields.hasErrors('type.history')}" th:errors="*{type.history}"></small>
+			<h2>Diagnosis type history</h2>
 			<div class="row" th:each="t, st : *{type.history}">
-				<label>Type<span class="req" aria-hidden="true">*</span>
+				<label>Type
 					<select th:field="*{type.history[__${st.index}__].value.code}" th:errorclass="invalid">
-						<option value="">– select –</option>
+						<option value="">– not specified –</option>
 						<option th:each="c : ${typeCodes}" th:value="${c.code}" th:text="${c.label}">Main</option>
 					</select>
 					<small class="error" th:if="${#fields.hasErrors('type.history[__${st.index}__].value.code')}"
 						   th:errors="*{type.history[__${st.index}__].value.code}"></small>
 				</label>
-				<label>Date<span class="req" aria-hidden="true">*</span>
+				<label>Date
 					<input type="date" th:field="*{type.history[__${st.index}__].date}" th:errorclass="invalid">
 					<small class="error" th:if="${#fields.hasErrors('type.history[__${st.index}__].date')}"
 						   th:errors="*{type.history[__${st.index}__].date}"></small>
@@ -78,7 +78,7 @@
 			<fieldset class="entry" th:each="g, gs : *{grading.history}">
 				<legend th:text="'Grading ' + ${gs.count}">Grading 1</legend>
 				<div class="row">
-					<label>Date<span class="req" aria-hidden="true">*</span>
+					<label>Date
 						<input type="date" th:field="*{grading.history[__${gs.index}__].date}" th:errorclass="invalid">
 						<small class="error" th:if="${#fields.hasErrors('grading.history[__${gs.index}__].date')}"
 							   th:errors="*{grading.history[__${gs.index}__].date}"></small>
@@ -86,10 +86,8 @@
 					<button type="submit" name="action" th:value="'remove-grading:' + ${gs.index}" class="link danger">Remove grading</button>
 				</div>
 				<h3>Codes</h3>
-				<small class="error block" th:if="${#fields.hasErrors('grading.history[__${gs.index}__].codes')}"
-					   th:errors="*{grading.history[__${gs.index}__].codes}"></small>
 				<th:block th:each="c, cs : ${g.codes}">
-					<div th:replace="~{fragments :: coding('grading.history[' + ${gs.index} + '].codes[' + ${cs.index} + ']', true,
+					<div th:replace="~{fragments :: coding('grading.history[' + ${gs.index} + '].codes[' + ${cs.index} + ']', null,
 							'remove-grading-code:' + ${gs.index} + ':' + ${cs.index})}"></div>
 				</th:block>
 				<button type="submit" name="action" th:value="'add-grading-code:' + ${gs.index}" class="secondary">+ Add code</button>
@@ -102,14 +100,14 @@
 			<fieldset class="entry" th:each="s, ss : *{staging.history}">
 				<legend th:text="'Staging ' + ${ss.count}">Staging 1</legend>
 				<div class="row">
-					<label>Date<span class="req" aria-hidden="true">*</span>
+					<label>Date
 						<input type="date" th:field="*{staging.history[__${ss.index}__].date}" th:errorclass="invalid">
 						<small class="error" th:if="${#fields.hasErrors('staging.history[__${ss.index}__].date')}"
 							   th:errors="*{staging.history[__${ss.index}__].date}"></small>
 					</label>
-					<label>Method<span class="req" aria-hidden="true">*</span>
+					<label>Method
 						<select th:field="*{staging.history[__${ss.index}__].method.code}" th:errorclass="invalid">
-							<option value="">– select –</option>
+							<option value="">– not specified –</option>
 							<option th:each="m : ${stagingMethods}" th:value="${m.code}" th:text="${m.label}">Clinical</option>
 						</select>
 						<small class="error" th:if="${#fields.hasErrors('staging.history[__${ss.index}__].method.code')}"
@@ -117,16 +115,16 @@
 					</label>
 					<button type="submit" name="action" th:value="'remove-staging:' + ${ss.index}" class="link danger">Remove staging</button>
 				</div>
-				<h3>TNM classification <small class="muted">(optional; T, N and M together)</small></h3>
+				<h3>TNM classification</h3>
 				<p class="sublabel">T</p>
-				<div th:replace="~{fragments :: coding('staging.history[' + ${ss.index} + '].tnmClassification.tumor', false, null)}"></div>
+				<div th:replace="~{fragments :: coding('staging.history[' + ${ss.index} + '].tnmClassification.tumor', ${systemHints.tnm}, null)}"></div>
 				<p class="sublabel">N</p>
-				<div th:replace="~{fragments :: coding('staging.history[' + ${ss.index} + '].tnmClassification.nodes', false, null)}"></div>
+				<div th:replace="~{fragments :: coding('staging.history[' + ${ss.index} + '].tnmClassification.nodes', ${systemHints.tnm}, null)}"></div>
 				<p class="sublabel">M</p>
-				<div th:replace="~{fragments :: coding('staging.history[' + ${ss.index} + '].tnmClassification.metastasis', false, null)}"></div>
+				<div th:replace="~{fragments :: coding('staging.history[' + ${ss.index} + '].tnmClassification.metastasis', ${systemHints.tnm}, null)}"></div>
 				<h3>Other classifications</h3>
 				<th:block th:each="o, os : ${s.otherClassifications}">
-					<div th:replace="~{fragments :: coding('staging.history[' + ${ss.index} + '].otherClassifications[' + ${os.index} + ']', true,
+					<div th:replace="~{fragments :: coding('staging.history[' + ${ss.index} + '].otherClassifications[' + ${os.index} + ']', null,
 							'remove-staging-other:' + ${ss.index} + ':' + ${os.index})}"></div>
 				</th:block>
 				<button type="submit" name="action" th:value="'add-staging-other:' + ${ss.index}" class="secondary">+ Add classification</button>
@@ -138,7 +136,7 @@
 			<h2>Germline codes</h2>
 			<p class="muted">Identical entries are merged: the MV64e model keeps germline codes as a set.</p>
 			<th:block th:each="c, cs : *{germlineCodes}">
-				<div th:replace="~{fragments :: coding('germlineCodes[' + ${cs.index} + ']', true, 'remove-germline:' + ${cs.index})}"></div>
+				<div th:replace="~{fragments :: coding('germlineCodes[' + ${cs.index} + ']', null, 'remove-germline:' + ${cs.index})}"></div>
 			</th:block>
 			<button type="submit" name="action" value="add-germline" class="secondary">+ Add germline code</button>
 		</section>
@@ -146,7 +144,7 @@
 		<section class="card">
 			<h2>Histology (report references)</h2>
 			<th:block th:each="h, hs : *{histology}">
-				<div th:replace="~{fragments :: reference('histology[' + ${hs.index} + ']', 'remove-histology:' + ${hs.index})}"></div>
+				<div th:replace="~{fragments :: reference('histology[' + ${hs.index} + ']', false, 'remove-histology:' + ${hs.index})}"></div>
 			</th:block>
 			<button type="submit" name="action" value="add-histology" class="secondary">+ Add histology reference</button>
 		</section>

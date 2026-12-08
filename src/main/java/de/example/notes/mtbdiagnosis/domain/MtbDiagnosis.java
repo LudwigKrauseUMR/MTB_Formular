@@ -34,6 +34,7 @@ public class MtbDiagnosis {
 	@GeneratedValue
 	private Long pk;
 
+	/** The DTO's {@code id}: generated when the diagnosis is created (MTB-106), never changed. */
 	@Column(name = "diagnosis_id", nullable = false, unique = true)
 	private String diagnosisId;
 
@@ -45,12 +46,12 @@ public class MtbDiagnosis {
 			@AttributeOverride(name = "type", column = @Column(name = "patient_type")) })
 	private ReferenceValue patient;
 
-	@Column(name = "recorded_on", nullable = false)
+	@Column(name = "recorded_on")
 	private LocalDate recordedOn;
 
 	@Embedded
 	@AttributeOverrides({
-			@AttributeOverride(name = "code", column = @Column(name = "icd10_code", nullable = false)),
+			@AttributeOverride(name = "code", column = @Column(name = "icd10_code")),
 			@AttributeOverride(name = "display", column = @Column(name = "icd10_display")),
 			@AttributeOverride(name = "system", column = @Column(name = "icd10_system")),
 			@AttributeOverride(name = "version", column = @Column(name = "icd10_version")) })
@@ -58,7 +59,7 @@ public class MtbDiagnosis {
 
 	@Embedded
 	@AttributeOverrides({
-			@AttributeOverride(name = "code", column = @Column(name = "topography_code", nullable = false)),
+			@AttributeOverride(name = "code", column = @Column(name = "topography_code")),
 			@AttributeOverride(name = "display", column = @Column(name = "topography_display")),
 			@AttributeOverride(name = "system", column = @Column(name = "topography_system")),
 			@AttributeOverride(name = "version", column = @Column(name = "topography_version")) })

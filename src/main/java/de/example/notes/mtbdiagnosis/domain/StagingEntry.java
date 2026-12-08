@@ -28,11 +28,11 @@ public class StagingEntry {
 	@GeneratedValue
 	private Long pk;
 
-	@Column(name = "staging_date", nullable = false)
+	@Column(name = "staging_date")
 	private LocalDate date;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "method", nullable = false)
+	@Column(name = "method")
 	private StagingMethodCode method;
 
 	/** TNM classification; all three null when not given. */

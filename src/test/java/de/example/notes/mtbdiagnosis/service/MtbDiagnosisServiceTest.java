@@ -14,11 +14,16 @@ import dev.pcvolkmer.mv64e.model.Coding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosisGuidelineTreatmentStatusCoding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosisTypeCoding;
+import dev.pcvolkmer.mv64e.model.MtbDiagnosisTypeHistoryInner;
+import dev.pcvolkmer.mv64e.model.Reference;
+import dev.pcvolkmer.mv64e.model.TumorStaging;
 import dev.pcvolkmer.mv64e.model.TumorStagingMethodCoding;
 
 /** Persists through the real H2 database (no surrounding test transaction, so lazy loading is exercised). */
 @SpringBootTest
 class MtbDiagnosisServiceTest {
+
+	static final String UUID_PATTERN = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
 	@Autowired
 	MtbDiagnosisService service;
@@ -36,7 +41,7 @@ class MtbDiagnosisServiceTest {
 		Long pk = service.create(TestData.fullDiagnosis("D-1"));
 
 		MtbDiagnosis read = service.get(pk);
-		assertThat(read.getId()).isEqualTo("D-1");
+		assertThat(read.getId()).as("generated, the given ID is ignored").matches(UUID_PATTERN);
 		assertThat(read.getPatient().getId()).isEqualTo("P-1");
 		assertThat(read.getPatient().getType()).isEqualTo("Patient");
 		assertThat(read.getRecordedOn()).isEqualTo(TestData.date(2026, 3, 1));
@@ -65,7 +70,7 @@ class MtbDiagnosisServiceTest {
 		assertThat(read.getNotes()).containsExactly("First note");
 
 		assertThat(service.findAll()).containsOnlyKeys(pk)
-			.hasEntrySatisfying(pk, d -> assertThat(d.getId()).isEqualTo("D-1"));
+			.hasEntrySatisfying(pk, d -> assertThat(d.getId()).isEqualTo(read.getId()));
 	}
 
 	@Test
@@ -95,6 +100,8 @@ class MtbDiagnosisServiceTest {
 	void updateReplacesValuesAndLists() {
 		Long pk = service.create(TestData.fullDiagnosis("D-3"));
 		MtbDiagnosis diagnosis = service.get(pk);
+		String generatedId = diagnosis.getId();
+		diagnosis.setId("CHANGED");
 		diagnosis.getType().getHistory()
 			.add(TestData.typeEntry(MtbDiagnosisTypeCoding.CodeEnum.SECONDARY, TestData.date(2026, 4, 1)));
 		diagnosis.setGrading(null);
@@ -107,19 +114,55 @@ class MtbDiagnosisServiceTest {
 			.containsExactly(MtbDiagnosisTypeCoding.CodeEnum.MAIN, MtbDiagnosisTypeCoding.CodeEnum.SECONDARY);
 		assertThat(read.getGrading()).isNull();
 		assertThat(read.getNotes()).containsExactly("Changed");
+		assertThat(read.getId()).as("the diagnosis ID never changes").isEqualTo(generatedId);
 	}
 
 	@Test
-	void duplicateDiagnosisIdIsRejected() {
-		Long first = service.create(TestData.fullDiagnosis("D-4"));
-		Long second = service.create(TestData.fullDiagnosis("D-5"));
+	void everyDiagnosisGetsItsOwnGeneratedId() {
+		MtbDiagnosis first = service.get(service.create(TestData.fullDiagnosis("SAME")));
+		MtbDiagnosis second = service.get(service.create(TestData.fullDiagnosis("SAME")));
 
-		assertThatThrownBy(() -> service.create(TestData.fullDiagnosis("D-4")))
-			.isInstanceOf(DuplicateDiagnosisIdException.class);
-		assertThatThrownBy(() -> service.update(second, TestData.fullDiagnosis("D-4")))
-			.isInstanceOf(DuplicateDiagnosisIdException.class);
-		// Keeping one's own ID on update is fine.
-		service.update(first, TestData.fullDiagnosis("D-4"));
+		assertThat(first.getId()).matches(UUID_PATTERN);
+		assertThat(second.getId()).matches(UUID_PATTERN).isNotEqualTo(first.getId());
+	}
+
+	@Test
+	void diagnosisWithOnlyPatientIdIsStored() {
+		MtbDiagnosis minimal = new MtbDiagnosis();
+		minimal.setPatient(new Reference().id("P-9"));
+
+		MtbDiagnosis read = service.get(service.create(minimal));
+
+		assertThat(read.getPatient().getId()).isEqualTo("P-9");
+		assertThat(read.getRecordedOn()).isNull();
+		assertThat(read.getCode()).isNull();
+		assertThat(read.getTopography()).isNull();
+		assertThat(read.getType().getHistory()).isEmpty();
+	}
+
+	@Test
+	void rowsWithMissingValuesAreStored() {
+		MtbDiagnosis diagnosis = TestData.fullDiagnosis("D-8");
+		diagnosis.getType().getHistory().add(new MtbDiagnosisTypeHistoryInner().date(TestData.date(2026, 5, 1)));
+		diagnosis.getGrading().getHistory().get(0).setDate(null);
+		TumorStaging staging = diagnosis.getStaging().getHistory().get(0);
+		staging.setMethod(null);
+		staging.setDate(null);
+		staging.getTnmClassification().setNodes(null);
+		staging.getTnmClassification().setMetastasis(null);
+
+		MtbDiagnosis read = service.get(service.create(diagnosis));
+
+		assertThat(read.getType().getHistory()).hasSize(2)
+			.last()
+			.satisfies(t -> assertThat(t.getValue()).isNull());
+		assertThat(read.getGrading().getHistory().get(0).getDate()).isNull();
+		TumorStaging readStaging = read.getStaging().getHistory().get(0);
+		assertThat(readStaging.getMethod()).isNull();
+		assertThat(readStaging.getDate()).isNull();
+		assertThat(readStaging.getTnmClassification().getTumor().getCode()).isEqualTo("T2");
+		assertThat(readStaging.getTnmClassification().getNodes()).isNull();
+		assertThat(readStaging.getTnmClassification().getMetastasis()).isNull();
 	}
 
 	@Test
