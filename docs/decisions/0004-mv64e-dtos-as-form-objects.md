@@ -1,10 +1,10 @@
 # 0004 The MV64e DTOs are the form objects; their constraints live in XML
 
-Status: accepted (2026-12-08, MTB-104)
+Status: accepted (2026-12-08, MTB-105)
 
 ## Context
 
-MTB-104 asks to use the vendored MV64e DTOs (`libs/mtb64e-dto-library`) instead of our own copies in
+MTB-105 asks to use the vendored MV64e DTOs (`libs/mtb64e-dto-library`) instead of our own copies in
 `de.example.notes.mtbdiagnosis.dto`. The vendored classes are read-only (decision 0003) and differ
 from what a Spring MVC form needs:
 
@@ -33,7 +33,7 @@ from what a Spring MVC form needs:
 
 ## Rejected alternatives
 
-- Keeping our own form DTOs and mapping them to the MV64e DTOs: what MTB-104 asks to remove.
+- Keeping our own form DTOs and mapping them to the MV64e DTOs: what MTB-105 asks to remove.
 - Annotating or subclassing the MV64e classes: changes `libs/` (decision 0003), or duplicates the
   model again in subclasses.
 - Hibernate Validator's programmatic constraint API: works, but is provider-specific and hides the
