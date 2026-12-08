@@ -53,8 +53,7 @@
       "pulls:update",
       "issues:comment",
       "issues:create",
-      "issues:update",
-      "issues:view"
+      "issues:update"
     ],
     "authorization": { "mode": "operator" },
     "credentials": { "source": "env", "variable": "GITHUB_TOKEN" }
