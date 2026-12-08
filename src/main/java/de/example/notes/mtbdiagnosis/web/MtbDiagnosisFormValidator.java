@@ -6,14 +6,17 @@ import org.springframework.stereotype.Component;
 import org.springframework.validation.Errors;
 import org.springframework.validation.SmartValidator;
 
-import de.example.notes.mtbdiagnosis.dto.CodingForm;
-import de.example.notes.mtbdiagnosis.dto.MtbDiagnosisForm;
-import de.example.notes.mtbdiagnosis.dto.StagingEntryForm;
-import de.example.notes.mtbdiagnosis.dto.TnmForm;
+import dev.pcvolkmer.mv64e.model.Coding;
+import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
+import dev.pcvolkmer.mv64e.model.TumorStaging;
+import dev.pcvolkmer.mv64e.model.TumorStagingTnmClassification;
 
 /**
- * Validates an {@link MtbDiagnosisForm}: the jakarta.validation constraints on the DTO plus rules that
- * span several fields.
+ * Validates an MV64e {@link MtbDiagnosis} entered in the form: the jakarta.validation constraints
+ * declared for the MV64e DTOs in {@code META-INF/validation/mv64e-mtb-diagnosis.xml}, plus the rules
+ * that XML cannot express (per-row germline codes, the all-or-nothing TNM classification).
+ *
+ * <p>Call {@link DiagnosisFormSupport#normalize} first, so empty optional parts are {@code null}.
  */
 @Component
 public class MtbDiagnosisFormValidator {
@@ -24,17 +27,44 @@ public class MtbDiagnosisFormValidator {
 		this.beanValidator = beanValidator;
 	}
 
-	public void validate(MtbDiagnosisForm form, Errors errors) {
-		beanValidator.validate(form, errors);
-		List<StagingEntryForm> staging = form.getStagingHistory();
-		for (int i = 0; i < staging.size(); i++) {
-			validateTnm(staging.get(i).getTnmClassification(), "stagingHistory[" + i + "].tnmClassification", errors);
+	public void validate(MtbDiagnosis diagnosis, Errors errors) {
+		beanValidator.validate(diagnosis, errors);
+		validateGermlineCodes(diagnosis, errors);
+		if (diagnosis.getStaging() != null && diagnosis.getStaging().getHistory() != null) {
+			List<TumorStaging> staging = diagnosis.getStaging().getHistory();
+			for (int i = 0; i < staging.size(); i++) {
+				if (staging.get(i) != null) {
+					validateTnm(staging.get(i).getTnmClassification(),
+							"staging.history[" + i + "].tnmClassification", errors);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Germline codes are a set, which jakarta.validation reports without a row index; validate each
+	 * element under its row path ({@code germlineCodes[i]}) instead.
+	 */
+	private void validateGermlineCodes(MtbDiagnosis diagnosis, Errors errors) {
+		if (diagnosis.getGermlineCodes() == null) {
+			return;
+		}
+		int i = 0;
+		for (Coding coding : diagnosis.getGermlineCodes()) {
+			errors.pushNestedPath(GermlineCodesBinding.FIELD + "[" + i + "]");
+			try {
+				beanValidator.validate(coding, errors);
+			}
+			finally {
+				errors.popNestedPath();
+			}
+			i++;
 		}
 	}
 
 	/** TNM is optional, but when any part is given, T, N and M all need a code. */
-	private void validateTnm(TnmForm tnm, String path, Errors errors) {
-		if (tnm == null || tnm.isBlank()) {
+	private void validateTnm(TumorStagingTnmClassification tnm, String path, Errors errors) {
+		if (DiagnosisFormSupport.isBlank(tnm)) {
 			return;
 		}
 		requireCode(tnm.getTumor(), path + ".tumor.code", "T", errors);
@@ -42,7 +72,7 @@ public class MtbDiagnosisFormValidator {
 		requireCode(tnm.getMetastasis(), path + ".metastasis.code", "M", errors);
 	}
 
-	private void requireCode(CodingForm coding, String field, String part, Errors errors) {
+	private void requireCode(Coding coding, String field, String part, Errors errors) {
 		if (coding == null || coding.getCode() == null || coding.getCode().isBlank()) {
 			errors.rejectValue(field, "tnm.incomplete", part + " is required when a TNM classification is entered");
 		}

@@ -10,9 +10,9 @@
 		<a class="button" th:href="@{/mtb-diagnoses/new}">New diagnosis</a>
 	</div>
 
-	<p th:if="${#lists.isEmpty(diagnoses)}" class="empty">No diagnoses recorded yet.</p>
+	<p th:if="${#maps.isEmpty(diagnoses)}" class="empty">No diagnoses recorded yet.</p>
 
-	<table th:unless="${#lists.isEmpty(diagnoses)}" class="table">
+	<table th:unless="${#maps.isEmpty(diagnoses)}" class="table">
 		<thead>
 		<tr>
 			<th>Diagnosis ID</th>
@@ -24,11 +24,11 @@
 		</thead>
 		<tbody>
 		<tr th:each="d : ${diagnoses}">
-			<td><a th:href="@{/mtb-diagnoses/{pk}(pk=${d.pk})}" th:text="${d.diagnosisId}">D-1</a></td>
-			<td th:text="${d.patientId}">P-1</td>
-			<td><code th:text="${d.icd10Code}">C34.1</code> <span th:text="${d.icd10Display}"></span></td>
-			<td th:text="${#temporals.format(d.recordedOn, 'dd.MM.yyyy')}">01.01.2026</td>
-			<td class="actions"><a th:href="@{/mtb-diagnoses/{pk}/edit(pk=${d.pk})}">Edit</a></td>
+			<td><a th:href="@{/mtb-diagnoses/{pk}(pk=${d.key})}" th:text="${d.value.id}">D-1</a></td>
+			<td th:text="${d.value.patient?.id}">P-1</td>
+			<td><code th:text="${d.value.code?.code}">C34.1</code> <span th:text="${d.value.code?.display}"></span></td>
+			<td th:text="${#dates.format(d.value.recordedOn, 'dd.MM.yyyy')}">01.01.2026</td>
+			<td class="actions"><a th:href="@{/mtb-diagnoses/{pk}/edit(pk=${d.key})}">Edit</a></td>
 		</tr>
 		</tbody>
 	</table>
