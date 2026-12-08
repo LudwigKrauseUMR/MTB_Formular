@@ -24,7 +24,7 @@
       "sources": ["README.md", "docs/**/*.md"],
       "references": { "prefixes": ["src", "libs", "docs"], "extensions": ["java", "html", "md", "properties", "json", "css"] },
       "ignoreRegions": [
-        {"start": "<!-- comforge:observed changed [0-9a-f]+ -->", "end": "<!-- comforge:observed changed -->" }
+        {"start": "<!-- comforge:observed changed [0-9a-f]+ -->", "end": "<!-- /comforge:observed changed -->" }
       ],
       "remediation": "A document names a file that does not exist: fix the path or the document."
     },
