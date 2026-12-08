@@ -54,7 +54,7 @@
       "issues:comment",
       "issues:create",
       "issues:update",
-      "issues:read"
+      "issues:view"
     ],
     "authorization": { "mode": "operator" },
     "credentials": { "source": "env", "variable": "GITHUB_TOKEN" }
