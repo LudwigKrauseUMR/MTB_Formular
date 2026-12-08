@@ -39,7 +39,11 @@ entered all three are required.
 
 Layers (`de.example.notes.mtbdiagnosis`): `web` (controller, form validator) → `service`
 (transactions, DTO ↔ entity mapping) → `repository` (Spring Data JPA) → `domain` (JPA entities).
-`dto` holds the form-backing DTOs; entities never reach the controller.
+The form is bound directly to the MV64e DTO `dev.pcvolkmer.mv64e.model.MtbDiagnosis`; its
+jakarta.validation constraints are declared in
+`src/main/resources/META-INF/validation/mv64e-mtb-diagnosis.xml`, because the vendored classes in
+`libs/` stay unchanged (see `docs/decisions/0004-mv64e-dtos-as-form-objects.md`). Entities never
+reach the controller.
 
 Data is kept in the file database `./data/mtb-formular.mv.db` (ignored by git); the H2 console is at
 `/h2-console` (JDBC URL `jdbc:h2:file:./data/mtb-formular`, user `sa`, empty password). Tests use an
