@@ -1,0 +1,219 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-110",
+  "initiative": "MTB-110",
+  "issueNumber": 19,
+  "specification": {
+    "digest": "7f92c5e7e3c8ce8525ca3980f35d72a64076a2420b1ea8a32d3afa3d14066bbf",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "1e50f891807a8aaa961066cb49ff74690cb3cd05"
+  },
+  "candidate": {
+    "commit": "2a7cf20f78dc8f9253f6c720fd46158728dd84cd",
+    "tree": "9d7e14b18a21f38dae052fea3b388f150ceb4fb9"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "README.md",
+        "change": "modified",
+        "additions": 7,
+        "deletions": 0
+      },
+      {
+        "path": "docs/decisions/0008-own-mii-dtos-tumorausbreitung.md",
+        "change": "added",
+        "additions": 59,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/MtbDiagnosis.java",
+        "change": "modified",
+        "additions": 30,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/TumorausbreitungValue.java",
+        "change": "added",
+        "additions": 38,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiDiagnoseTumorausbreitung.java",
+        "change": "added",
+        "additions": 40,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiMtbRelease.java",
+        "change": "added",
+        "additions": 27,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiTumorausbreitung.java",
+        "change": "added",
+        "additions": 70,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiTumorausbreitungWert.java",
+        "change": "added",
+        "additions": 48,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiTumorausbreitungZeitpunkt.java",
+        "change": "added",
+        "additions": 65,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/package-info.java",
+        "change": "added",
+        "additions": 20,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MiiTumorausbreitungFhirMapper.java",
+        "change": "added",
+        "additions": 70,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MiiTumorausbreitungMapper.java",
+        "change": "added",
+        "additions": 41,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisService.java",
+        "change": "modified",
+        "additions": 21,
+        "deletions": 4
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbFhirExportService.java",
+        "change": "modified",
+        "additions": 22,
+        "deletions": 2
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisController.java",
+        "change": "modified",
+        "additions": 8,
+        "deletions": 4
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/PatientDiagnosisForm.java",
+        "change": "modified",
+        "additions": 17,
+        "deletions": 2
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/detail.html",
+        "change": "modified",
+        "additions": 14,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/form.html",
+        "change": "modified",
+        "additions": 26,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/dto/mii/MiiTumorausbreitungTest.java",
+        "change": "added",
+        "additions": 45,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MiiTumorausbreitungFhirMapperTest.java",
+        "change": "added",
+        "additions": 64,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisServiceTest.java",
+        "change": "modified",
+        "additions": 31,
+        "deletions": 7
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MtbFhirExportServiceTest.java",
+        "change": "modified",
+        "additions": 33,
+        "deletions": 2
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 95,
+        "deletions": 17
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisWebFlowTest.java",
+        "change": "modified",
+        "additions": 34,
+        "deletions": 0
+      }
+    ],
+    "count": 24,
+    "additions": 925,
+    "deletions": 38,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-08T17:22:50.844Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 218997
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10003
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 1963
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
