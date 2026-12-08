@@ -1,0 +1,141 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-107",
+  "initiative": "MTB-107",
+  "issueNumber": 12,
+  "specification": {
+    "digest": "a0e1bd0547ebf0e6ea3f31d6d82b878b26632b4ceb706aaba8bae72626ca855c",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "1cdf3e2b51be0726e664b09c49030b8d8baaf047"
+  },
+  "candidate": {
+    "commit": "286409e927f23ee022b8c1b1e46eb833b7149523",
+    "tree": "91d2ae1528b9f4a3622d8d272e17759a7c33d684"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "README.md",
+        "change": "modified",
+        "additions": 8,
+        "deletions": 0
+      },
+      {
+        "path": "docs/decisions/0006-fhir-xml-export-condition.md",
+        "change": "added",
+        "additions": 48,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/FhirXmlExport.java",
+        "change": "added",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisFhirExporter.java",
+        "change": "added",
+        "additions": 258,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisNotExportableException.java",
+        "change": "added",
+        "additions": 18,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisService.java",
+        "change": "modified",
+        "additions": 21,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisController.java",
+        "change": "modified",
+        "additions": 33,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/detail.html",
+        "change": "modified",
+        "additions": 6,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisFhirExporterTest.java",
+        "change": "added",
+        "additions": 186,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 57,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisWebFlowTest.java",
+        "change": "modified",
+        "additions": 31,
+        "deletions": 0
+      }
+    ],
+    "count": 11,
+    "additions": 671,
+    "deletions": 2,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-08T13:14:14.415Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 171755
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10843
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 1852
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
