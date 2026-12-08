@@ -10,7 +10,11 @@ import java.util.function.Function;
 
 import org.springframework.beans.propertyeditors.CustomDateEditor;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.MultiValueMap;
@@ -33,7 +37,9 @@ import de.example.notes.mtbdiagnosis.domain.GuidelineTreatmentStatusCode;
 import de.example.notes.mtbdiagnosis.domain.HealthInsuranceTypeCode;
 import de.example.notes.mtbdiagnosis.domain.StagingMethodCode;
 import de.example.notes.mtbdiagnosis.domain.VitalStatusCode;
+import de.example.notes.mtbdiagnosis.service.FhirXmlExport;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
+import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
 import dev.pcvolkmer.mv64e.model.Age;
 import dev.pcvolkmer.mv64e.model.GenderCoding;
 import dev.pcvolkmer.mv64e.model.HealthInsuranceTypeCoding;
@@ -68,9 +74,16 @@ public class MtbDiagnosisController {
 
 	private final MtbDiagnosisFormValidator validator;
 
-	public MtbDiagnosisController(MtbDiagnosisService service, MtbDiagnosisFormValidator validator) {
+	private final MtbFhirExportService fhirExport;
+
+	/** FHIR XML media type (FHIR R4, http.html#mime). */
+	static final MediaType FHIR_XML = MediaType.parseMediaType("application/fhir+xml;charset=UTF-8");
+
+	public MtbDiagnosisController(MtbDiagnosisService service, MtbDiagnosisFormValidator validator,
+			MtbFhirExportService fhirExport) {
 		this.service = service;
 		this.validator = validator;
+		this.fhirExport = fhirExport;
 	}
 
 	@InitBinder(FORM_ATTRIBUTE)
@@ -150,6 +163,17 @@ public class MtbDiagnosisController {
 		model.addAttribute("diagnosis", diagnosis);
 		model.addAttribute("patient", service.getPatient(patientId(diagnosis)));
 		return DETAIL_VIEW;
+	}
+
+	/** Downloads the diagnosis and its patient as FHIR R4 XML (a collection Bundle; not validated). */
+	@GetMapping("/{pk}/fhir.xml")
+	ResponseEntity<byte[]> exportFhirXml(@PathVariable Long pk) {
+		FhirXmlExport export = fhirExport.exportXml(pk);
+		return ResponseEntity.ok()
+			.contentType(FHIR_XML)
+			.header(HttpHeaders.CONTENT_DISPOSITION,
+					ContentDisposition.attachment().filename(export.fileName()).build().toString())
+			.body(export.content());
 	}
 
 	@GetMapping("/{pk}/edit")

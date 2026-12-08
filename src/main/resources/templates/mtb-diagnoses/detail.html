@@ -26,6 +26,7 @@
 		<h1>Diagnosis <span th:text="*{id}">D-1</span></h1>
 		<div class="actions">
 			<a class="button" th:href="@{/mtb-diagnoses/{pk}/edit(pk=${pk})}">Edit</a>
+			<a class="button" th:href="@{/mtb-diagnoses/{pk}/fhir.xml(pk=${pk})}" download>Export FHIR XML</a>
 			<form method="post" th:action="@{/mtb-diagnoses/{pk}/delete(pk=${pk})}"
 				  onsubmit="return confirm('Delete this diagnosis?');">
 				<button type="submit" class="danger">Delete</button>

@@ -13,11 +13,13 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -40,7 +42,9 @@ import org.springframework.util.MultiValueMap;
 
 import de.example.notes.mtbdiagnosis.TestData;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisNotFoundException;
+import de.example.notes.mtbdiagnosis.service.FhirXmlExport;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
+import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
 import dev.pcvolkmer.mv64e.model.Coding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosisGuidelineTreatmentStatusCoding;
@@ -58,6 +62,9 @@ class MtbDiagnosisControllerTest {
 
 	@MockitoBean
 	MtbDiagnosisService service;
+
+	@MockitoBean
+	MtbFhirExportService fhirExport;
 
 	/** Form parameters of a complete, valid submission. */
 	static MultiValueMap<String, String> validParams() {
@@ -677,5 +684,35 @@ class MtbDiagnosisControllerTest {
 		verify(service).update(eq(3L), patient.capture(), any(MtbDiagnosis.class));
 		assertThat(patient.getValue().getId()).isEqualTo("P-NEW");
 		assertThat(patient.getValue().getAddress().getMunicipalityCode()).isEqualTo("13003000");
+	}
+
+	// --- MTB-109: FHIR XML export --------------------------------------------------------------------
+
+	@Test
+	void detailPageOffersFhirExport() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+
+		mvc.perform(get("/mtb-diagnoses/3"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("href=\"/mtb-diagnoses/3/fhir.xml\"")));
+	}
+
+	@Test
+	void fhirExportDownloadsXmlFile() throws Exception {
+		byte[] xml = "<Bundle xmlns=\"http://hl7.org/fhir\"/>".getBytes(StandardCharsets.UTF_8);
+		when(fhirExport.exportXml(3L)).thenReturn(new FhirXmlExport("MTB-diagnosis-D-3.xml", xml));
+
+		mvc.perform(get("/mtb-diagnoses/3/fhir.xml"))
+			.andExpect(status().isOk())
+			.andExpect(header().string("Content-Type", "application/fhir+xml;charset=UTF-8"))
+			.andExpect(header().string("Content-Disposition", "attachment; filename=\"MTB-diagnosis-D-3.xml\""))
+			.andExpect(content().bytes(xml));
+	}
+
+	@Test
+	void fhirExportOfUnknownDiagnosisReturns404() throws Exception {
+		when(fhirExport.exportXml(99L)).thenThrow(new MtbDiagnosisNotFoundException(99L));
+
+		mvc.perform(get("/mtb-diagnoses/99/fhir.xml")).andExpect(status().isNotFound());
 	}
 }

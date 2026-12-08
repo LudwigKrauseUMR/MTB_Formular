@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.regex.Matcher;
@@ -113,5 +114,29 @@ class MtbDiagnosisWebFlowTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("name=\"patient.dateOfDeath\" value=\"2026-02-01\"")))
 			.andExpect(content().string(containsString("<option value=\"GKV\" selected=\"selected\">")));
+	}
+
+	@Test
+	void exportStoredDiagnosisAsFhirXml() throws Exception {
+		var params = MtbDiagnosisControllerTest.validParams();
+		params.set("patient.id", "FLOW-FHIR");
+		MtbDiagnosisControllerTest.addPatientParams(params);
+		String location = mvc.perform(post("/mtb-diagnoses").params(params))
+			.andExpect(status().isFound())
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl();
+
+		String xml = mvc.perform(get(location + "/fhir.xml"))
+			.andExpect(status().isOk())
+			.andExpect(header().string("Content-Disposition", containsString("attachment; filename=\"MTB-diagnosis-")))
+			.andReturn()
+			.getResponse()
+			.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+		assertThat(xml).startsWith("<Bundle xmlns=\"http://hl7.org/fhir\">")
+			.contains("<value value=\"FLOW-FHIR\"")
+			.contains("<birthDate value=\"1960-05-17\"")
+			.contains("<code value=\"C34.1\"")
+			.contains("<recordedDate value=\"2026-03-01\"");
 	}
 }
