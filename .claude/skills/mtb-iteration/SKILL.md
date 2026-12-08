@@ -46,8 +46,10 @@ The result's `checkout` is your working directory for code, tests, commits and t
 
 1. `npx comforge knowledge search "<topic of the spec>" --agent` and read relevant decisions and
    earlier reports (`docs/decisions/`, `docs/reports/`). Follow them or explain in the report why not.
-2. Implement in small steps. After each working step: `./mvnw -B verify`, then commit. Every commit
-   message ends with a blank line and `Ticket: MTB-<n>`.
+2. Implement in small steps. After each step run only what you touched:
+   `./mvnw -o -q test -Dtest='<ChangedClass>*Test'` (add `ArchitectureTest` when you add or move
+   classes). Run the full `./mvnw -B test` once before `comforge verify`, not after every step.
+   Commit after each working step. Every commit message ends with a blank line and `Ticket: MTB-<n>`.
 3. A design decision that outlives this ticket (a new library, a pattern, a data model choice) gets
    a short record `docs/decisions/NNNN-<slug>.md` (Context, Decision, Rejected alternatives,
    Consequences), committed in the same ticket.
