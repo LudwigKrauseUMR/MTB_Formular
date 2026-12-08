@@ -30,9 +30,15 @@ Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects
 | `/mtb-diagnoses/{pk}/edit`        | GET    | Prefilled form                             |
 | `/mtb-diagnoses/{pk}`             | POST   | Update (`action=save`) or add/remove a row |
 | `/mtb-diagnoses/{pk}/delete`      | POST   | Delete                                     |
+| `/mtb-diagnoses/{pk}/fhir.xml`    | GET    | Download diagnosis + patient as FHIR R4 XML |
 
 Status codes: a successful save redirects (302), validation errors re-render the form with 400,
 an unknown diagnosis gives 404.
+
+FHIR export (MTB-109): "Export FHIR XML" on the detail page downloads `MTB-diagnosis-<diagnosis id>.xml`
+(`application/fhir+xml`): a FHIR R4 `Bundle` of type `collection` with a `Patient` and a `Condition`,
+built with HAPI FHIR (`MtbFhirMapper`, `MtbFhirExportService`). Plain R4 resources, no profile claimed,
+not validated yet (see `docs/decisions/0007-hapi-fhir-r4-export.md`).
 
 Patient (MTB-108): ID, gender, birth date, vital status, date of death, age and unit, health
 insurance type and ID (IK number), municipality code, managing site. A patient is stored once per
