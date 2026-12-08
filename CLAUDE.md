@@ -43,6 +43,9 @@ If the specification cannot be done without changing one of them, stop and tell 
 - Run: `./mvnw spring-boot:run` (port 8080, H2 console at /h2-console)
 - Knowledge: `npx comforge knowledge search "<topic>" --agent` before design decisions; cite only
   results marked committed.
+- Quick compile: `./mvnw -o -q compile`
+- One test class: `./mvnw -o -q test -Dtest=MtbDiagnosisControllerTest`
+- Full check (before comforge verify): `./mvnw -B test`
 
 ## Commits
 
