@@ -28,7 +28,7 @@
       "scheme":"mtb-formular-completion/v1"
    },
    "evidence":{
-      "reportDir":"comforge-reports"
+      "reportDir":"docs/reports"
    },
    "repository":{
       "baseBranch":"main",

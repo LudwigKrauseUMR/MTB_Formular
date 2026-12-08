@@ -3,10 +3,10 @@
   "authorization": {
     "mode": "operator"
   },
-  "digest": "47b3e3474749eb2a0e3cc9a9dfad7014766d0573adfebe39bc33b3b0ab290dcd",
+  "digest": "b7a001014eab03fe24fdc085c5ed2287c35b17cf9457671ffa2d105b13a706a2",
   "executed": true,
-  "issueNumber": 1,
-  "operationId": "specification-42945fe47641f5a584edefd9c3ef145ad1af29b8",
-  "ticket": "MTB-101",
-  "url": "https://github.com/LudwigKrauseUMR/MTB_Formular/issues/1"
+  "issueNumber": 4,
+  "operationId": "specification-094ba315ebcff0fd4d0fca20e2e92e337b0da4f9",
+  "ticket": "MTB-103",
+  "url": "https://github.com/LudwigKrauseUMR/MTB_Formular/issues/4"
 }
