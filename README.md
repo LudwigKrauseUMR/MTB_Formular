@@ -26,17 +26,9 @@ Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects
 | `/mtb-diagnoses/{pk}/edit`        | GET    | Prefilled form                             |
 | `/mtb-diagnoses/{pk}`             | POST   | Update (`action=save`) or add/remove a row |
 | `/mtb-diagnoses/{pk}/delete`      | POST   | Delete                                     |
-| `/mtb-diagnoses/{pk}/fhir.xml`    | GET    | Download as FHIR XML (Condition)           |
 
 Status codes: a successful save redirects (302), validation errors re-render the form with 400,
 an unknown diagnosis gives 404.
-
-FHIR XML export: the detail page offers "Export FHIR XML", which downloads the diagnosis as one FHIR R4
-`Condition` (`Condition-<diagnosis id>.xml`, `application/fhir+xml`) conforming to the MII MTB profile
-`mii-pr-mtb-diagnose-primaertumor` (package 2027.0.0-ballot.1). The profile requires a recorded-on date
-and an ICD-10-GM code with its year version; when one is missing the detail page says what, and the
-download answers 422. Only the parts of the diagnosis that the profile carries on the Condition are
-exported (see `docs/decisions/0006-fhir-xml-export-condition.md`).
 
 Required input: only the patient ID. Everything else may be left empty; the only other checks are
 length limits and "recorded on" not in the future. Rows where nothing was entered are dropped on save.

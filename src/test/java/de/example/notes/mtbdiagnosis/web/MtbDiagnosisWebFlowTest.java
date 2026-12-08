@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.regex.Matcher;
@@ -89,35 +88,5 @@ class MtbDiagnosisWebFlowTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString(id.group())))
 			.andExpect(content().string(containsString("03.03.2026 · method not specified")));
-	}
-
-	@Test
-	void exportStoredDiagnosisAsFhirXml() throws Exception {
-		var params = MtbDiagnosisControllerTest.validParams();
-		params.set("patient.id", "FLOW-FHIR");
-		String location = mvc.perform(post("/mtb-diagnoses").params(params))
-			.andExpect(status().isFound())
-			.andReturn()
-			.getResponse()
-			.getRedirectedUrl();
-
-		// No ICD-10-GM version entered: the profile requires it.
-		mvc.perform(get(location)).andExpect(content().string(containsString("FHIR XML export needs:")));
-		mvc.perform(get(location + "/fhir.xml")).andExpect(status().isUnprocessableContent());
-
-		params.set("code.version", "2026");
-		mvc.perform(post(location).params(params)).andExpect(status().isFound());
-		mvc.perform(get(location)).andExpect(content().string(containsString(location + "/fhir.xml")));
-		String xml = mvc.perform(get(location + "/fhir.xml"))
-			.andExpect(status().isOk())
-			.andExpect(header().string("Content-Disposition", containsString("attachment; filename=\"Condition-")))
-			.andReturn()
-			.getResponse()
-			.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-		assertThat(xml).contains("<Condition xmlns=\"http://hl7.org/fhir\">")
-			.contains("<reference value=\"Patient/FLOW-FHIR\"/>")
-			.contains("<version value=\"2026\"/>")
-			.contains("<recordedDate value=\"2026-03-01\"/>")
-			.contains("<text value=\"A note\"/>");
 	}
 }
