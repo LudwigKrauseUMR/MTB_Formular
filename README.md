@@ -40,6 +40,13 @@ FHIR export (MTB-109): "Export FHIR XML" on the detail page downloads `MTB-diagn
 built with HAPI FHIR (`MtbFhirMapper`, `MtbFhirExportService`). Plain R4 resources, no profile claimed,
 not validated yet (see `docs/decisions/0007-hapi-fhir-r4-export.md`).
 
+Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
+"Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares
+Tumorboard **2026.0.1** (profile `mii-pr-mtb-tumorausbreitung`). These DTOs are our own, in
+`src/main/java/de/example/notes/mtbdiagnosis/dto/mii/`, not part of the MV64e library. The FHIR export
+adds one `Observation` per time point, referenced from `Condition.stage`
+(see `docs/decisions/0008-own-mii-dtos-tumorausbreitung.md`).
+
 Patient (MTB-108): ID, gender, birth date, vital status, date of death, age and unit, health
 insurance type and ID (IK number), municipality code, managing site. A patient is stored once per
 patient ID (table `mtb_patient`) and shared by all diagnoses with that patient ID; saving a diagnosis
