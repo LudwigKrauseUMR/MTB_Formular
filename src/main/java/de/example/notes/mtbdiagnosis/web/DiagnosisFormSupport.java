@@ -2,6 +2,9 @@ package de.example.notes.mtbdiagnosis.web;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import dev.pcvolkmer.mv64e.model.Coding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
@@ -30,6 +33,15 @@ final class DiagnosisFormSupport {
 	static final String ICDO3_SYSTEM = "urn:oid:2.16.840.1.113883.6.43.1";
 	static final String TNM_SYSTEM = "UICC";
 	static final String PATIENT_TYPE = "Patient";
+
+	/**
+	 * The read-only "recommended system" texts of the codings whose code system is defined, keyed by
+	 * the form's name for them. The system itself is not an input; it is prefilled from these constants.
+	 */
+	static final Map<String, String> SYSTEM_HINTS = Map.of(
+			"icd10", "ICD-10-GM (" + ICD10_SYSTEM + ")",
+			"icdo3", "ICD-O-3-T (" + ICDO3_SYSTEM + ")",
+			"tnm", "UICC TNM (" + TNM_SYSTEM + ")");
 
 	private DiagnosisFormSupport() {
 	}
@@ -120,22 +132,71 @@ final class DiagnosisFormSupport {
 	}
 
 	/**
-	 * Sets optional parts the user left empty to {@code null}: a TNM classification without any T, N
-	 * or M value, and a guideline treatment status without a selected code.
+	 * Prepares a submitted diagnosis for validation and storage. Every field is optional (MTB-106), so
+	 * what the user left empty becomes {@code null}, and rows with nothing entered are dropped:
+	 * <ul>
+	 * <li>codings without code and version (display and system are not entered in the form; a prefilled
+	 * or kept system alone does not count), a guideline treatment status, diagnosis type or staging
+	 * method without a selected code;</li>
+	 * <li>type, grading and staging rows, germline codes, other classifications and histology
+	 * references without any value.</li>
+	 * </ul>
 	 */
 	static MtbDiagnosis normalize(MtbDiagnosis d) {
 		MtbDiagnosisGuidelineTreatmentStatusCoding status = d.getGuidelineTreatmentStatus();
 		if (status != null && status.getCode() == null) {
 			d.setGuidelineTreatmentStatus(null);
 		}
-		if (d.getStaging() != null && d.getStaging().getHistory() != null) {
-			for (TumorStaging staging : d.getStaging().getHistory()) {
-				if (staging != null && isBlank(staging.getTnmClassification())) {
-					staging.setTnmClassification(null);
+		d.setCode(blankToNull(d.getCode()));
+		d.setTopography(blankToNull(d.getTopography()));
+		if (d.getType() != null && d.getType().getHistory() != null) {
+			List<MtbDiagnosisTypeHistoryInner> types = d.getType().getHistory();
+			types.removeIf(Objects::isNull);
+			for (MtbDiagnosisTypeHistoryInner entry : types) {
+				if (entry.getValue() != null && entry.getValue().getCode() == null) {
+					entry.setValue(null);
 				}
 			}
+			types.removeIf(entry -> entry.getValue() == null && entry.getDate() == null);
+		}
+		if (d.getGrading() != null && d.getGrading().getHistory() != null) {
+			List<TumorGrading> gradings = d.getGrading().getHistory();
+			gradings.removeIf(Objects::isNull);
+			for (TumorGrading grading : gradings) {
+				removeBlank(grading.getCodes());
+			}
+			gradings.removeIf(g -> g.getDate() == null && (g.getCodes() == null || g.getCodes().isEmpty()));
+		}
+		if (d.getStaging() != null && d.getStaging().getHistory() != null) {
+			List<TumorStaging> stagings = d.getStaging().getHistory();
+			stagings.removeIf(Objects::isNull);
+			stagings.forEach(DiagnosisFormSupport::normalizeStaging);
+			stagings.removeIf(s -> s.getDate() == null && s.getMethod() == null && s.getTnmClassification() == null
+					&& (s.getOtherClassifications() == null || s.getOtherClassifications().isEmpty()));
+		}
+		if (d.getGermlineCodes() != null) {
+			d.getGermlineCodes().removeIf(DiagnosisFormSupport::isBlank);
+		}
+		if (d.getHistology() != null) {
+			d.getHistology().removeIf(r -> r == null || isEmpty(r.getId()) && isEmpty(r.getType()));
 		}
 		return d;
+	}
+
+	private static void normalizeStaging(TumorStaging staging) {
+		if (staging.getMethod() != null && staging.getMethod().getCode() == null) {
+			staging.setMethod(null);
+		}
+		TumorStagingTnmClassification tnm = staging.getTnmClassification();
+		if (tnm != null) {
+			tnm.setTumor(blankToNull(tnm.getTumor()));
+			tnm.setNodes(blankToNull(tnm.getNodes()));
+			tnm.setMetastasis(blankToNull(tnm.getMetastasis()));
+			if (isBlank(tnm)) {
+				staging.setTnmClassification(null);
+			}
+		}
+		removeBlank(staging.getOtherClassifications());
 	}
 
 	/** True when no T, N or M value was entered (prefilled code systems do not count). */
@@ -143,9 +204,22 @@ final class DiagnosisFormSupport {
 		return tnm == null || isBlank(tnm.getTumor()) && isBlank(tnm.getNodes()) && isBlank(tnm.getMetastasis());
 	}
 
-	/** True when the user entered nothing in the coding (a prefilled system alone does not count). */
+	/**
+	 * True when the user entered nothing in the coding. Only code and version are entered in the form;
+	 * display and system are carried along unchanged and do not count.
+	 */
 	static boolean isBlank(Coding coding) {
-		return coding == null || isEmpty(coding.getCode()) && isEmpty(coding.getDisplay()) && isEmpty(coding.getVersion());
+		return coding == null || isEmpty(coding.getCode()) && isEmpty(coding.getVersion());
+	}
+
+	private static Coding blankToNull(Coding coding) {
+		return isBlank(coding) ? null : coding;
+	}
+
+	private static void removeBlank(List<Coding> codings) {
+		if (codings != null) {
+			codings.removeIf(DiagnosisFormSupport::isBlank);
+		}
 	}
 
 	private static boolean isEmpty(String s) {

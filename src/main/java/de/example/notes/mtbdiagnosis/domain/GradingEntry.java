@@ -23,7 +23,7 @@ public class GradingEntry {
 	@GeneratedValue
 	private Long pk;
 
-	@Column(name = "grading_date", nullable = false)
+	@Column(name = "grading_date")
 	private LocalDate date;
 
 	@ElementCollection

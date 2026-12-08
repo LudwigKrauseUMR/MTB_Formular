@@ -1,11 +1,15 @@
 package de.example.notes.mtbdiagnosis.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,13 +23,16 @@ import org.springframework.test.web.servlet.MvcResult;
 @AutoConfigureMockMvc
 class MtbDiagnosisWebFlowTest {
 
+	private static final Pattern UUID = Pattern
+		.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+
 	@Autowired
 	MockMvc mvc;
 
 	@Test
 	void enterDiagnosisAndSeeItEverywhere() throws Exception {
 		var params = MtbDiagnosisControllerTest.validParams();
-		params.set("id", "FLOW-1");
+		params.set("patient.id", "FLOW-1");
 
 		MvcResult created = mvc.perform(post("/mtb-diagnoses").params(params))
 			.andExpect(status().isFound())
@@ -51,5 +58,35 @@ class MtbDiagnosisWebFlowTest {
 
 		mvc.perform(post(location + "/delete")).andExpect(status().isFound());
 		mvc.perform(get(location)).andExpect(status().isNotFound());
+	}
+
+	/** MTB-106: only the patient ID is entered; everything else stays empty, through H2 and back. */
+	@Test
+	void diagnosisWithOnlyPatientIdCanBeSavedShownAndEdited() throws Exception {
+		MvcResult created = mvc.perform(post("/mtb-diagnoses").param("patient.id", "FLOW-MIN")
+			.param("code.system", "http://fhir.de/CodeSystem/bfarm/icd-10-gm")
+			.param("type.history[0].value.code", "")
+			.param("type.history[0].date", ""))
+			.andExpect(status().isFound())
+			.andReturn();
+		String location = created.getResponse().getRedirectedUrl();
+
+		MvcResult detail = mvc.perform(get(location))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("FLOW-MIN")))
+			.andReturn();
+		Matcher id = UUID.matcher(detail.getResponse().getContentAsString());
+		assertThat(id.find()).as("generated diagnosis ID shown").isTrue();
+
+		mvc.perform(get(location + "/edit"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("<output>" + id.group() + "</output>")));
+
+		mvc.perform(post(location).param("patient.id", "FLOW-MIN").param("staging.history[0].date", "2026-03-03"))
+			.andExpect(status().isFound());
+		mvc.perform(get(location))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString(id.group())))
+			.andExpect(content().string(containsString("03.03.2026 · method not specified")));
 	}
 }

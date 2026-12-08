@@ -28,14 +28,21 @@ Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects
 | `/mtb-diagnoses/{pk}/delete`      | POST   | Delete                                     |
 
 Status codes: a successful save redirects (302), validation errors re-render the form with 400,
-a diagnosis ID that is already taken gives 409, an unknown diagnosis 404.
+an unknown diagnosis gives 404.
+
+Required input: only the patient ID. Everything else may be left empty; the only other checks are
+length limits and "recorded on" not in the future. Rows where nothing was entered are dropped on save.
+The diagnosis ID is generated when a diagnosis is created (a random UUID), shown read-only, and never
+changes (see `docs/decisions/0005-generated-diagnosis-id-optional-fields.md`).
 
 Field mapping: the wrapper objects `type`, `grading` and `staging` of the DTO are shown as their
-`history` lists; every `Coding` has code/display/system/version, every `Reference` id/display/system/type.
+`history` lists. A `Coding` is entered as code and version, a `Reference` as ID and type; display and
+system are not inputs. Where the code system is defined (diagnosis code ICD-10-GM, topography
+ICD-O-3-T, TNM UICC) it is filled in automatically and shown read-only as "Recommended system";
+stored display and system values are kept unchanged when a diagnosis is edited.
 Repeatable rows (type history, grading and its codes, staging and its other classifications,
 germline codes, histology references, notes) are added and removed by submit buttons handled on the
-server, so the form works without JavaScript. A TNM classification is optional, but if any of T/N/M is
-entered all three are required.
+server, so the form works without JavaScript. Every part of a TNM classification is optional.
 
 Layers (`de.example.notes.mtbdiagnosis`): `web` (controller, form validator) → `service`
 (transactions, DTO ↔ entity mapping) → `repository` (Spring Data JPA) → `domain` (JPA entities).
@@ -47,4 +54,5 @@ reach the controller.
 
 Data is kept in the file database `./data/mtb-formular.mv.db` (ignored by git); the H2 console is at
 `/h2-console` (JDBC URL `jdbc:h2:file:./data/mtb-formular`, user `sa`, empty password). Tests use an
-in-memory database.
+in-memory database. On every start `src/main/resources/db/relax-optional-columns.sql` removes NOT NULL
+constraints that databases created before MTB-106 still have (Hibernate's `ddl-auto=update` does not).

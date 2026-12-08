@@ -1,0 +1,219 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-106",
+  "initiative": "MTB-106",
+  "issueNumber": 10,
+  "specification": {
+    "digest": "b791db21419057a3c01d36d08a4c849b50dc790e33d46cecc7c64bff9a467520",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "6b00e7bab08db15dabcf48ae6444c8dec0fbeeac"
+  },
+  "candidate": {
+    "commit": "cc2f7833f4bdca6c51659349666081d7def10b8e",
+    "tree": "3d7ff7f4a07d686c5fddae0c3383f796b4326148"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "README.md",
+        "change": "modified",
+        "additions": 13,
+        "deletions": 5
+      },
+      {
+        "path": "docs/decisions/0005-generated-diagnosis-id-optional-fields.md",
+        "change": "added",
+        "additions": 48,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/DiagnosisTypeEntry.java",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 2
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/GradingEntry.java",
+        "change": "modified",
+        "additions": 1,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/MtbDiagnosis.java",
+        "change": "modified",
+        "additions": 4,
+        "deletions": 3
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/StagingEntry.java",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 2
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/repository/MtbDiagnosisRepository.java",
+        "change": "modified",
+        "additions": 0,
+        "deletions": 4
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/DuplicateDiagnosisIdException.java",
+        "change": "deleted",
+        "additions": 0,
+        "deletions": 8
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisMapper.java",
+        "change": "modified",
+        "additions": 18,
+        "deletions": 9
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisService.java",
+        "change": "modified",
+        "additions": 8,
+        "deletions": 11
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/DiagnosisFormSupport.java",
+        "change": "modified",
+        "additions": 82,
+        "deletions": 8
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisController.java",
+        "change": "modified",
+        "additions": 11,
+        "deletions": 26
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisFormValidator.java",
+        "change": "modified",
+        "additions": 7,
+        "deletions": 29
+      },
+      {
+        "path": "src/main/resources/META-INF/validation/mv64e-mtb-diagnosis.xml",
+        "change": "modified",
+        "additions": 15,
+        "deletions": 81
+      },
+      {
+        "path": "src/main/resources/application.properties",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/db/relax-optional-columns.sql",
+        "change": "added",
+        "additions": 12,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/static/css/app.css",
+        "change": "modified",
+        "additions": 4,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/fragments.html",
+        "change": "modified",
+        "additions": 15,
+        "deletions": 19
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/detail.html",
+        "change": "modified",
+        "additions": 11,
+        "deletions": 9
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/form.html",
+        "change": "modified",
+        "additions": 29,
+        "deletions": 31
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisServiceTest.java",
+        "change": "modified",
+        "additions": 55,
+        "deletions": 12
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 125,
+        "deletions": 67
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisWebFlowTest.java",
+        "change": "modified",
+        "additions": 38,
+        "deletions": 1
+      },
+      {
+        "path": "src/test/resources/application.properties",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 0
+      }
+    ],
+    "count": 24,
+    "additions": 510,
+    "deletions": 328,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-08T10:47:00.039Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 177276
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10916
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 2104
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
