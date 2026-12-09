@@ -47,6 +47,11 @@ Tumorboard **2026.0.1** (profile `mii-pr-mtb-tumorausbreitung`). These DTOs are 
 adds one `Observation` per time point, referenced from `Condition.stage`
 (see `docs/decisions/0008-own-mii-dtos-tumorausbreitung.md`).
 
+WHO grade ZNS (MTB-111): a "WHO grade ZNS" section (WHO grade I–IV of a central nervous system tumor,
+SNOMED CT) follows the same pattern. It uses profile `mii-pr-mtb-who-grad-tumor-zns` of release 2026.0.1,
+our own DTOs in `dto/mii/`, and a column on `mtb_diagnosis`. The FHIR export adds an `Observation`,
+referenced from the `Condition.stage` slice `WHOGradZNS`.
+
 Patient (MTB-108): ID, gender, birth date, vital status, date of death, age and unit, health
 insurance type and ID (IK number), municipality code, managing site. A patient is stored once per
 patient ID (table `mtb_patient`) and shared by all diagnoses with that patient ID; saving a diagnosis

@@ -15,6 +15,8 @@ import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungZeitpunkt;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradZnsWert;
 import dev.pcvolkmer.mv64e.model.Coding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosisGuidelineTreatmentStatusCoding;
@@ -42,7 +44,7 @@ class MtbDiagnosisServiceTest {
 
 	/** Creates the diagnosis with a patient that has only the diagnosis' patient ID. */
 	Long create(MtbDiagnosis diagnosis) {
-		return service.create(TestData.patientFor(diagnosis), diagnosis, new MiiDiagnoseTumorausbreitung());
+		return service.create(TestData.patientFor(diagnosis), diagnosis, new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 	}
 
 	@BeforeEach
@@ -122,7 +124,7 @@ class MtbDiagnosisServiceTest {
 		diagnosis.setGrading(null);
 		diagnosis.getNotes().set(0, "Changed");
 
-		service.update(pk, TestData.patientFor(diagnosis), diagnosis, new MiiDiagnoseTumorausbreitung());
+		service.update(pk, TestData.patientFor(diagnosis), diagnosis, new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 
 		MtbDiagnosis read = service.get(pk);
 		assertThat(read.getType().getHistory()).extracting(t -> t.getValue().getCode())
@@ -196,7 +198,7 @@ class MtbDiagnosisServiceTest {
 	void createStoresPatientAndLinksDiagnosis() {
 		MtbDiagnosis diagnosis = TestData.fullDiagnosis("D-10");
 		diagnosis.setPatient(null);
-		Long pk = service.create(TestData.fullPatient("P-10"), diagnosis, new MiiDiagnoseTumorausbreitung());
+		Long pk = service.create(TestData.fullPatient("P-10"), diagnosis, new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 
 		assertThat(service.get(pk).getPatient().getId()).isEqualTo("P-10");
 		assertThat(service.get(pk).getPatient().getType()).isEqualTo("Patient");
@@ -206,11 +208,11 @@ class MtbDiagnosisServiceTest {
 
 	@Test
 	void patientIsSharedByDiagnosesAndUpdatedBySave() {
-		Long first = service.create(TestData.fullPatient("P-11"), TestData.fullDiagnosis("A"), new MiiDiagnoseTumorausbreitung());
+		Long first = service.create(TestData.fullPatient("P-11"), TestData.fullDiagnosis("A"), new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 		Patient changed = TestData.fullPatient("P-11");
 		changed.setAddress(null);
 		changed.getAge().setValue(new java.math.BigDecimal("66.5"));
-		Long second = service.create(changed, TestData.fullDiagnosis("B"), new MiiDiagnoseTumorausbreitung());
+		Long second = service.create(changed, TestData.fullDiagnosis("B"), new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 
 		assertThat(patients.count()).isEqualTo(1);
 		Patient read = service.getPatient("P-11");
@@ -225,9 +227,9 @@ class MtbDiagnosisServiceTest {
 
 	@Test
 	void changingThePatientIdMovesTheDiagnosisAndRemovesTheUnusedPatient() {
-		Long pk = service.create(TestData.fullPatient("OLD"), TestData.fullDiagnosis("D-12"), new MiiDiagnoseTumorausbreitung());
+		Long pk = service.create(TestData.fullPatient("OLD"), TestData.fullDiagnosis("D-12"), new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 
-		service.update(pk, TestData.fullPatient("NEW"), service.get(pk), service.getTumorausbreitung(pk));
+		service.update(pk, TestData.fullPatient("NEW"), service.get(pk), service.getTumorausbreitung(pk), service.getWhoGradZns(pk));
 
 		assertThat(service.get(pk).getPatient().getId()).isEqualTo("NEW");
 		assertThat(patients.findByPatientId("OLD")).isEmpty();
@@ -247,16 +249,29 @@ class MtbDiagnosisServiceTest {
 						MiiTumorausbreitungWert.LOCAL_TUMOR_SPREAD),
 				new MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt.MOLEKULARES_TUMORBOARD, java.time.LocalDate.of(2026, 2, 1),
 						MiiTumorausbreitungWert.METASTASES));
-		Long pk = service.create(TestData.fullPatient("P-20"), TestData.fullDiagnosis("x"), given);
+		Long pk = service.create(TestData.fullPatient("P-20"), TestData.fullDiagnosis("x"), given, new MiiWhoGradTumorZns());
 
 		MiiDiagnoseTumorausbreitung stored = service.getTumorausbreitung(pk);
 		assertThat(stored.getErstdiagnose().getWert()).isEqualTo(MiiTumorausbreitungWert.LOCAL_TUMOR_SPREAD);
 		assertThat(stored.getErstdiagnose().getDatum()).isEqualTo(java.time.LocalDate.of(2025, 6, 1));
 		assertThat(stored.getMolekularesTumorboard().getWert()).isEqualTo(MiiTumorausbreitungWert.METASTASES);
 
-		service.update(pk, TestData.fullPatient("P-20"), service.get(pk), new MiiDiagnoseTumorausbreitung());
+		service.update(pk, TestData.fullPatient("P-20"), service.get(pk), new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 
 		assertThat(service.getTumorausbreitung(pk).getErstdiagnose().isEmpty()).isTrue();
 		assertThat(service.getTumorausbreitung(pk).getMolekularesTumorboard().isEmpty()).isTrue();
+	}
+
+	@Test
+	void storesAndClearsWhoGradZns() {
+		Long pk = service.create(TestData.fullPatient("P-30"), TestData.fullDiagnosis("x"), new MiiDiagnoseTumorausbreitung(),
+				new MiiWhoGradTumorZns(MiiWhoGradZnsWert.GRADE_II));
+
+		assertThat(service.getWhoGradZns(pk).getGrad()).isEqualTo(MiiWhoGradZnsWert.GRADE_II);
+
+		service.update(pk, TestData.fullPatient("P-30"), service.get(pk), service.getTumorausbreitung(pk),
+				new MiiWhoGradTumorZns());
+
+		assertThat(service.getWhoGradZns(pk).isEmpty()).isTrue();
 	}
 }

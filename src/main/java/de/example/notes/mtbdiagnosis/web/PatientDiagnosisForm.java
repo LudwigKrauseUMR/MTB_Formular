@@ -1,6 +1,7 @@
 package de.example.notes.mtbdiagnosis.web;
 
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.Patient;
 import jakarta.validation.Valid;
@@ -10,7 +11,7 @@ import jakarta.validation.Valid;
  * are the MV64e DTOs themselves; form inputs are named {@code patient.*} and {@code diagnosis.*}.
  * Validation cascades into both (constraints in {@code META-INF/validation/mv64e-mtb-diagnosis.xml}).
  * Since MTB-110 the form also holds the diagnosis' Tumorausbreitungen ({@code tumorausbreitung.*}),
- * which are MII DTOs of our own ({@code dto.mii}), not MV64e.
+ * and since MTB-111 its WHO grade ZNS ({@code whoGradZns.*}): MII DTOs of our own ({@code dto.mii}), not MV64e.
  */
 public class PatientDiagnosisForm {
 
@@ -23,14 +24,19 @@ public class PatientDiagnosisForm {
 	@Valid
 	private MiiDiagnoseTumorausbreitung tumorausbreitung;
 
+	@Valid
+	private MiiWhoGradTumorZns whoGradZns;
+
 	public PatientDiagnosisForm() {
-		this(new Patient(), new MtbDiagnosis(), new MiiDiagnoseTumorausbreitung());
+		this(new Patient(), new MtbDiagnosis(), new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 	}
 
-	public PatientDiagnosisForm(Patient patient, MtbDiagnosis diagnosis, MiiDiagnoseTumorausbreitung tumorausbreitung) {
+	public PatientDiagnosisForm(Patient patient, MtbDiagnosis diagnosis, MiiDiagnoseTumorausbreitung tumorausbreitung,
+			MiiWhoGradTumorZns whoGradZns) {
 		this.patient = patient;
 		this.diagnosis = diagnosis;
 		this.tumorausbreitung = tumorausbreitung;
+		this.whoGradZns = whoGradZns;
 	}
 
 	public Patient getPatient() {
@@ -55,5 +61,13 @@ public class PatientDiagnosisForm {
 
 	public void setTumorausbreitung(MiiDiagnoseTumorausbreitung tumorausbreitung) {
 		this.tumorausbreitung = tumorausbreitung;
+	}
+
+	public MiiWhoGradTumorZns getWhoGradZns() {
+		return whoGradZns;
+	}
+
+	public void setWhoGradZns(MiiWhoGradTumorZns whoGradZns) {
+		this.whoGradZns = whoGradZns;
 	}
 }
