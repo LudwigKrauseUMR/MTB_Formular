@@ -173,4 +173,29 @@ class MtbDiagnosisWebFlowTest {
 			.contains("<code value=\"128462008\"")
 			.contains("<effectiveDateTime value=\"2025-09-15\"");
 	}
+
+	@Test
+	void whoGradZnsIsStoredShownAndExported() throws Exception {
+		var params = MtbDiagnosisControllerTest.validParams();
+		params.set("patient.id", "FLOW-WHO");
+		params.add("whoGradZns.grad", "GRADE_IV");
+		String location = mvc.perform(post("/mtb-diagnoses").params(params))
+			.andExpect(status().isFound())
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl();
+
+		mvc.perform(get(location))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("WHO grade IV (SNOMED 396925001)")));
+
+		String xml = mvc.perform(get(location + "/fhir.xml"))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+		assertThat(xml).contains("<code value=\"396920006\"")
+			.contains("<code value=\"396921005\"")
+			.contains("<code value=\"396925001\"");
+	}
 }

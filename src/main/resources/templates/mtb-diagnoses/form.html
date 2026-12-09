@@ -20,6 +20,7 @@
 			<li><a href="#grading">Grading</a></li>
 			<li><a href="#staging">Staging</a></li>
 			<li><a href="#tumorausbreitung">Tumorausbreitung</a></li>
+			<li><a href="#who-grad-zns">WHO grade ZNS</a></li>
 			<li><a href="#germline">Germline codes</a></li>
 			<li><a href="#histology">Histology</a></li>
 			<li><a href="#notes">Notes</a></li>
@@ -256,6 +257,21 @@
 				<small class="error" th:if="${#fields.hasErrors('tumorausbreitung.__${t}__.complete')}"
 					   th:errors="*{tumorausbreitung.__${t}__.complete}"></small>
 			</fieldset>
+		</section>
+
+		<section class="card" id="who-grad-zns">
+			<h2>WHO grade ZNS</h2>
+			<p class="muted">Grade of a central nervous system tumor by WHO classification. MII Kerndatensatz Molekulares
+				Tumorboard 2026.0.1 (profile <code>mii-pr-mtb-who-grad-tumor-zns</code>), not part of MV64e.</p>
+			<div class="row">
+				<label>WHO grade
+					<select th:field="*{whoGradZns.grad}" th:errorclass="invalid">
+						<option value="">– not specified –</option>
+						<option th:each="w : ${whoGradZnsWerte}" th:value="${w}"
+								th:text="${w.label} + ' (SNOMED ' + ${w.snomedCode} + ')'">WHO grade II</option>
+					</select>
+				</label>
+			</div>
 		</section>
 
 		<section class="card" id="germline">

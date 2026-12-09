@@ -14,7 +14,9 @@
  * <li>{@value de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease#TUMORAUSBREITUNG_PROFILE}</li>
  * <li>{@value de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease#TUMORAUSBREITUNG_VALUE_SET}</li>
  * <li>{@value de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease#DIAGNOSE_PRIMAERTUMOR_PROFILE}
- * (stage slices {@code ErstdiagnoseZeitpunkt} and {@code MolekularesTumorboardZeitpunkt})</li>
+ * (stage slices {@code ErstdiagnoseZeitpunkt}, {@code MolekularesTumorboardZeitpunkt} and {@code WHOGradZNS})</li>
+ * <li>{@value de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease#WHO_GRAD_ZNS_PROFILE}</li>
+ * <li>{@value de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease#WHO_GRAD_ZNS_VALUE_SET}</li>
  * </ul>
  */
 package de.example.notes.mtbdiagnosis.dto.mii;

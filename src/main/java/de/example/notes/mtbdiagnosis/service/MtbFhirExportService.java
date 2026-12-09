@@ -12,13 +12,15 @@ import org.springframework.transaction.annotation.Transactional;
 import ca.uhn.fhir.context.FhirContext;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.Patient;
 
 /**
  * Exports one stored diagnosis with its patient as FHIR R4 XML: a {@code Bundle} of type
  * {@code collection} with the {@code Patient} and the {@code Condition} (MTB-109), followed by one
- * {@code Observation} per MII Tumorausbreitung, referenced from {@code Condition.stage} (MTB-110). Not validated.
+ * {@code Observation} per MII Tumorausbreitung (MTB-110) and one for the MII WHO grade ZNS (MTB-111), each
+ * referenced from {@code Condition.stage}. Not validated.
  */
 @Service
 @Transactional(readOnly = true)
@@ -30,13 +32,17 @@ public class MtbFhirExportService {
 
 	private final MiiTumorausbreitungFhirMapper tumorausbreitungMapper;
 
+	private final MiiWhoGradZnsFhirMapper whoGradZnsMapper;
+
 	private final FhirContext fhirContext;
 
 	public MtbFhirExportService(MtbDiagnosisService diagnoses, MtbFhirMapper mapper,
-			MiiTumorausbreitungFhirMapper tumorausbreitungMapper, FhirContext fhirContext) {
+			MiiTumorausbreitungFhirMapper tumorausbreitungMapper, MiiWhoGradZnsFhirMapper whoGradZnsMapper,
+			FhirContext fhirContext) {
 		this.diagnoses = diagnoses;
 		this.mapper = mapper;
 		this.tumorausbreitungMapper = tumorausbreitungMapper;
+		this.whoGradZnsMapper = whoGradZnsMapper;
 		this.fhirContext = fhirContext;
 	}
 
@@ -63,6 +69,15 @@ public class MtbFhirExportService {
 			Observation observation = tumorausbreitungMapper.toObservation(t, id, patientUrl);
 			tumorausbreitungMapper.addStage(condition, t.getZeitpunkt(), "urn:uuid:" + id);
 			bundle.addEntry().setFullUrl("urn:uuid:" + id).setResource(observation);
+		}
+
+		MiiWhoGradTumorZns whoGradZns = diagnoses.getWhoGradZns(pk);
+		if (!whoGradZns.isEmpty()) {
+			String id = whoGradZnsMapper.observationId(diagnosis.getId());
+			whoGradZnsMapper.addStage(condition, "urn:uuid:" + id);
+			bundle.addEntry()
+				.setFullUrl("urn:uuid:" + id)
+				.setResource(whoGradZnsMapper.toObservation(whoGradZns, id, patientUrl));
 		}
 		return bundle;
 	}

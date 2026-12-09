@@ -108,6 +108,13 @@ public class MtbDiagnosis {
 			@AttributeOverride(name = "wertSnomed", column = @Column(name = "tumorausbreitung_mtb_wert")) })
 	private TumorausbreitungValue tumorausbreitungMtb;
 
+	/**
+	 * MII WHO grade ZNS (MTB-111): SNOMED CT code from ValueSet {@code mii-vs-mtb-who-grad-tumor-zns};
+	 * null when not given.
+	 */
+	@Column(name = "who_grad_zns_snomed")
+	private String whoGradZnsSnomed;
+
 	@ElementCollection
 	@CollectionTable(name = "mtb_diagnosis_note", joinColumns = @JoinColumn(name = "diagnosis_pk"))
 	@OrderColumn(name = "position")
@@ -196,6 +203,14 @@ public class MtbDiagnosis {
 
 	public void setTumorausbreitungErstdiagnose(TumorausbreitungValue tumorausbreitungErstdiagnose) {
 		this.tumorausbreitungErstdiagnose = tumorausbreitungErstdiagnose;
+	}
+
+	public String getWhoGradZnsSnomed() {
+		return whoGradZnsSnomed;
+	}
+
+	public void setWhoGradZnsSnomed(String whoGradZnsSnomed) {
+		this.whoGradZnsSnomed = whoGradZnsSnomed;
 	}
 
 	public TumorausbreitungValue getTumorausbreitungMtb() {

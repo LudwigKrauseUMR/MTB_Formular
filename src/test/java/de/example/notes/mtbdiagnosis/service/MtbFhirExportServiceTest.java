@@ -22,6 +22,8 @@ import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungZeitpunkt;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradZnsWert;
 
 /** Export from the real H2 database; the XML is parsed back with HAPI FHIR. */
 @SpringBootTest
@@ -51,7 +53,7 @@ class MtbFhirExportServiceTest {
 	@Test
 	void exportsPatientAndDiagnosisAsCollectionBundle() {
 		Long pk = service.create(TestData.fullPatient("P-1"), TestData.fullDiagnosis("ignored"),
-				new MiiDiagnoseTumorausbreitung());
+				new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 		String diagnosisId = service.get(pk).getId();
 
 		FhirXmlExport result = export.exportXml(pk);
@@ -80,7 +82,7 @@ class MtbFhirExportServiceTest {
 	@Test
 	void diagnosisWithoutStoredPatientDataStillExports() {
 		Long pk = service.create(new dev.pcvolkmer.mv64e.model.Patient().id("P-2"), new dev.pcvolkmer.mv64e.model.MtbDiagnosis(),
-				new MiiDiagnoseTumorausbreitung());
+				new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 
 		Bundle bundle = export.toBundle(pk);
 
@@ -100,7 +102,7 @@ class MtbFhirExportServiceTest {
 				new MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt.ERSTDIAGNOSE, java.time.LocalDate.of(2025, 6, 1),
 						MiiTumorausbreitungWert.LOCAL_TUMOR_SPREAD),
 				new MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt.MOLEKULARES_TUMORBOARD));
-		Long pk = service.create(TestData.fullPatient("P-3"), TestData.fullDiagnosis("x"), given);
+		Long pk = service.create(TestData.fullPatient("P-3"), TestData.fullDiagnosis("x"), given, new MiiWhoGradTumorZns());
 
 		String xml = new String(export.exportXml(pk).content(), StandardCharsets.UTF_8);
 		Bundle bundle = fhirContext.newXmlParser().parseResource(Bundle.class, xml);
@@ -116,5 +118,25 @@ class MtbFhirExportServiceTest {
 		assertThat(observation.getCategoryFirstRep().getCodingFirstRep().getCode()).isEqualTo("473302008");
 		assertThat(observation.getValueCodeableConcept().getCodingFirstRep().getCode()).isEqualTo("255127006");
 		assertThat(observation.getEffectiveDateTimeType().getValueAsString()).isEqualTo("2025-06-01");
+	}
+
+	@Test
+	void exportsWhoGradZnsAsObservationReferencedFromConditionStage() {
+		Long pk = service.create(TestData.fullPatient("P-4"), TestData.fullDiagnosis("x"), new MiiDiagnoseTumorausbreitung(),
+				new MiiWhoGradTumorZns(MiiWhoGradZnsWert.GRADE_III));
+
+		String xml = new String(export.exportXml(pk).content(), StandardCharsets.UTF_8);
+		Bundle bundle = fhirContext.newXmlParser().parseResource(Bundle.class, xml);
+
+		assertThat(bundle.getEntry()).as("patient, condition, WHO grade observation").hasSize(3);
+		Condition condition = (Condition) bundle.getEntry().get(1).getResource();
+		Observation observation = (Observation) bundle.getEntry().get(2).getResource();
+		String observationUrl = bundle.getEntry().get(2).getFullUrl();
+		assertThat(condition.getStage()).filteredOn(s -> "396920006".equals(s.getType().getCodingFirstRep().getCode()))
+			.singleElement()
+			.satisfies(s -> assertThat(s.getAssessmentFirstRep().getReference()).isEqualTo(observationUrl));
+		assertThat(observation.getCode().getCodingFirstRep().getCode()).isEqualTo("396921005");
+		assertThat(observation.getValueCodeableConcept().getCodingFirstRep().getCode()).isEqualTo("396924002");
+		assertThat(observation.getSubject().getReference()).isEqualTo(bundle.getEntry().get(0).getFullUrl());
 	}
 }

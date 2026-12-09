@@ -16,6 +16,7 @@
 			<li><a href="#grading">Grading</a></li>
 			<li><a href="#staging">Staging</a></li>
 			<li><a href="#tumorausbreitung">Tumorausbreitung</a></li>
+			<li><a href="#who-grad-zns">WHO grade ZNS</a></li>
 			<li><a href="#germline">Germline codes</a></li>
 			<li><a href="#histology">Histology</a></li>
 			<li><a href="#notes">Notes</a></li>
@@ -126,6 +127,13 @@
 						+ ${#temporals.format(t.datum, 'dd.MM.yyyy')}">Metastases · 01.02.2026</dd>
 			</th:block>
 		</dl>
+	</section>
+
+	<section class="card" id="who-grad-zns">
+		<h2>WHO grade ZNS</h2>
+		<p class="muted">MII Kerndatensatz Molekulares Tumorboard 2026.0.1, not part of MV64e.</p>
+		<p th:if="${whoGradZns.empty}" class="muted">–</p>
+		<p th:unless="${whoGradZns.empty}" th:text="${whoGradZns.grad.label} + ' (SNOMED ' + ${whoGradZns.grad.snomedCode} + ')'">WHO grade II</p>
 	</section>
 
 	<section class="card" id="germline">
