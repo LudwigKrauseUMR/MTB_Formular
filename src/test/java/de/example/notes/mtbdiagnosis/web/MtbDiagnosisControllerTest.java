@@ -871,7 +871,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(content().string(containsString("list=\"vs-tnm-n\" autocomplete=\"off\" id=\"diagnosis.staging.history0.tnmClassification.nodes.code\"")))
 			.andExpect(content().string(containsString("list=\"vs-grading\" autocomplete=\"off\" id=\"diagnosis.grading.history0.codes0.code\"")))
 			.andExpect(content().string(containsString("class=\"value-picker\" aria-label=\"Pick a suggested value\" data-value-set=\"tnm-m\"")))
-			.andExpect(content().string(containsString("<option value=\"G1\">G1 – well differentiated</option>")))
+			.andExpect(content().string(containsString("<option value=\"1\">1 – gut differenziert</option>")))
 			.andExpect(content().string(containsString("/js/value-picker.js")));
 	}
 
