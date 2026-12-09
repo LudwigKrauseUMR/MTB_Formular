@@ -114,7 +114,7 @@
 				</label>
 			</div>
 			<h3>Managing site</h3>
-			<div th:replace="~{fragments :: coding('patient.managingSite', null, null)}"></div>
+			<div th:replace="~{fragments :: coding('patient.managingSite', null, null, null)}"></div>
 		</section>
 
 		<h2 class="part-title">Diagnosis</h2>
@@ -146,12 +146,12 @@
 
 		<section class="card" id="diagnosis-code">
 			<h2>Diagnosis code</h2>
-			<div th:replace="~{fragments :: coding('diagnosis.code', ${systemHints.icd10}, null)}"></div>
+			<div th:replace="~{fragments :: coding('diagnosis.code', ${systemHints.icd10}, null, null)}"></div>
 		</section>
 
 		<section class="card" id="topography">
 			<h2>Topography</h2>
-			<div th:replace="~{fragments :: coding('diagnosis.topography', ${systemHints.icdo3}, null)}"></div>
+			<div th:replace="~{fragments :: coding('diagnosis.topography', ${systemHints.icdo3}, null, null)}"></div>
 		</section>
 
 		<section class="card" id="type-history">
@@ -190,7 +190,7 @@
 				<h3>Codes</h3>
 				<th:block th:each="c, cs : ${g.codes}">
 					<div th:replace="~{fragments :: coding('diagnosis.grading.history[' + ${gs.index} + '].codes[' + ${cs.index} + ']', null,
-							'remove-grading-code:' + ${gs.index} + ':' + ${cs.index})}"></div>
+							'remove-grading-code:' + ${gs.index} + ':' + ${cs.index}, 'grading')}"></div>
 				</th:block>
 				<button type="submit" name="action" th:value="'add-grading-code:' + ${gs.index}" class="secondary">+ Add code</button>
 			</fieldset>
@@ -219,15 +219,15 @@
 				</div>
 				<h3>TNM classification</h3>
 				<p class="sublabel">T</p>
-				<div th:replace="~{fragments :: coding('diagnosis.staging.history[' + ${ss.index} + '].tnmClassification.tumor', ${systemHints.tnm}, null)}"></div>
+				<div th:replace="~{fragments :: coding('diagnosis.staging.history[' + ${ss.index} + '].tnmClassification.tumor', ${systemHints.tnm}, null, 'tnm-t')}"></div>
 				<p class="sublabel">N</p>
-				<div th:replace="~{fragments :: coding('diagnosis.staging.history[' + ${ss.index} + '].tnmClassification.nodes', ${systemHints.tnm}, null)}"></div>
+				<div th:replace="~{fragments :: coding('diagnosis.staging.history[' + ${ss.index} + '].tnmClassification.nodes', ${systemHints.tnm}, null, 'tnm-n')}"></div>
 				<p class="sublabel">M</p>
-				<div th:replace="~{fragments :: coding('diagnosis.staging.history[' + ${ss.index} + '].tnmClassification.metastasis', ${systemHints.tnm}, null)}"></div>
+				<div th:replace="~{fragments :: coding('diagnosis.staging.history[' + ${ss.index} + '].tnmClassification.metastasis', ${systemHints.tnm}, null, 'tnm-m')}"></div>
 				<h3>Other classifications</h3>
 				<th:block th:each="o, os : ${s.otherClassifications}">
 					<div th:replace="~{fragments :: coding('diagnosis.staging.history[' + ${ss.index} + '].otherClassifications[' + ${os.index} + ']', null,
-							'remove-staging-other:' + ${ss.index} + ':' + ${os.index})}"></div>
+							'remove-staging-other:' + ${ss.index} + ':' + ${os.index}, null)}"></div>
 				</th:block>
 				<button type="submit" name="action" th:value="'add-staging-other:' + ${ss.index}" class="secondary">+ Add classification</button>
 			</fieldset>
@@ -237,7 +237,8 @@
 		<section class="card" id="tumorausbreitung">
 			<h2>Tumorausbreitung</h2>
 			<p class="muted">MII Kerndatensatz Molekulares Tumorboard 2026.0.1 (profile <code>mii-pr-mtb-tumorausbreitung</code>),
-				not part of MV64e. Enter date and value together, or leave both empty.</p>
+				not part of MV64e. Enter date and value together, or leave both empty. The value is a SNOMED CT code;
+				the MII value set is suggested, any code is accepted.</p>
 			<fieldset class="entry" th:each="t : ${ {'erstdiagnose', 'molekularesTumorboard'} }" th:id="'tumorausbreitung-' + ${t}">
 				<legend th:text="${t == 'erstdiagnose'} ? 'Tumorausbreitung Erstdiagnose' : 'Tumorausbreitung MTB'">Tumorausbreitung Erstdiagnose</legend>
 				<div class="row">
@@ -246,13 +247,15 @@
 						<small class="error" th:if="${#fields.hasErrors('tumorausbreitung.__${t}__.datum')}"
 							   th:errors="*{tumorausbreitung.__${t}__.datum}"></small>
 					</label>
-					<label>Tumorausbreitung
-						<select th:field="*{tumorausbreitung.__${t}__.wert}" th:errorclass="invalid">
-							<option value="">– not specified –</option>
-							<option th:each="w : ${tumorausbreitungWerte}" th:value="${w}"
-									th:text="${w.display} + ' (SNOMED ' + ${w.snomedCode} + ')'">Metastases</option>
-						</select>
-					</label>
+					<div class="picker-field">
+						<label>Tumorausbreitung (SNOMED CT)
+							<input type="text" th:field="*{tumorausbreitung.__${t}__.wert}" th:errorclass="invalid"
+								   list="vs-tumorausbreitung" autocomplete="off">
+							<small class="error" th:if="${#fields.hasErrors('tumorausbreitung.__${t}__.wert')}"
+								   th:errors="*{tumorausbreitung.__${t}__.wert}"></small>
+						</label>
+						<select th:replace="~{fragments :: picker('tumorausbreitung')}"></select>
+					</div>
 				</div>
 				<small class="error" th:if="${#fields.hasErrors('tumorausbreitung.__${t}__.complete')}"
 					   th:errors="*{tumorausbreitung.__${t}__.complete}"></small>
@@ -264,13 +267,14 @@
 			<p class="muted">Grade of a central nervous system tumor by WHO classification. MII Kerndatensatz Molekulares
 				Tumorboard 2026.0.1 (profile <code>mii-pr-mtb-who-grad-tumor-zns</code>), not part of MV64e.</p>
 			<div class="row">
-				<label>WHO grade
-					<select th:field="*{whoGradZns.grad}" th:errorclass="invalid">
-						<option value="">– not specified –</option>
-						<option th:each="w : ${whoGradZnsWerte}" th:value="${w}"
-								th:text="${w.label} + ' (SNOMED ' + ${w.snomedCode} + ')'">WHO grade II</option>
-					</select>
-				</label>
+				<div class="picker-field">
+					<label>WHO grade (SNOMED CT)
+						<input type="text" th:field="*{whoGradZns.grad}" th:errorclass="invalid"
+							   list="vs-who-grad-zns" autocomplete="off">
+						<small class="error" th:if="${#fields.hasErrors('whoGradZns.grad')}" th:errors="*{whoGradZns.grad}"></small>
+					</label>
+					<select th:replace="~{fragments :: picker('who-grad-zns')}"></select>
+				</div>
 			</div>
 		</section>
 
@@ -278,7 +282,7 @@
 			<h2>Germline codes</h2>
 			<p class="muted">Identical entries are merged: the MV64e model keeps germline codes as a set.</p>
 			<th:block th:each="c, cs : *{diagnosis.germlineCodes}">
-				<div th:replace="~{fragments :: coding('diagnosis.germlineCodes[' + ${cs.index} + ']', null, 'remove-germline:' + ${cs.index})}"></div>
+				<div th:replace="~{fragments :: coding('diagnosis.germlineCodes[' + ${cs.index} + ']', null, 'remove-germline:' + ${cs.index}, null)}"></div>
 			</th:block>
 			<button type="submit" name="action" value="add-germline" class="secondary">+ Add germline code</button>
 		</section>
@@ -307,6 +311,7 @@
 			<button type="submit" name="action" value="save" class="primary">Save patient and diagnosis</button>
 			<a th:href="${pk} ? @{/mtb-diagnoses/{pk}(pk=${pk})} : @{/mtb-diagnoses}">Cancel</a>
 		</div>
+		<div th:replace="~{fragments :: datalists}"></div>
 	</form>
 	</div>
 </main>

@@ -5,6 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title th:text="${title} + ' · MTB Formular'">MTB Formular</title>
 	<link rel="stylesheet" th:href="@{/css/app.css}">
+	<script th:src="@{/js/value-picker.js}" defer></script>
 </head>
 <body>
 
@@ -20,12 +21,17 @@
 
 <!--/* Editable Coding: code and version. Display and system are not entered (MTB-106): they are carried
 	 in hidden inputs, so prefilled systems and stored values are kept. systemHint (may be null) is the
-	 read-only text of the code system to use. path is relative to the form object. */-->
-<div th:fragment="coding(path, systemHint, removeAction)" class="row coding">
-	<label>Code
-		<input type="text" th:field="*{__${path}__.code}" th:errorclass="invalid">
-		<small class="error" th:if="${#fields.hasErrors('__${path}__.code')}" th:errors="*{__${path}__.code}"></small>
-	</label>
+	 read-only text of the code system to use. path is relative to the form object. valueSet (may be null)
+	 names a list of ValueSuggestions offered for the code (MTB-112); the code stays free text. */-->
+<div th:fragment="coding(path, systemHint, removeAction, valueSet)" class="row coding">
+	<div class="picker-field">
+		<label>Code
+			<input type="text" th:field="*{__${path}__.code}" th:errorclass="invalid"
+				   th:list="${valueSet} ? 'vs-' + ${valueSet}" th:autocomplete="${valueSet} ? 'off'">
+			<small class="error" th:if="${#fields.hasErrors('__${path}__.code')}" th:errors="*{__${path}__.code}"></small>
+		</label>
+		<select th:replace="~{fragments :: picker(${valueSet})}"></select>
+	</div>
 	<label class="narrow">Version
 		<input type="text" th:field="*{__${path}__.version}" th:errorclass="invalid">
 		<small class="error" th:if="${#fields.hasErrors('__${path}__.version')}" th:errors="*{__${path}__.version}"></small>
@@ -35,6 +41,21 @@
 	<p th:if="${systemHint}" class="system-hint muted">Recommended system: <span th:text="${systemHint}">ICD-10-GM</span></p>
 	<button th:if="${removeAction}" type="submit" name="action" th:value="${removeAction}" class="link danger"
 			formnovalidate aria-label="Remove row">Remove</button>
+</div>
+
+<!--/* Picker for value set valueSet (null: nothing rendered): choosing an option copies its value into the
+	 text input of the enclosing .picker-field (static/js/value-picker.js). MTB-112. */-->
+<select th:fragment="picker(valueSet)" th:if="${valueSet}" class="value-picker" aria-label="Pick a suggested value"
+		th:attr="data-value-set=${valueSet}">
+	<option value="">Pick…</option>
+	<option th:each="s : ${suggestions[valueSet]}" th:value="${s.value}" th:text="${s.label}">T1</option>
+</select>
+
+<!--/* One datalist per value set, for the browser's input suggestions (list="vs-<name>"). MTB-112. */-->
+<div th:fragment="datalists" hidden>
+	<datalist th:each="e : ${suggestions}" th:id="'vs-' + ${e.key}">
+		<option th:each="s : ${e.value}" th:value="${s.value}" th:text="${s.label}">T1</option>
+	</datalist>
 </div>
 
 <!--/* Editable Reference: ID and type; display and system are carried in hidden inputs (MTB-106). */-->

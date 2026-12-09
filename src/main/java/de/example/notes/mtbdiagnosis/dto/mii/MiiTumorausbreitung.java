@@ -6,6 +6,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Size;
 
 /**
  * One Tumorausbreitung (profile {@code mii-pr-mtb-tumorausbreitung}, an Observation): when it was
@@ -21,17 +22,25 @@ public class MiiTumorausbreitung {
 	@PastOrPresent(message = "Date must not be in the future")
 	private LocalDate datum;
 
-	/** {@code Observation.value[x]}. */
-	private MiiTumorausbreitungWert wert;
+	/**
+	 * {@code Observation.value[x]}: a SNOMED CT code. Free text since MTB-112; the ValueSet
+	 * ({@link MiiTumorausbreitungWert}) is offered as suggestions, not enforced.
+	 */
+	@Size(max = 100, message = "At most 100 characters")
+	private String wert;
 
 	public MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt zeitpunkt) {
 		this.zeitpunkt = zeitpunkt;
 	}
 
-	public MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt zeitpunkt, LocalDate datum, MiiTumorausbreitungWert wert) {
+	public MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt zeitpunkt, LocalDate datum, String wert) {
 		this(zeitpunkt);
 		this.datum = datum;
 		this.wert = wert;
+	}
+
+	public MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt zeitpunkt, LocalDate datum, MiiTumorausbreitungWert wert) {
+		this(zeitpunkt, datum, wert.getSnomedCode());
 	}
 
 	public MiiTumorausbreitungZeitpunkt getZeitpunkt() {
@@ -46,12 +55,17 @@ public class MiiTumorausbreitung {
 		this.datum = datum;
 	}
 
-	public MiiTumorausbreitungWert getWert() {
+	public String getWert() {
 		return wert;
 	}
 
-	public void setWert(MiiTumorausbreitungWert wert) {
+	public void setWert(String wert) {
 		this.wert = wert;
+	}
+
+	/** The ValueSet entry for {@link #getWert()}, or {@code null} when the code is not in it. */
+	public MiiTumorausbreitungWert getWertAusValueSet() {
+		return wert == null ? null : MiiTumorausbreitungWert.findBySnomedCode(wert);
 	}
 
 	/**

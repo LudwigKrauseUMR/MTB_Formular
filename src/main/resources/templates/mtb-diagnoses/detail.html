@@ -123,8 +123,9 @@
 			<th:block th:each="t : ${ {tumorausbreitung.erstdiagnose, tumorausbreitung.molekularesTumorboard} }">
 				<dt th:text="${t.zeitpunkt.label}">Tumorausbreitung Erstdiagnose</dt>
 				<dd th:if="${t.empty}" class="muted">–</dd>
-				<dd th:unless="${t.empty}" th:text="${t.wert.display} + ' (SNOMED ' + ${t.wert.snomedCode} + ') · '
-						+ ${#temporals.format(t.datum, 'dd.MM.yyyy')}">Metastases · 01.02.2026</dd>
+				<dd th:unless="${t.empty}" th:text="(${t.wertAusValueSet} ? ${t.wertAusValueSet.display} + ' ' : '')
+						+ '(SNOMED ' + (${t.wert} ?: '–') + ') · '
+						+ (${t.datum} ? ${#temporals.format(t.datum, 'dd.MM.yyyy')} : 'no date')">Metastases · 01.02.2026</dd>
 			</th:block>
 		</dl>
 	</section>
@@ -133,7 +134,8 @@
 		<h2>WHO grade ZNS</h2>
 		<p class="muted">MII Kerndatensatz Molekulares Tumorboard 2026.0.1, not part of MV64e.</p>
 		<p th:if="${whoGradZns.empty}" class="muted">–</p>
-		<p th:unless="${whoGradZns.empty}" th:text="${whoGradZns.grad.label} + ' (SNOMED ' + ${whoGradZns.grad.snomedCode} + ')'">WHO grade II</p>
+		<p th:unless="${whoGradZns.empty}" th:text="(${whoGradZns.gradAusValueSet} ? ${whoGradZns.gradAusValueSet.label} + ' ' : '')
+				+ '(SNOMED ' + ${whoGradZns.grad} + ')'">WHO grade II</p>
 	</section>
 
 	<section class="card" id="germline">

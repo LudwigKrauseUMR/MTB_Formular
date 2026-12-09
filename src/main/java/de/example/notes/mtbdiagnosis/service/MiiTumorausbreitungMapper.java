@@ -6,7 +6,6 @@ import de.example.notes.mtbdiagnosis.domain.MtbDiagnosis;
 import de.example.notes.mtbdiagnosis.domain.TumorausbreitungValue;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
-import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungZeitpunkt;
 
 /** Maps the MII Tumorausbreitung DTOs to and from their columns on the {@link MtbDiagnosis} entity. */
@@ -28,14 +27,13 @@ public class MiiTumorausbreitungMapper {
 		if (dto == null || dto.isEmpty()) {
 			return null;
 		}
-		return new TumorausbreitungValue(dto.getDatum(), dto.getWert() == null ? null : dto.getWert().getSnomedCode());
+		return new TumorausbreitungValue(dto.getDatum(), dto.getWert());
 	}
 
 	private static MiiTumorausbreitung toDto(MiiTumorausbreitungZeitpunkt zeitpunkt, TumorausbreitungValue value) {
 		if (value == null) {
 			return new MiiTumorausbreitung(zeitpunkt);
 		}
-		return new MiiTumorausbreitung(zeitpunkt, value.getDatum(),
-				value.getWertSnomed() == null ? null : MiiTumorausbreitungWert.fromSnomedCode(value.getWertSnomed()));
+		return new MiiTumorausbreitung(zeitpunkt, value.getDatum(), value.getWertSnomed());
 	}
 }

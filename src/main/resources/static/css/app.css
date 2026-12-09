@@ -161,3 +161,8 @@ section[id], .form-actions[id] { scroll-margin-top: 1rem; }
 	main.with-toc { grid-template-columns: 1fr; }
 	.toc { position: static; max-height: none; }
 }
+
+/* MTB-112: free-text field with a value picker next to it. */
+.picker-field { flex: 1 1 220px; display: flex; gap: .4rem; align-items: flex-end; }
+.picker-field > label { flex: 1 1 auto; }
+.picker-field > select.value-picker { flex: 0 0 auto; max-width: 11rem; }

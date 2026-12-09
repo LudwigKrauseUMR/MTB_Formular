@@ -30,7 +30,7 @@ class MiiTumorausbreitungTest {
 		MiiTumorausbreitung t = new MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt.ERSTDIAGNOSE);
 		assertThat(t.isEmpty()).isTrue();
 		assertThat(t.isComplete()).isTrue();
-		t.setWert(MiiTumorausbreitungWert.UNKNOWN);
+		t.setWert(MiiTumorausbreitungWert.UNKNOWN.getSnomedCode());
 		assertThat(t.isComplete()).isFalse();
 		t.setDatum(LocalDate.of(2026, 1, 1));
 		assertThat(t.isComplete()).isTrue();
