@@ -1,0 +1,105 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-113",
+  "initiative": "MTB-113",
+  "issueNumber": 25,
+  "specification": {
+    "digest": "268f6e7eb9b310278f2788cbf4850eb7f9948cd24b22c00a630c434465eda32a",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "6c1a9b0cc56eb541d470abb06154542136ac618c"
+  },
+  "candidate": {
+    "commit": "0f8f8931e112a7340e5547f98034700392c0ff60",
+    "tree": "cb737bb2aa6b75099e01f7242e5e9b144fa9020f"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "docs/decisions/0010-mii-value-sets-for-suggestions.md",
+        "change": "added",
+        "additions": 33,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/ValueSuggestions.java",
+        "change": "modified",
+        "additions": 22,
+        "deletions": 11
+      },
+      {
+        "path": "src/main/resources/templates/fragments.html",
+        "change": "modified",
+        "additions": 1,
+        "deletions": 1
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 21,
+        "deletions": 1
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/ValueSuggestionsTest.java",
+        "change": "added",
+        "additions": 37,
+        "deletions": 0
+      }
+    ],
+    "count": 5,
+    "additions": 114,
+    "deletions": 13,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-09T12:56:51.566Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 183420
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10999
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 2034
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}

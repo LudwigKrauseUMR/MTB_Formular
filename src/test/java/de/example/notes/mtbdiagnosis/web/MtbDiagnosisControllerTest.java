@@ -871,8 +871,28 @@ class MtbDiagnosisControllerTest {
 			.andExpect(content().string(containsString("list=\"vs-tnm-n\" autocomplete=\"off\" id=\"diagnosis.staging.history0.tnmClassification.nodes.code\"")))
 			.andExpect(content().string(containsString("list=\"vs-grading\" autocomplete=\"off\" id=\"diagnosis.grading.history0.codes0.code\"")))
 			.andExpect(content().string(containsString("class=\"value-picker\" aria-label=\"Pick a suggested value\" data-value-set=\"tnm-m\"")))
-			.andExpect(content().string(containsString("<option value=\"G1\">G1 – well differentiated</option>")))
+			.andExpect(content().string(containsString("<option value=\"1\">1 – gut differenziert</option>")))
 			.andExpect(content().string(containsString("/js/value-picker.js")));
+	}
+
+	@Test
+	void everyPickerListsAllSuggestionsOfItsValueSet() throws Exception {
+		String html = mvc.perform(postForm("/mtb-diagnoses", validParams()).param("action", "add-grading-code:0"))
+			.andExpect(status().isOk())
+			.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+		Matcher picker = Pattern.compile("<select class=\"value-picker\"[^>]*data-value-set=\"([^\"]+)\">(.*?)</select>",
+				Pattern.DOTALL).matcher(html);
+		List<String> seen = new ArrayList<>();
+		while (picker.find()) {
+			String valueSet = picker.group(1);
+			String options = picker.group(2);
+			seen.add(valueSet);
+			for (ValueSuggestions.Suggestion s : ValueSuggestions.ALL.get(valueSet)) {
+				assertThat(options).as("picker %s", valueSet).contains("<option value=\"" + s.value() + "\"");
+			}
+		}
+		assertThat(seen).contains("tnm-t", "tnm-n", "tnm-m", "grading", "tumorausbreitung", "who-grad-zns");
 	}
 
 	@Test

@@ -48,7 +48,7 @@
 <select th:fragment="picker(valueSet)" th:if="${valueSet}" class="value-picker" aria-label="Pick a suggested value"
 		th:attr="data-value-set=${valueSet}">
 	<option value="">Pick…</option>
-	<option th:each="s : ${suggestions[valueSet]}" th:value="${s.value}" th:text="${s.label}">T1</option>
+	<option th:each="s : ${suggestions.get(valueSet)}" th:value="${s.value}" th:text="${s.label}">T1</option>
 </select>
 
 <!--/* One datalist per value set, for the browser's input suggestions (list="vs-<name>"). MTB-112. */-->
