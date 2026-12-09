@@ -1,0 +1,201 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-112",
+  "initiative": "MTB-112",
+  "issueNumber": 23,
+  "specification": {
+    "digest": "647dbe011ff001121b28f0046a965adea6011c3f9ed19824204f9f2b7f6eba0f",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "b154e6f83231665926df52d1b96f3c75e844aeb8"
+  },
+  "candidate": {
+    "commit": "f1f7528c61da3d578f65cb6946215a316d8f103d",
+    "tree": "00868ca84dbab798288508452f1bef53e2ea1001"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "README.md",
+        "change": "modified",
+        "additions": 11,
+        "deletions": 0
+      },
+      {
+        "path": "docs/decisions/0009-value-suggestions-free-text.md",
+        "change": "added",
+        "additions": 46,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiTumorausbreitung.java",
+        "change": "modified",
+        "additions": 19,
+        "deletions": 5
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiTumorausbreitungWert.java",
+        "change": "modified",
+        "additions": 10,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiWhoGradTumorZns.java",
+        "change": "modified",
+        "additions": 20,
+        "deletions": 5
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiWhoGradZnsWert.java",
+        "change": "modified",
+        "additions": 10,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MiiTumorausbreitungFhirMapper.java",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MiiTumorausbreitungMapper.java",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 4
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MiiWhoGradZnsFhirMapper.java",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MiiWhoGradZnsMapper.java",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 4
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisController.java",
+        "change": "modified",
+        "additions": 1,
+        "deletions": 4
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/ValueSuggestions.java",
+        "change": "added",
+        "additions": 65,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/static/css/app.css",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/static/js/value-picker.js",
+        "change": "added",
+        "additions": 13,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/fragments.html",
+        "change": "modified",
+        "additions": 27,
+        "deletions": 6
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/detail.html",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 3
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/form.html",
+        "change": "modified",
+        "additions": 29,
+        "deletions": 24
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/dto/mii/MiiTumorausbreitungTest.java",
+        "change": "modified",
+        "additions": 1,
+        "deletions": 1
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisServiceTest.java",
+        "change": "modified",
+        "additions": 17,
+        "deletions": 3
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 69,
+        "deletions": 15
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisWebFlowTest.java",
+        "change": "modified",
+        "additions": 10,
+        "deletions": 3
+      }
+    ],
+    "count": 21,
+    "additions": 366,
+    "deletions": 79,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-09T09:06:12.227Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 216864
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10157
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 1898
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
