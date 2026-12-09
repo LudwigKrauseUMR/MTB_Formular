@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -913,5 +914,91 @@ class MtbDiagnosisControllerTest {
 
 		assertThat(createdDiagnosis().getStaging().getHistory().get(0).getTnmClassification().getTumor().getCode())
 			.isEqualTo("T2(m)");
+	}
+
+	// MTB-114: a save button per form section; it saves and stays in the edit form at that section.
+
+	@Test
+	void everyFormSectionHasItsOwnSaveButton() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		for (String url : List.of("/mtb-diagnoses/new", "/mtb-diagnoses/3/edit")) {
+			String html = mvc.perform(get(url)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			Matcher sections = Pattern.compile("<section class=\"card\" id=\"([a-z-]+)\">(.*?)</section>", Pattern.DOTALL)
+				.matcher(html);
+			List<String> ids = new ArrayList<>();
+			while (sections.find()) {
+				ids.add(sections.group(1));
+				assertThat(sections.group(2)).as(url + " #" + sections.group(1))
+					.contains("name=\"action\" value=\"save:" + sections.group(1) + "\"");
+			}
+			assertThat(ids).as(url).containsExactlyElementsOf(FormSections.IDS);
+			assertThat(html).as(url).contains("/js/scroll-position.js");
+		}
+	}
+
+	@Test
+	void sectionSaveOfNewDiagnosisStaysInEditFormAtThatSection() throws Exception {
+		when(service.create(any(), any(), any(), any())).thenReturn(42L);
+		MultiValueMap<String, String> params = validParams();
+		params.add("action", "save:grading");
+
+		mvc.perform(postForm("/mtb-diagnoses", params))
+			.andExpect(status().isFound())
+			.andExpect(redirectedUrl("/mtb-diagnoses/42/edit#grading"))
+			.andExpect(flash().attribute("savedSection", "grading"));
+		assertThat(createdDiagnosis().getGrading().getHistory().get(0).getCodes().get(0).getCode()).isEqualTo("G3");
+	}
+
+	@Test
+	void sectionSaveOfStoredDiagnosisStaysInEditFormAtThatSection() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		MultiValueMap<String, String> params = validParams();
+		params.add("action", "save:staging");
+
+		mvc.perform(postForm("/mtb-diagnoses/3", params))
+			.andExpect(status().isFound())
+			.andExpect(redirectedUrl("/mtb-diagnoses/3/edit#staging"))
+			.andExpect(flash().attribute("savedSection", "staging"))
+			.andExpect(flash().attribute("message", "Diagnosis updated."));
+		verify(service).update(eq(3L), any(Patient.class), any(MtbDiagnosis.class), any(), any());
+	}
+
+	@Test
+	void editFormShowsSavedNextToTheSectionThatWasSaved() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+
+		String html = mvc.perform(get("/mtb-diagnoses/3/edit").flashAttr("savedSection", "staging"))
+			.andExpect(status().isOk())
+			.andReturn().getResponse().getContentAsString();
+
+		String staging = html.substring(html.indexOf("id=\"staging\""), html.indexOf("</section>", html.indexOf("id=\"staging\"")));
+		assertThat(staging).contains("<span class=\"saved\" role=\"status\">Saved.</span>");
+		assertThat(html.indexOf("class=\"saved\"")).isEqualTo(html.lastIndexOf("class=\"saved\""));
+	}
+
+	@Test
+	void invalidSectionSaveShowsFormAgainWithoutSaving() throws Exception {
+		MultiValueMap<String, String> params = validParams();
+		params.remove("patient.id");
+		params.add("action", "save:grading");
+
+		mvc.perform(postForm("/mtb-diagnoses", params))
+			.andExpect(status().isBadRequest())
+			.andExpect(view().name("mtb-diagnoses/form"))
+			.andExpect(model().attributeHasFieldErrors("form", "patient.id"));
+		verify(service, never()).create(any(), any(), any(), any());
+	}
+
+	@Test
+	void sectionSaveForUnknownSectionReturns400() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		for (String section : List.of("nowhere", "", "grading#x", "//evil.example")) {
+			MultiValueMap<String, String> params = validParams();
+			params.add("action", "save:" + section);
+			mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(status().isBadRequest());
+			mvc.perform(postForm("/mtb-diagnoses/3", params)).andExpect(status().isBadRequest());
+		}
+		verify(service, never()).create(any(), any(), any(), any());
+		verify(service, never()).update(any(), any(), any(), any(), any());
 	}
 }

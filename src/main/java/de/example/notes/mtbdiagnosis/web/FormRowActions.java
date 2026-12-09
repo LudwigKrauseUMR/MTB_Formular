@@ -26,8 +26,6 @@ import dev.pcvolkmer.mv64e.model.TumorStaging;
  */
 final class FormRowActions {
 
-	static final String SAVE = "save";
-
 	private FormRowActions() {
 	}
 

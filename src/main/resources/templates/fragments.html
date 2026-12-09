@@ -6,6 +6,7 @@
 	<title th:text="${title} + ' · MTB Formular'">MTB Formular</title>
 	<link rel="stylesheet" th:href="@{/css/app.css}">
 	<script th:src="@{/js/value-picker.js}" defer></script>
+	<script th:src="@{/js/scroll-position.js}" defer></script>
 </head>
 <body>
 
@@ -18,6 +19,13 @@
 </header>
 
 <div th:fragment="flash" th:if="${message}" class="flash" role="status" th:text="${message}">Saved.</div>
+
+<!--/* MTB-114: save button of one form section. It saves the whole form and returns to the edit form at
+	 this section (FormSections); after that save, "Saved." is shown next to it. */-->
+<div th:fragment="sectionSave(section)" class="section-actions">
+	<button type="submit" name="action" th:value="'save:' + ${section}" class="section-save">Save</button>
+	<span class="saved" role="status" th:if="${savedSection == section}">Saved.</span>
+</div>
 
 <!--/* Editable Coding: code and version. Display and system are not entered (MTB-106): they are carried
 	 in hidden inputs, so prefilled systems and stored values are kept. systemHint (may be null) is the

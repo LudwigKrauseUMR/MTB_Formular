@@ -82,6 +82,7 @@
 					</select>
 				</label>
 			</div>
+			<div th:replace="~{fragments :: sectionSave('patient')}"></div>
 		</section>
 
 		<section class="card" id="patient-insurance">
@@ -102,6 +103,7 @@
 				<input type="hidden" th:field="*{patient.healthInsurance.reference.system}">
 				<input type="hidden" th:field="*{patient.healthInsurance.reference.type}">
 			</div>
+			<div th:replace="~{fragments :: sectionSave('patient-insurance')}"></div>
 		</section>
 
 		<section class="card" id="patient-address">
@@ -115,6 +117,7 @@
 			</div>
 			<h3>Managing site</h3>
 			<div th:replace="~{fragments :: coding('patient.managingSite', null, null, null)}"></div>
+			<div th:replace="~{fragments :: sectionSave('patient-address')}"></div>
 		</section>
 
 		<h2 class="part-title">Diagnosis</h2>
@@ -142,16 +145,19 @@
 			<input type="hidden" th:field="*{diagnosis.patient.type}">
 			<input type="hidden" th:field="*{diagnosis.patient.display}">
 			<input type="hidden" th:field="*{diagnosis.patient.system}">
+			<div th:replace="~{fragments :: sectionSave('diagnosis')}"></div>
 		</section>
 
 		<section class="card" id="diagnosis-code">
 			<h2>Diagnosis code</h2>
 			<div th:replace="~{fragments :: coding('diagnosis.code', ${systemHints.icd10}, null, null)}"></div>
+			<div th:replace="~{fragments :: sectionSave('diagnosis-code')}"></div>
 		</section>
 
 		<section class="card" id="topography">
 			<h2>Topography</h2>
 			<div th:replace="~{fragments :: coding('diagnosis.topography', ${systemHints.icdo3}, null, null)}"></div>
+			<div th:replace="~{fragments :: sectionSave('topography')}"></div>
 		</section>
 
 		<section class="card" id="type-history">
@@ -173,6 +179,7 @@
 				<button type="submit" name="action" th:value="'remove-type:' + ${st.index}" class="link danger">Remove</button>
 			</div>
 			<button type="submit" name="action" value="add-type" class="secondary">+ Add type entry</button>
+			<div th:replace="~{fragments :: sectionSave('type-history')}"></div>
 		</section>
 
 		<section class="card" id="grading">
@@ -195,6 +202,7 @@
 				<button type="submit" name="action" th:value="'add-grading-code:' + ${gs.index}" class="secondary">+ Add code</button>
 			</fieldset>
 			<button type="submit" name="action" value="add-grading" class="secondary">+ Add grading</button>
+			<div th:replace="~{fragments :: sectionSave('grading')}"></div>
 		</section>
 
 		<section class="card" id="staging">
@@ -232,6 +240,7 @@
 				<button type="submit" name="action" th:value="'add-staging-other:' + ${ss.index}" class="secondary">+ Add classification</button>
 			</fieldset>
 			<button type="submit" name="action" value="add-staging" class="secondary">+ Add staging</button>
+			<div th:replace="~{fragments :: sectionSave('staging')}"></div>
 		</section>
 
 		<section class="card" id="tumorausbreitung">
@@ -260,6 +269,7 @@
 				<small class="error" th:if="${#fields.hasErrors('tumorausbreitung.__${t}__.complete')}"
 					   th:errors="*{tumorausbreitung.__${t}__.complete}"></small>
 			</fieldset>
+			<div th:replace="~{fragments :: sectionSave('tumorausbreitung')}"></div>
 		</section>
 
 		<section class="card" id="who-grad-zns">
@@ -276,6 +286,7 @@
 					<select th:replace="~{fragments :: picker('who-grad-zns')}"></select>
 				</div>
 			</div>
+			<div th:replace="~{fragments :: sectionSave('who-grad-zns')}"></div>
 		</section>
 
 		<section class="card" id="germline">
@@ -285,6 +296,7 @@
 				<div th:replace="~{fragments :: coding('diagnosis.germlineCodes[' + ${cs.index} + ']', null, 'remove-germline:' + ${cs.index}, null)}"></div>
 			</th:block>
 			<button type="submit" name="action" value="add-germline" class="secondary">+ Add germline code</button>
+			<div th:replace="~{fragments :: sectionSave('germline')}"></div>
 		</section>
 
 		<section class="card" id="histology">
@@ -293,6 +305,7 @@
 				<div th:replace="~{fragments :: reference('diagnosis.histology[' + ${hs.index} + ']', false, 'remove-histology:' + ${hs.index})}"></div>
 			</th:block>
 			<button type="submit" name="action" value="add-histology" class="secondary">+ Add histology reference</button>
+			<div th:replace="~{fragments :: sectionSave('histology')}"></div>
 		</section>
 
 		<section class="card" id="notes">
@@ -305,6 +318,7 @@
 				<button type="submit" name="action" th:value="'remove-note:' + ${ns.index}" class="link danger">Remove</button>
 			</div>
 			<button type="submit" name="action" value="add-note" class="secondary">+ Add note</button>
+			<div th:replace="~{fragments :: sectionSave('notes')}"></div>
 		</section>
 
 		<div class="form-actions" id="save">
