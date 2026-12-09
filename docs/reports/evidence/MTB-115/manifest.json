@@ -1,0 +1,25 @@
+{
+  "artifacts": [
+    {
+      "bytes": 2083,
+      "path": "docs/reports/evidence/MTB-115/observations.json",
+      "sha256": "7e3e07589a62eb23518b8b847e4821802fe82a582d7afa0f0760d808192b6bfd"
+    }
+  ],
+  "candidate": "3dcf75a2c8abdcbb371300e99633ca17b2e75108",
+  "observations": {
+    "digest": "3ad5b28eeafcc00287b22c4d304148f5062e308d678e4d72eb503379443b0347",
+    "path": "docs/reports/evidence/MTB-115/observations.json"
+  },
+  "report": {
+    "bytes": 5569,
+    "path": "docs/reports/MTB-115-report.md",
+    "sha256": "9e22857691eddb57e8fdbab17869b7e127ba513b738af65fa788c8dc19f3818d"
+  },
+  "reportType": "implementation",
+  "schema": "comforge-evidence-manifest/v2",
+  "subject": {
+    "phase": null,
+    "ticket": "MTB-115"
+  }
+}
