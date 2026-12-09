@@ -38,9 +38,7 @@ import de.example.notes.mtbdiagnosis.domain.HealthInsuranceTypeCode;
 import de.example.notes.mtbdiagnosis.domain.StagingMethodCode;
 import de.example.notes.mtbdiagnosis.domain.VitalStatusCode;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
-import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
-import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradZnsWert;
 import de.example.notes.mtbdiagnosis.service.FhirXmlExport;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
 import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
@@ -132,8 +130,7 @@ public class MtbDiagnosisController {
 		model.addAttribute("vitalStatusLabels", labels(VitalStatusCode.values()));
 		model.addAttribute("ageUnitLabels", labels(AgeUnitCode.values()));
 		model.addAttribute("insuranceTypeLabels", labels(HealthInsuranceTypeCode.values()));
-		model.addAttribute("tumorausbreitungWerte", MiiTumorausbreitungWert.values());
-		model.addAttribute("whoGradZnsWerte", MiiWhoGradZnsWert.values());
+		model.addAttribute("suggestions", ValueSuggestions.ALL);
 	}
 
 	@GetMapping

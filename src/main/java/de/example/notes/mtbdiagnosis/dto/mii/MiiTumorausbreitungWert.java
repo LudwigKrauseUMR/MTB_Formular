@@ -33,6 +33,16 @@ public enum MiiTumorausbreitungWert {
 		throw new IllegalArgumentException("No Tumorausbreitung value with SNOMED code '" + code + "'");
 	}
 
+	/** The value with this SNOMED CT code, or {@code null} when the code is not in the ValueSet. */
+	public static MiiTumorausbreitungWert findBySnomedCode(String code) {
+		for (MiiTumorausbreitungWert value : values()) {
+			if (value.snomedCode.equals(code)) {
+				return value;
+			}
+		}
+		return null;
+	}
+
 	public String getSnomedCode() {
 		return snomedCode;
 	}

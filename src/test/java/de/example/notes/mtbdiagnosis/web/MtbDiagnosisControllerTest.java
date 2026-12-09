@@ -416,8 +416,8 @@ class MtbDiagnosisControllerTest {
 		mvc.perform(postForm("/mtb-diagnoses", params))
 			.andExpect(status().isOk())
 			.andExpect(model().attribute("form", hasProperty("diagnosis", hasProperty("grading", hasProperty("history", hasSize(1))))))
-			.andExpect(content().string(containsString("value=\"G2\"")))
-			.andExpect(content().string(not(containsString("value=\"G3\""))));
+			.andExpect(content().string(containsString("name=\"diagnosis.grading.history[0].codes[0].code\" value=\"G2\"")))
+			.andExpect(content().string(not(containsString("codes[1].code"))));
 	}
 
 	@Test
@@ -733,7 +733,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(content().string(containsString("Tumorausbreitung MTB")))
 			.andExpect(content().string(containsString("name=\"tumorausbreitung.erstdiagnose.datum\"")))
 			.andExpect(content().string(containsString("name=\"tumorausbreitung.molekularesTumorboard.wert\"")))
-			.andExpect(content().string(containsString("Metastases (SNOMED 128462008)")));
+			.andExpect(content().string(containsString("<option value=\"128462008\">128462008 – Metastases</option>")));
 	}
 
 	@Test
@@ -741,7 +741,7 @@ class MtbDiagnosisControllerTest {
 		when(service.create(any(), any(), any(), any())).thenReturn(9L);
 		MultiValueMap<String, String> params = validParams();
 		params.add("tumorausbreitung.erstdiagnose.datum", "2025-11-03");
-		params.add("tumorausbreitung.erstdiagnose.wert", "LOCAL_TUMOR_SPREAD");
+		params.add("tumorausbreitung.erstdiagnose.wert", "255127006");
 		params.add("tumorausbreitung.molekularesTumorboard.datum", "");
 		params.add("tumorausbreitung.molekularesTumorboard.wert", "");
 
@@ -752,14 +752,15 @@ class MtbDiagnosisControllerTest {
 		MiiTumorausbreitung ed = captor.getValue().getErstdiagnose();
 		assertThat(ed.getZeitpunkt()).isEqualTo(MiiTumorausbreitungZeitpunkt.ERSTDIAGNOSE);
 		assertThat(ed.getDatum()).isEqualTo(java.time.LocalDate.of(2025, 11, 3));
-		assertThat(ed.getWert()).isEqualTo(MiiTumorausbreitungWert.LOCAL_TUMOR_SPREAD);
+		assertThat(ed.getWert()).isEqualTo("255127006");
+		assertThat(ed.getWertAusValueSet()).isEqualTo(MiiTumorausbreitungWert.LOCAL_TUMOR_SPREAD);
 		assertThat(captor.getValue().getMolekularesTumorboard().isEmpty()).isTrue();
 	}
 
 	@Test
 	void tumorausbreitungWithValueButNoDateIsRejected() throws Exception {
 		MultiValueMap<String, String> params = validParams();
-		params.add("tumorausbreitung.molekularesTumorboard.wert", "METASTASES");
+		params.add("tumorausbreitung.molekularesTumorboard.wert", "128462008");
 
 		mvc.perform(postForm("/mtb-diagnoses", params))
 			.andExpect(status().isBadRequest())
@@ -771,7 +772,7 @@ class MtbDiagnosisControllerTest {
 	void tumorausbreitungInTheFutureIsRejected() throws Exception {
 		MultiValueMap<String, String> params = validParams();
 		params.add("tumorausbreitung.erstdiagnose.datum", java.time.LocalDate.now().plusDays(2).toString());
-		params.add("tumorausbreitung.erstdiagnose.wert", "UNKNOWN");
+		params.add("tumorausbreitung.erstdiagnose.wert", "261665006");
 
 		mvc.perform(postForm("/mtb-diagnoses", params))
 			.andExpect(status().isBadRequest())
@@ -794,7 +795,7 @@ class MtbDiagnosisControllerTest {
 		mvc.perform(get("/mtb-diagnoses/3/edit"))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("value=\"2025-01-02\"")))
-			.andExpect(content().string(containsString("<option value=\"NO_EVIDENCE_OF_TUMOR\" selected=\"selected\"")));
+			.andExpect(content().string(containsString("name=\"tumorausbreitung.erstdiagnose.wert\" value=\"58899004\"")));
 	}
 
 	@Test
@@ -803,28 +804,44 @@ class MtbDiagnosisControllerTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("href=\"#who-grad-zns\"")))
 			.andExpect(content().string(containsString("name=\"whoGradZns.grad\"")))
-			.andExpect(content().string(containsString("WHO grade IV (SNOMED 396925001)")));
+			.andExpect(content().string(containsString("<option value=\"396925001\">396925001 – WHO grade IV</option>")));
 	}
 
 	@Test
 	void createPassesWhoGradZnsToService() throws Exception {
 		when(service.create(any(), any(), any(), any())).thenReturn(9L);
 		MultiValueMap<String, String> params = validParams();
-		params.add("whoGradZns.grad", "GRADE_III");
+		params.add("whoGradZns.grad", "396924002");
 
 		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(redirectedUrl("/mtb-diagnoses/9"));
 
 		ArgumentCaptor<MiiWhoGradTumorZns> captor = ArgumentCaptor.forClass(MiiWhoGradTumorZns.class);
 		verify(service).create(any(), any(), any(), captor.capture());
-		assertThat(captor.getValue().getGrad()).isEqualTo(MiiWhoGradZnsWert.GRADE_III);
+		assertThat(captor.getValue().getGrad()).isEqualTo("396924002");
 	}
 
 	@Test
-	void unknownWhoGradZnsIsRejected() throws Exception {
+	void whoGradZnsOutsideTheValueSetIsAcceptedAsEntered() throws Exception {
+		when(service.create(any(), any(), any(), any())).thenReturn(9L);
 		MultiValueMap<String, String> params = validParams();
-		params.add("whoGradZns.grad", "GRADE_V");
+		params.add("whoGradZns.grad", "  WHO grade 2-3 ");
 
-		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(status().isBadRequest());
+		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(redirectedUrl("/mtb-diagnoses/9"));
+
+		ArgumentCaptor<MiiWhoGradTumorZns> captor = ArgumentCaptor.forClass(MiiWhoGradTumorZns.class);
+		verify(service).create(any(), any(), any(), captor.capture());
+		assertThat(captor.getValue().getGrad()).isEqualTo("WHO grade 2-3");
+		assertThat(captor.getValue().getGradAusValueSet()).isNull();
+	}
+
+	@Test
+	void tooLongWhoGradZnsIsRejected() throws Exception {
+		MultiValueMap<String, String> params = validParams();
+		params.add("whoGradZns.grad", "x".repeat(101));
+
+		mvc.perform(postForm("/mtb-diagnoses", params))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string(containsString("At most 100 characters")));
 		verify(service, never()).create(any(), any(), any(), any());
 	}
 
@@ -838,6 +855,43 @@ class MtbDiagnosisControllerTest {
 			.andExpect(content().string(containsString("WHO grade II (SNOMED 396923008)")));
 		mvc.perform(get("/mtb-diagnoses/3/edit"))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("<option value=\"GRADE_II\" selected=\"selected\"")));
+			.andExpect(content().string(containsString("name=\"whoGradZns.grad\" value=\"396923008\"")));
+	}
+
+	@Test
+	void codingFieldsOfferValueSetPickersAndSuggestions() throws Exception {
+		MultiValueMap<String, String> params = validParams();
+		mvc.perform(postForm("/mtb-diagnoses", params).param("action", "add-grading-code:0"))
+			.andExpect(status().isOk())
+			// one datalist per value set, for the browser's suggestions
+			.andExpect(content().string(containsString("<datalist id=\"vs-tnm-t\">")))
+			.andExpect(content().string(containsString("<datalist id=\"vs-grading\">")))
+			.andExpect(content().string(containsString("<datalist id=\"vs-who-grad-zns\">")))
+			// TNM and grading code fields are free text bound to their lists, with a picker next to them
+			.andExpect(content().string(containsString("list=\"vs-tnm-n\" autocomplete=\"off\" id=\"diagnosis.staging.history0.tnmClassification.nodes.code\"")))
+			.andExpect(content().string(containsString("list=\"vs-grading\" autocomplete=\"off\" id=\"diagnosis.grading.history0.codes0.code\"")))
+			.andExpect(content().string(containsString("class=\"value-picker\" aria-label=\"Pick a suggested value\" data-value-set=\"tnm-m\"")))
+			.andExpect(content().string(containsString("<option value=\"G1\">G1 – well differentiated</option>")))
+			.andExpect(content().string(containsString("/js/value-picker.js")));
+	}
+
+	@Test
+	void codeFieldsWithoutValueSetHaveNoPicker() throws Exception {
+		String html = mvc.perform(get("/mtb-diagnoses/new")).andReturn().getResponse().getContentAsString();
+
+		assertThat(html).contains("name=\"diagnosis.code.code\" value=\"\">")
+			.doesNotContain("data-value-set=\"null\"");
+	}
+
+	@Test
+	void tnmCodeOutsideTheSuggestionsIsAccepted() throws Exception {
+		when(service.create(any(), any(), any(), any())).thenReturn(4L);
+		MultiValueMap<String, String> params = validParams();
+		params.set("diagnosis.staging.history[0].tnmClassification.tumor.code", "T2(m)");
+
+		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(redirectedUrl("/mtb-diagnoses/4"));
+
+		assertThat(createdDiagnosis().getStaging().getHistory().get(0).getTnmClassification().getTumor().getCode())
+			.isEqualTo("T2(m)");
 	}
 }

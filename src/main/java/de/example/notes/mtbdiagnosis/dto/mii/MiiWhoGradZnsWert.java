@@ -33,6 +33,16 @@ public enum MiiWhoGradZnsWert {
 		throw new IllegalArgumentException("No WHO grade ZNS with SNOMED code '" + code + "'");
 	}
 
+	/** The value with this SNOMED CT code, or {@code null} when the code is not in the ValueSet. */
+	public static MiiWhoGradZnsWert findBySnomedCode(String code) {
+		for (MiiWhoGradZnsWert value : values()) {
+			if (value.snomedCode.equals(code)) {
+				return value;
+			}
+		}
+		return null;
+	}
+
 	public String getSnomedCode() {
 		return snomedCode;
 	}

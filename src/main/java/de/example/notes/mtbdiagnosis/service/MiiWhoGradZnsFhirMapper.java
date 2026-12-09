@@ -37,7 +37,8 @@ public class MiiWhoGradZnsFhirMapper {
 			.addCoding(new Coding(MiiMtbRelease.SNOMED, MiiMtbRelease.WHO_GRAD_ZNS_CODE, MiiMtbRelease.WHO_GRAD_ZNS_DISPLAY));
 		observation.setSubject(new Reference(patientReference));
 		observation.setValue(new CodeableConcept()
-			.addCoding(new Coding(MiiMtbRelease.SNOMED, dto.getGrad().getSnomedCode(), dto.getGrad().getDisplay())));
+			.addCoding(new Coding(MiiMtbRelease.SNOMED, dto.getGrad(),
+					dto.getGradAusValueSet() == null ? null : dto.getGradAusValueSet().getDisplay())));
 		return observation;
 	}
 

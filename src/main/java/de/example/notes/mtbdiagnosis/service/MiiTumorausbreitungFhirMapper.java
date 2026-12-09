@@ -49,7 +49,8 @@ public class MiiTumorausbreitungFhirMapper {
 		}
 		if (dto.getWert() != null) {
 			observation.setValue(new CodeableConcept().addCoding(
-					new Coding(MiiMtbRelease.SNOMED, dto.getWert().getSnomedCode(), dto.getWert().getDisplay())));
+					new Coding(MiiMtbRelease.SNOMED, dto.getWert(),
+							dto.getWertAusValueSet() == null ? null : dto.getWertAusValueSet().getDisplay())));
 		}
 		return observation;
 	}

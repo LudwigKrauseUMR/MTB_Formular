@@ -252,9 +252,9 @@ class MtbDiagnosisServiceTest {
 		Long pk = service.create(TestData.fullPatient("P-20"), TestData.fullDiagnosis("x"), given, new MiiWhoGradTumorZns());
 
 		MiiDiagnoseTumorausbreitung stored = service.getTumorausbreitung(pk);
-		assertThat(stored.getErstdiagnose().getWert()).isEqualTo(MiiTumorausbreitungWert.LOCAL_TUMOR_SPREAD);
+		assertThat(stored.getErstdiagnose().getWert()).isEqualTo("255127006");
 		assertThat(stored.getErstdiagnose().getDatum()).isEqualTo(java.time.LocalDate.of(2025, 6, 1));
-		assertThat(stored.getMolekularesTumorboard().getWert()).isEqualTo(MiiTumorausbreitungWert.METASTASES);
+		assertThat(stored.getMolekularesTumorboard().getWert()).isEqualTo("128462008");
 
 		service.update(pk, TestData.fullPatient("P-20"), service.get(pk), new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 
@@ -267,11 +267,25 @@ class MtbDiagnosisServiceTest {
 		Long pk = service.create(TestData.fullPatient("P-30"), TestData.fullDiagnosis("x"), new MiiDiagnoseTumorausbreitung(),
 				new MiiWhoGradTumorZns(MiiWhoGradZnsWert.GRADE_II));
 
-		assertThat(service.getWhoGradZns(pk).getGrad()).isEqualTo(MiiWhoGradZnsWert.GRADE_II);
+		assertThat(service.getWhoGradZns(pk).getGrad()).isEqualTo("396923008");
 
 		service.update(pk, TestData.fullPatient("P-30"), service.get(pk), service.getTumorausbreitung(pk),
 				new MiiWhoGradTumorZns());
 
 		assertThat(service.getWhoGradZns(pk).isEmpty()).isTrue();
+	}
+
+	@Test
+	void storesCodesOutsideTheValueSetsAsEntered() {
+		MiiDiagnoseTumorausbreitung given = new MiiDiagnoseTumorausbreitung(
+				new MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt.ERSTDIAGNOSE, java.time.LocalDate.of(2025, 6, 1),
+						"399537006"),
+				new MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt.MOLEKULARES_TUMORBOARD));
+		Long pk = service.create(TestData.fullPatient("P-40"), TestData.fullDiagnosis("x"), given,
+				new MiiWhoGradTumorZns("grade 2-3"));
+
+		assertThat(service.getTumorausbreitung(pk).getErstdiagnose().getWert()).isEqualTo("399537006");
+		assertThat(service.getTumorausbreitung(pk).getErstdiagnose().getWertAusValueSet()).isNull();
+		assertThat(service.getWhoGradZns(pk).getGrad()).isEqualTo("grade 2-3");
 	}
 }

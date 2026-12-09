@@ -52,6 +52,17 @@ SNOMED CT) follows the same pattern. It uses profile `mii-pr-mtb-who-grad-tumor-
 our own DTOs in `dto/mii/`, and a column on `mtb_diagnosis`. The FHIR export adds an `Observation`,
 referenced from the `Condition.stage` slice `WHOGradZNS`.
 
+Value suggestions (MTB-112): fields with a known value set offer it in two ways.
+- The browser's input suggestions (`<datalist>`).
+- A "Pick…" dropdown next to the field, which copies the chosen value into it (`static/js/value-picker.js`).
+
+The field stays free text and any value is accepted. The lists are:
+- the UICC TNM T/N/M categories and grading G for the code fields;
+- the MII value sets for Tumorausbreitung and WHO grade ZNS, which are stored as entered (SNOMED CT code).
+
+The MV64e fixed code lists (gender, vital status, staging method and others) stay dropdowns.
+See `docs/decisions/0009-value-suggestions-free-text.md`.
+
 Patient (MTB-108): ID, gender, birth date, vital status, date of death, age and unit, health
 insurance type and ID (IK number), municipality code, managing site. A patient is stored once per
 patient ID (table `mtb_patient`) and shared by all diagnoses with that patient ID; saving a diagnosis

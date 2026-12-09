@@ -145,9 +145,9 @@ class MtbDiagnosisWebFlowTest {
 		var params = MtbDiagnosisControllerTest.validParams();
 		params.set("patient.id", "FLOW-TA");
 		params.add("tumorausbreitung.erstdiagnose.datum", "2025-09-15");
-		params.add("tumorausbreitung.erstdiagnose.wert", "LOCAL_TUMOR_SPREAD");
+		params.add("tumorausbreitung.erstdiagnose.wert", "255127006");
 		params.add("tumorausbreitung.molekularesTumorboard.datum", "2026-03-02");
-		params.add("tumorausbreitung.molekularesTumorboard.wert", "METASTASES");
+		params.add("tumorausbreitung.molekularesTumorboard.wert", "128462008");
 		String location = mvc.perform(post("/mtb-diagnoses").params(params))
 			.andExpect(status().isFound())
 			.andReturn()
@@ -178,7 +178,7 @@ class MtbDiagnosisWebFlowTest {
 	void whoGradZnsIsStoredShownAndExported() throws Exception {
 		var params = MtbDiagnosisControllerTest.validParams();
 		params.set("patient.id", "FLOW-WHO");
-		params.add("whoGradZns.grad", "GRADE_IV");
+		params.add("whoGradZns.grad", "396925001");
 		String location = mvc.perform(post("/mtb-diagnoses").params(params))
 			.andExpect(status().isFound())
 			.andReturn()
@@ -197,5 +197,12 @@ class MtbDiagnosisWebFlowTest {
 		assertThat(xml).contains("<code value=\"396920006\"")
 			.contains("<code value=\"396921005\"")
 			.contains("<code value=\"396925001\"");
+	}
+
+	@Test
+	void valuePickerScriptIsServed() throws Exception {
+		mvc.perform(get("/js/value-picker.js"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("select.value-picker")));
 	}
 }
