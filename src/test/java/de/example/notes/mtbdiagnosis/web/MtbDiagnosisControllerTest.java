@@ -1001,4 +1001,43 @@ class MtbDiagnosisControllerTest {
 		verify(service, never()).create(any(), any(), any(), any());
 		verify(service, never()).update(any(), any(), any(), any(), any());
 	}
+
+	// MTB-115: the add buttons keep the scroll position. scroll-position.js remembers it for every button
+	// whose action starts with "add-"; these tests pin that contract on the server side.
+
+	@Test
+	void everyAddButtonSubmitsAnAddAction() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		for (String url : List.of("/mtb-diagnoses/new", "/mtb-diagnoses/3/edit")) {
+			String html = mvc.perform(get(url)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			Matcher buttons = Pattern.compile("<button[^>]*value=\"([^\"]*)\"[^>]*>\\+ Add[^<]*</button>").matcher(html);
+			List<String> actions = new ArrayList<>();
+			while (buttons.find()) {
+				actions.add(buttons.group(1));
+			}
+			assertThat(actions).as(url).contains("add-type", "add-grading", "add-staging", "add-germline",
+					"add-histology", "add-note");
+			assertThat(actions).as(url).allMatch(a -> a.startsWith("add-"));
+		}
+	}
+
+	@Test
+	void formShownAfterAddLoadsTheScrollScript() throws Exception {
+		MultiValueMap<String, String> params = validParams();
+		params.add("action", "add-staging");
+
+		mvc.perform(postForm("/mtb-diagnoses", params))
+			.andExpect(status().isOk())
+			.andExpect(view().name("mtb-diagnoses/form"))
+			.andExpect(content().string(containsString("/js/scroll-position.js")))
+			.andExpect(content().string(containsString("name=\"diagnosis.staging.history[1].date\"")));
+		verify(service, never()).create(any(), any(), any(), any());
+	}
+
+	@Test
+	void scrollScriptKeepsThePositionForAddButtons() throws Exception {
+		mvc.perform(get("/js/scroll-position.js"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("var KEEP_POSITION = ['save:', 'add-'];")));
+	}
 }
