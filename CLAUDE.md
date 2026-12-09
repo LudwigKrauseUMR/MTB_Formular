@@ -29,6 +29,9 @@ Run every `comforge` command from the primary clone (this directory) as
   never edit them. Put adaptations (binding, validation, mapping) in our own code.
 - Validate input with jakarta.validation; return proper HTTP status codes.
 - Every endpoint gets a test (`@WebMvcTest` or `@SpringBootTest` + MockMvc).
+- Prefer @WebMvcTest and @DataJpaTest to @SpringBootTest.
+- Keep test configurations identical, so Spring can reuse one cached context instead of starting a new one per class.
+- Avoid @DirtiesContext
 - Dependencies: only through pom.xml, and say why in the report. Only `./mvnw`, never `mvn`.
 
 ## Owner-controlled files (a ticket that changes them fails `comforge verify`)
