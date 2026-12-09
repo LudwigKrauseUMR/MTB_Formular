@@ -19,6 +19,7 @@
 			<li><a href="#type-history">Type history</a></li>
 			<li><a href="#grading">Grading</a></li>
 			<li><a href="#staging">Staging</a></li>
+			<li><a href="#tumorausbreitung">Tumorausbreitung</a></li>
 			<li><a href="#germline">Germline codes</a></li>
 			<li><a href="#histology">Histology</a></li>
 			<li><a href="#notes">Notes</a></li>
@@ -230,6 +231,31 @@
 				<button type="submit" name="action" th:value="'add-staging-other:' + ${ss.index}" class="secondary">+ Add classification</button>
 			</fieldset>
 			<button type="submit" name="action" value="add-staging" class="secondary">+ Add staging</button>
+		</section>
+
+		<section class="card" id="tumorausbreitung">
+			<h2>Tumorausbreitung</h2>
+			<p class="muted">MII Kerndatensatz Molekulares Tumorboard 2026.0.1 (profile <code>mii-pr-mtb-tumorausbreitung</code>),
+				not part of MV64e. Enter date and value together, or leave both empty.</p>
+			<fieldset class="entry" th:each="t : ${ {'erstdiagnose', 'molekularesTumorboard'} }" th:id="'tumorausbreitung-' + ${t}">
+				<legend th:text="${t == 'erstdiagnose'} ? 'Tumorausbreitung Erstdiagnose' : 'Tumorausbreitung MTB'">Tumorausbreitung Erstdiagnose</legend>
+				<div class="row">
+					<label>Date
+						<input type="date" th:field="*{tumorausbreitung.__${t}__.datum}" th:errorclass="invalid">
+						<small class="error" th:if="${#fields.hasErrors('tumorausbreitung.__${t}__.datum')}"
+							   th:errors="*{tumorausbreitung.__${t}__.datum}"></small>
+					</label>
+					<label>Tumorausbreitung
+						<select th:field="*{tumorausbreitung.__${t}__.wert}" th:errorclass="invalid">
+							<option value="">– not specified –</option>
+							<option th:each="w : ${tumorausbreitungWerte}" th:value="${w}"
+									th:text="${w.display} + ' (SNOMED ' + ${w.snomedCode} + ')'">Metastases</option>
+						</select>
+					</label>
+				</div>
+				<small class="error" th:if="${#fields.hasErrors('tumorausbreitung.__${t}__.complete')}"
+					   th:errors="*{tumorausbreitung.__${t}__.complete}"></small>
+			</fieldset>
 		</section>
 
 		<section class="card" id="germline">

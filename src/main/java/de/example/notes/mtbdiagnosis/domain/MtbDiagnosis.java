@@ -94,6 +94,20 @@ public class MtbDiagnosis {
 	@Column(name = "guideline_treatment_status")
 	private GuidelineTreatmentStatusCode guidelineTreatmentStatus;
 
+	/** MII Tumorausbreitung Erstdiagnose (MTB-110); null when not given. */
+	@Embedded
+	@AttributeOverrides({
+			@AttributeOverride(name = "datum", column = @Column(name = "tumorausbreitung_ed_datum")),
+			@AttributeOverride(name = "wertSnomed", column = @Column(name = "tumorausbreitung_ed_wert")) })
+	private TumorausbreitungValue tumorausbreitungErstdiagnose;
+
+	/** MII Tumorausbreitung MTB (MTB-110); null when not given. */
+	@Embedded
+	@AttributeOverrides({
+			@AttributeOverride(name = "datum", column = @Column(name = "tumorausbreitung_mtb_datum")),
+			@AttributeOverride(name = "wertSnomed", column = @Column(name = "tumorausbreitung_mtb_wert")) })
+	private TumorausbreitungValue tumorausbreitungMtb;
+
 	@ElementCollection
 	@CollectionTable(name = "mtb_diagnosis_note", joinColumns = @JoinColumn(name = "diagnosis_pk"))
 	@OrderColumn(name = "position")
@@ -174,5 +188,21 @@ public class MtbDiagnosis {
 
 	public List<String> getNotes() {
 		return notes;
+	}
+
+	public TumorausbreitungValue getTumorausbreitungErstdiagnose() {
+		return tumorausbreitungErstdiagnose;
+	}
+
+	public void setTumorausbreitungErstdiagnose(TumorausbreitungValue tumorausbreitungErstdiagnose) {
+		this.tumorausbreitungErstdiagnose = tumorausbreitungErstdiagnose;
+	}
+
+	public TumorausbreitungValue getTumorausbreitungMtb() {
+		return tumorausbreitungMtb;
+	}
+
+	public void setTumorausbreitungMtb(TumorausbreitungValue tumorausbreitungMtb) {
+		this.tumorausbreitungMtb = tumorausbreitungMtb;
 	}
 }

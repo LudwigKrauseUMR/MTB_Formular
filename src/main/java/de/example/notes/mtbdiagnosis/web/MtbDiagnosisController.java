@@ -37,6 +37,8 @@ import de.example.notes.mtbdiagnosis.domain.GuidelineTreatmentStatusCode;
 import de.example.notes.mtbdiagnosis.domain.HealthInsuranceTypeCode;
 import de.example.notes.mtbdiagnosis.domain.StagingMethodCode;
 import de.example.notes.mtbdiagnosis.domain.VitalStatusCode;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
 import de.example.notes.mtbdiagnosis.service.FhirXmlExport;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
 import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
@@ -128,6 +130,7 @@ public class MtbDiagnosisController {
 		model.addAttribute("vitalStatusLabels", labels(VitalStatusCode.values()));
 		model.addAttribute("ageUnitLabels", labels(AgeUnitCode.values()));
 		model.addAttribute("insuranceTypeLabels", labels(HealthInsuranceTypeCode.values()));
+		model.addAttribute("tumorausbreitungWerte", MiiTumorausbreitungWert.values());
 	}
 
 	@GetMapping
@@ -139,7 +142,7 @@ public class MtbDiagnosisController {
 	@GetMapping("/new")
 	String newForm(Model model) {
 		model.addAttribute(FORM_ATTRIBUTE, new PatientDiagnosisForm(PatientFormSupport.prepareForForm(new Patient()),
-				DiagnosisFormSupport.newDiagnosis()));
+				DiagnosisFormSupport.newDiagnosis(), new MiiDiagnoseTumorausbreitung()));
 		return FORM_VIEW;
 	}
 
@@ -151,7 +154,7 @@ public class MtbDiagnosisController {
 		if (!readyToSave(form, result, parameters, action, response)) {
 			return FORM_VIEW;
 		}
-		Long pk = service.create(form.getPatient(), form.getDiagnosis());
+		Long pk = service.create(form.getPatient(), form.getDiagnosis(), form.getTumorausbreitung());
 		redirect.addFlashAttribute("message", "Diagnosis saved.");
 		return "redirect:/mtb-diagnoses/" + pk;
 	}
@@ -162,6 +165,7 @@ public class MtbDiagnosisController {
 		model.addAttribute("pk", pk);
 		model.addAttribute("diagnosis", diagnosis);
 		model.addAttribute("patient", service.getPatient(patientId(diagnosis)));
+		model.addAttribute("tumorausbreitung", service.getTumorausbreitung(pk));
 		return DETAIL_VIEW;
 	}
 
@@ -182,7 +186,7 @@ public class MtbDiagnosisController {
 		model.addAttribute("pk", pk);
 		model.addAttribute(FORM_ATTRIBUTE,
 				new PatientDiagnosisForm(PatientFormSupport.prepareForForm(service.getPatient(patientId(diagnosis))),
-						DiagnosisFormSupport.prepareForForm(diagnosis)));
+						DiagnosisFormSupport.prepareForForm(diagnosis), service.getTumorausbreitung(pk)));
 		return FORM_VIEW;
 	}
 
@@ -197,7 +201,7 @@ public class MtbDiagnosisController {
 		if (!readyToSave(form, result, parameters, action, response)) {
 			return FORM_VIEW;
 		}
-		service.update(pk, form.getPatient(), form.getDiagnosis());
+		service.update(pk, form.getPatient(), form.getDiagnosis(), form.getTumorausbreitung());
 		redirect.addFlashAttribute("message", "Diagnosis updated.");
 		return "redirect:/mtb-diagnoses/" + pk;
 	}

@@ -139,4 +139,38 @@ class MtbDiagnosisWebFlowTest {
 			.contains("<code value=\"C34.1\"")
 			.contains("<recordedDate value=\"2026-03-01\"");
 	}
+
+	@Test
+	void tumorausbreitungIsStoredShownAndExported() throws Exception {
+		var params = MtbDiagnosisControllerTest.validParams();
+		params.set("patient.id", "FLOW-TA");
+		params.add("tumorausbreitung.erstdiagnose.datum", "2025-09-15");
+		params.add("tumorausbreitung.erstdiagnose.wert", "LOCAL_TUMOR_SPREAD");
+		params.add("tumorausbreitung.molekularesTumorboard.datum", "2026-03-02");
+		params.add("tumorausbreitung.molekularesTumorboard.wert", "METASTASES");
+		String location = mvc.perform(post("/mtb-diagnoses").params(params))
+			.andExpect(status().isFound())
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl();
+
+		mvc.perform(get(location))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("Local tumor spread (SNOMED 255127006) · 15.09.2025")))
+			.andExpect(content().string(containsString("Metastases (SNOMED 128462008) · 02.03.2026")));
+
+		String xml = mvc.perform(get(location + "/fhir.xml"))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+		assertThat(xml).contains("<Observation")
+			.contains("<code value=\"C19251\"")
+			.contains("<code value=\"473302008\"")
+			.contains("<code value=\"93771000119109\"")
+			.contains("<code value=\"371508000\"")
+			.contains("<code value=\"255127006\"")
+			.contains("<code value=\"128462008\"")
+			.contains("<effectiveDateTime value=\"2025-09-15\"");
+	}
 }

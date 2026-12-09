@@ -5,16 +5,20 @@ import java.util.Date;
 
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Condition;
+import org.hl7.fhir.r4.model.Observation;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ca.uhn.fhir.context.FhirContext;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.Patient;
 
 /**
  * Exports one stored diagnosis with its patient as FHIR R4 XML: a {@code Bundle} of type
- * {@code collection} with the {@code Patient} and the {@code Condition} (MTB-109). Not validated.
+ * {@code collection} with the {@code Patient} and the {@code Condition} (MTB-109), followed by one
+ * {@code Observation} per MII Tumorausbreitung, referenced from {@code Condition.stage} (MTB-110). Not validated.
  */
 @Service
 @Transactional(readOnly = true)
@@ -24,11 +28,15 @@ public class MtbFhirExportService {
 
 	private final MtbFhirMapper mapper;
 
+	private final MiiTumorausbreitungFhirMapper tumorausbreitungMapper;
+
 	private final FhirContext fhirContext;
 
-	public MtbFhirExportService(MtbDiagnosisService diagnoses, MtbFhirMapper mapper, FhirContext fhirContext) {
+	public MtbFhirExportService(MtbDiagnosisService diagnoses, MtbFhirMapper mapper,
+			MiiTumorausbreitungFhirMapper tumorausbreitungMapper, FhirContext fhirContext) {
 		this.diagnoses = diagnoses;
 		this.mapper = mapper;
+		this.tumorausbreitungMapper = tumorausbreitungMapper;
 		this.fhirContext = fhirContext;
 	}
 
@@ -44,6 +52,18 @@ public class MtbFhirExportService {
 		bundle.addEntry().setFullUrl(patientUrl).setResource(mapper.toFhirPatient(patient));
 		Condition condition = mapper.toFhirCondition(diagnosis, patientUrl);
 		bundle.addEntry().setFullUrl("urn:uuid:" + diagnosis.getId()).setResource(condition);
+
+		MiiDiagnoseTumorausbreitung tumorausbreitung = diagnoses.getTumorausbreitung(pk);
+		for (MiiTumorausbreitung t : new MiiTumorausbreitung[] { tumorausbreitung.getErstdiagnose(),
+				tumorausbreitung.getMolekularesTumorboard() }) {
+			if (t.isEmpty()) {
+				continue;
+			}
+			String id = tumorausbreitungMapper.observationId(diagnosis.getId(), t.getZeitpunkt());
+			Observation observation = tumorausbreitungMapper.toObservation(t, id, patientUrl);
+			tumorausbreitungMapper.addStage(condition, t.getZeitpunkt(), "urn:uuid:" + id);
+			bundle.addEntry().setFullUrl("urn:uuid:" + id).setResource(observation);
+		}
 		return bundle;
 	}
 

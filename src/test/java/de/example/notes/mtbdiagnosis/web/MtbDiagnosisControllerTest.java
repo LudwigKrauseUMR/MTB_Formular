@@ -41,6 +41,10 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
 import de.example.notes.mtbdiagnosis.TestData;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungZeitpunkt;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisNotFoundException;
 import de.example.notes.mtbdiagnosis.service.FhirXmlExport;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
@@ -99,13 +103,13 @@ class MtbDiagnosisControllerTest {
 
 	private MtbDiagnosis createdDiagnosis() {
 		ArgumentCaptor<MtbDiagnosis> captor = ArgumentCaptor.forClass(MtbDiagnosis.class);
-		verify(service).create(any(Patient.class), captor.capture());
+		verify(service).create(any(Patient.class), captor.capture(), any());
 		return captor.getValue();
 	}
 
 	private Patient createdPatient() {
 		ArgumentCaptor<Patient> captor = ArgumentCaptor.forClass(Patient.class);
-		verify(service).create(captor.capture(), any(MtbDiagnosis.class));
+		verify(service).create(captor.capture(), any(MtbDiagnosis.class), any());
 		return captor.getValue();
 	}
 
@@ -113,6 +117,7 @@ class MtbDiagnosisControllerTest {
 	@BeforeEach
 	void patientLookup() {
 		when(service.getPatient(any())).thenAnswer(call -> new Patient().id(call.getArgument(0)));
+		when(service.getTumorausbreitung(any())).thenAnswer(call -> new MiiDiagnoseTumorausbreitung());
 	}
 
 	@Test
@@ -167,7 +172,7 @@ class MtbDiagnosisControllerTest {
 
 	@Test
 	void createWithValidDataSavesMv64eDtoAndRedirects() throws Exception {
-		when(service.create(any(), any())).thenReturn(42L);
+		when(service.create(any(), any(), any())).thenReturn(42L);
 
 		mvc.perform(postForm("/mtb-diagnoses", validParams()))
 			.andExpect(status().isFound())
@@ -216,7 +221,7 @@ class MtbDiagnosisControllerTest {
 
 	@Test
 	void onlyPatientIdIsRequired() throws Exception {
-		when(service.create(any(), any())).thenReturn(5L);
+		when(service.create(any(), any(), any())).thenReturn(5L);
 		MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
 		params.add("patient.id", "P-1");
 		params.add("diagnosis.patient.type", "Patient");
@@ -260,12 +265,12 @@ class MtbDiagnosisControllerTest {
 			.andExpect(model().errorCount(1))
 			.andExpect(model().attributeHasFieldErrors("form", "patient.id"))
 			.andExpect(content().string(containsString("Patient ID is required")));
-		verify(service, never()).create(any(), any());
+		verify(service, never()).create(any(), any(), any());
 	}
 
 	@Test
 	void rowsWithSomeValuesMissingAreSaved() throws Exception {
-		when(service.create(any(), any())).thenReturn(1L);
+		when(service.create(any(), any(), any())).thenReturn(1L);
 		MultiValueMap<String, String> params = validParams();
 		params.remove("diagnosis.type.history[0].value.code");
 		params.remove("diagnosis.grading.history[0].date");
@@ -306,7 +311,7 @@ class MtbDiagnosisControllerTest {
 		mvc.perform(postForm("/mtb-diagnoses", params))
 			.andExpect(status().isBadRequest())
 			.andExpect(model().attributeHasFieldErrorCode("form", "diagnosis.type.history[0].value.code", "typeMismatch"));
-		verify(service, never()).create(any(), any());
+		verify(service, never()).create(any(), any(), any());
 	}
 
 	@Test
@@ -321,7 +326,7 @@ class MtbDiagnosisControllerTest {
 
 	@Test
 	void germlineCodesBindAsSetInRowOrder() throws Exception {
-		when(service.create(any(), any())).thenReturn(1L);
+		when(service.create(any(), any(), any())).thenReturn(1L);
 		MultiValueMap<String, String> params = validParams();
 		params.add("diagnosis.germlineCodes[2].code", "Z80.3");
 		params.add("diagnosis.germlineCodes[1].code", "Z80.0");
@@ -352,7 +357,7 @@ class MtbDiagnosisControllerTest {
 		params.add("diagnosis.germlineCodes[100000].code", "X");
 
 		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(status().isBadRequest());
-		verify(service, never()).create(any(), any());
+		verify(service, never()).create(any(), any(), any());
 	}
 
 	@Test
@@ -384,7 +389,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(view().name("mtb-diagnoses/form"))
 			.andExpect(model().hasNoErrors())
 			.andExpect(content().string(containsString("name=\"diagnosis.grading.history[0].codes[0].code\"")));
-		verify(service, never()).create(any(), any());
+		verify(service, never()).create(any(), any(), any());
 	}
 
 	@Test
@@ -507,7 +512,7 @@ class MtbDiagnosisControllerTest {
 		mvc.perform(postForm("/mtb-diagnoses/3", validParams()))
 			.andExpect(status().isFound())
 			.andExpect(redirectedUrl("/mtb-diagnoses/3"));
-		verify(service).update(eq(3L), any(Patient.class), any(MtbDiagnosis.class));
+		verify(service).update(eq(3L), any(Patient.class), any(MtbDiagnosis.class), any());
 	}
 
 	@Test
@@ -520,7 +525,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(status().isBadRequest())
 			.andExpect(model().attributeHasFieldErrors("form", "patient.id"))
 			.andExpect(content().string(containsString("<output>D-3</output>")));
-		verify(service, never()).update(any(), any(), any());
+		verify(service, never()).update(any(), any(), any(), any());
 	}
 
 	@Test
@@ -528,7 +533,7 @@ class MtbDiagnosisControllerTest {
 		when(service.get(99L)).thenThrow(new MtbDiagnosisNotFoundException(99L));
 
 		mvc.perform(postForm("/mtb-diagnoses/99", validParams())).andExpect(status().isNotFound());
-		verify(service, never()).update(any(), any(), any());
+		verify(service, never()).update(any(), any(), any(), any());
 	}
 
 	@Test
@@ -602,7 +607,7 @@ class MtbDiagnosisControllerTest {
 
 	@Test
 	void createSavesPatientFields() throws Exception {
-		when(service.create(any(), any())).thenReturn(8L);
+		when(service.create(any(), any(), any())).thenReturn(8L);
 		MultiValueMap<String, String> params = validParams();
 		addPatientParams(params);
 
@@ -636,7 +641,7 @@ class MtbDiagnosisControllerTest {
 					"patient.address.municipalityCode"))
 			.andExpect(content().string(containsString("Birth date must not be in the future")))
 			.andExpect(content().string(containsString("Age must not be negative")));
-		verify(service, never()).create(any(), any());
+		verify(service, never()).create(any(), any(), any());
 	}
 
 	@Test
@@ -647,7 +652,7 @@ class MtbDiagnosisControllerTest {
 		mvc.perform(postForm("/mtb-diagnoses", params))
 			.andExpect(status().isBadRequest())
 			.andExpect(model().attributeHasFieldErrorCode("form", "patient.age.value", "typeMismatch"));
-		verify(service, never()).create(any(), any());
+		verify(service, never()).create(any(), any(), any());
 	}
 
 	@Test
@@ -681,7 +686,7 @@ class MtbDiagnosisControllerTest {
 		mvc.perform(postForm("/mtb-diagnoses/3", params)).andExpect(status().isFound());
 
 		ArgumentCaptor<Patient> patient = ArgumentCaptor.forClass(Patient.class);
-		verify(service).update(eq(3L), patient.capture(), any(MtbDiagnosis.class));
+		verify(service).update(eq(3L), patient.capture(), any(MtbDiagnosis.class), any());
 		assertThat(patient.getValue().getId()).isEqualTo("P-NEW");
 		assertThat(patient.getValue().getAddress().getMunicipalityCode()).isEqualTo("13003000");
 	}
@@ -714,5 +719,78 @@ class MtbDiagnosisControllerTest {
 		when(fhirExport.exportXml(99L)).thenThrow(new MtbDiagnosisNotFoundException(99L));
 
 		mvc.perform(get("/mtb-diagnoses/99/fhir.xml")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void formOffersBothTumorausbreitungen() throws Exception {
+		mvc.perform(get("/mtb-diagnoses/new"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("href=\"#tumorausbreitung\"")))
+			.andExpect(content().string(containsString("Tumorausbreitung Erstdiagnose")))
+			.andExpect(content().string(containsString("Tumorausbreitung MTB")))
+			.andExpect(content().string(containsString("name=\"tumorausbreitung.erstdiagnose.datum\"")))
+			.andExpect(content().string(containsString("name=\"tumorausbreitung.molekularesTumorboard.wert\"")))
+			.andExpect(content().string(containsString("Metastases (SNOMED 128462008)")));
+	}
+
+	@Test
+	void createPassesTumorausbreitungToService() throws Exception {
+		when(service.create(any(), any(), any())).thenReturn(9L);
+		MultiValueMap<String, String> params = validParams();
+		params.add("tumorausbreitung.erstdiagnose.datum", "2025-11-03");
+		params.add("tumorausbreitung.erstdiagnose.wert", "LOCAL_TUMOR_SPREAD");
+		params.add("tumorausbreitung.molekularesTumorboard.datum", "");
+		params.add("tumorausbreitung.molekularesTumorboard.wert", "");
+
+		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(redirectedUrl("/mtb-diagnoses/9"));
+
+		ArgumentCaptor<MiiDiagnoseTumorausbreitung> captor = ArgumentCaptor.forClass(MiiDiagnoseTumorausbreitung.class);
+		verify(service).create(any(), any(), captor.capture());
+		MiiTumorausbreitung ed = captor.getValue().getErstdiagnose();
+		assertThat(ed.getZeitpunkt()).isEqualTo(MiiTumorausbreitungZeitpunkt.ERSTDIAGNOSE);
+		assertThat(ed.getDatum()).isEqualTo(java.time.LocalDate.of(2025, 11, 3));
+		assertThat(ed.getWert()).isEqualTo(MiiTumorausbreitungWert.LOCAL_TUMOR_SPREAD);
+		assertThat(captor.getValue().getMolekularesTumorboard().isEmpty()).isTrue();
+	}
+
+	@Test
+	void tumorausbreitungWithValueButNoDateIsRejected() throws Exception {
+		MultiValueMap<String, String> params = validParams();
+		params.add("tumorausbreitung.molekularesTumorboard.wert", "METASTASES");
+
+		mvc.perform(postForm("/mtb-diagnoses", params))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string(containsString("Enter both date and Tumorausbreitung, or neither")));
+		verify(service, never()).create(any(), any(), any());
+	}
+
+	@Test
+	void tumorausbreitungInTheFutureIsRejected() throws Exception {
+		MultiValueMap<String, String> params = validParams();
+		params.add("tumorausbreitung.erstdiagnose.datum", java.time.LocalDate.now().plusDays(2).toString());
+		params.add("tumorausbreitung.erstdiagnose.wert", "UNKNOWN");
+
+		mvc.perform(postForm("/mtb-diagnoses", params))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string(containsString("Date must not be in the future")));
+		verify(service, never()).create(any(), any(), any());
+	}
+
+	@Test
+	void detailAndEditShowStoredTumorausbreitung() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		when(service.getTumorausbreitung(3L)).thenAnswer(call -> new MiiDiagnoseTumorausbreitung(
+				new MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt.ERSTDIAGNOSE, java.time.LocalDate.of(2025, 1, 2),
+						MiiTumorausbreitungWert.NO_EVIDENCE_OF_TUMOR),
+				new MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt.MOLEKULARES_TUMORBOARD)));
+
+		mvc.perform(get("/mtb-diagnoses/3"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("No evidence of tumor (SNOMED 58899004) · 02.01.2025")))
+			.andExpect(content().string(containsString("Tumorausbreitung MTB")));
+		mvc.perform(get("/mtb-diagnoses/3/edit"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("value=\"2025-01-02\"")))
+			.andExpect(content().string(containsString("<option value=\"NO_EVIDENCE_OF_TUMOR\" selected=\"selected\"")));
 	}
 }
