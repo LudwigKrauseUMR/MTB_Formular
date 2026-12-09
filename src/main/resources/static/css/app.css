@@ -166,3 +166,7 @@ section[id], .form-actions[id] { scroll-margin-top: 1rem; }
 .picker-field { flex: 1 1 220px; display: flex; gap: .4rem; align-items: flex-end; }
 .picker-field > label { flex: 1 1 auto; }
 .picker-field > select.value-picker { flex: 0 0 auto; max-width: 11rem; }
+
+/* MTB-114: save button at the end of each form section. */
+.section-actions { display: flex; gap: .75rem; align-items: center; justify-content: flex-end; margin-top: .75rem; }
+.section-actions .saved { color: var(--ok-fg); font-size: .9rem; }

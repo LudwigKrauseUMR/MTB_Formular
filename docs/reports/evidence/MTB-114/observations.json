@@ -1,0 +1,129 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-114",
+  "initiative": "MTB-114",
+  "issueNumber": 27,
+  "specification": {
+    "digest": "4d55634ca128b9c7fc63cbea13f440a359d37b5a2bc0f7e8c7fca65543ff4f6e",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "cb4ffa651cede5b9b320b70b8a4e1d758985d48a"
+  },
+  "candidate": {
+    "commit": "9fefba524ab26de42ceadb748f9bfb15b6706298",
+    "tree": "2045cca11763159510fc5cd1ff959d96d1e0ea63"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "docs/decisions/0011-section-save-stays-in-edit-form.md",
+        "change": "added",
+        "additions": 42,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/FormRowActions.java",
+        "change": "modified",
+        "additions": 0,
+        "deletions": 2
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/FormSections.java",
+        "change": "added",
+        "additions": 52,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisController.java",
+        "change": "modified",
+        "additions": 21,
+        "deletions": 7
+      },
+      {
+        "path": "src/main/resources/static/css/app.css",
+        "change": "modified",
+        "additions": 4,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/static/js/scroll-position.js",
+        "change": "added",
+        "additions": 31,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/fragments.html",
+        "change": "modified",
+        "additions": 8,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/form.html",
+        "change": "modified",
+        "additions": 14,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 87,
+        "deletions": 0
+      }
+    ],
+    "count": 9,
+    "additions": 259,
+    "deletions": 9,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-09T14:37:12.990Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 180906
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 9779
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 2122
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}

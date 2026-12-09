@@ -150,15 +150,14 @@ public class MtbDiagnosisController {
 	@PostMapping
 	String create(@ModelAttribute(FORM_ATTRIBUTE) PatientDiagnosisForm form, BindingResult result,
 			@RequestParam MultiValueMap<String, String> parameters,
-			@RequestParam(defaultValue = FormRowActions.SAVE) String action, HttpServletResponse response,
+			@RequestParam(defaultValue = FormSections.SAVE) String action, HttpServletResponse response,
 			RedirectAttributes redirect) {
 		if (!readyToSave(form, result, parameters, action, response)) {
 			return FORM_VIEW;
 		}
 		Long pk = service.create(form.getPatient(), form.getDiagnosis(), form.getTumorausbreitung(),
 				form.getWhoGradZns());
-		redirect.addFlashAttribute("message", "Diagnosis saved.");
-		return "redirect:/mtb-diagnoses/" + pk;
+		return afterSave(pk, action, "Diagnosis saved.", redirect);
 	}
 
 	@GetMapping("/{pk}")
@@ -197,7 +196,7 @@ public class MtbDiagnosisController {
 	@PostMapping("/{pk}")
 	String update(@PathVariable Long pk, @ModelAttribute(FORM_ATTRIBUTE) PatientDiagnosisForm form,
 			BindingResult result, @RequestParam MultiValueMap<String, String> parameters,
-			@RequestParam(defaultValue = FormRowActions.SAVE) String action, Model model,
+			@RequestParam(defaultValue = FormSections.SAVE) String action, Model model,
 			HttpServletResponse response, RedirectAttributes redirect) {
 		model.addAttribute("pk", pk);
 		// The generated ID is not a form field; show the stored one when the form is rendered again.
@@ -206,8 +205,21 @@ public class MtbDiagnosisController {
 			return FORM_VIEW;
 		}
 		service.update(pk, form.getPatient(), form.getDiagnosis(), form.getTumorausbreitung(), form.getWhoGradZns());
-		redirect.addFlashAttribute("message", "Diagnosis updated.");
-		return "redirect:/mtb-diagnoses/" + pk;
+		return afterSave(pk, action, "Diagnosis updated.", redirect);
+	}
+
+	/**
+	 * Where to go after saving: the main save button shows the detail page; a section's save button
+	 * (MTB-114) stays in the edit form at that section, which shows {@code savedSection} next to its button.
+	 */
+	private static String afterSave(Long pk, String action, String message, RedirectAttributes redirect) {
+		String section = FormSections.savedSection(action);
+		redirect.addFlashAttribute("message", message);
+		if (section == null) {
+			return "redirect:/mtb-diagnoses/" + pk;
+		}
+		redirect.addFlashAttribute("savedSection", section);
+		return "redirect:/mtb-diagnoses/" + pk + "/edit#" + section;
 	}
 
 	@PostMapping("/{pk}/delete")
@@ -227,7 +239,9 @@ public class MtbDiagnosisController {
 		MtbDiagnosis diagnosis = form.getDiagnosis();
 		diagnosis.setGermlineCodes(GermlineCodesBinding.bind(parameters));
 		prepareForForm(form);
-		if (!FormRowActions.SAVE.equals(action)) {
+		// An unknown section is rejected (400) before anything is saved.
+		FormSections.savedSection(action);
+		if (!FormSections.isSave(action)) {
 			FormRowActions.apply(diagnosis, action);
 			prepareForForm(form);
 			return false;
