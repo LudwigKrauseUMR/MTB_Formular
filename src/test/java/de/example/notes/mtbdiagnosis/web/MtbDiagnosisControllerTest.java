@@ -1038,7 +1038,40 @@ class MtbDiagnosisControllerTest {
 	void scrollScriptKeepsThePositionForAddButtons() throws Exception {
 		mvc.perform(get("/js/scroll-position.js"))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("var KEEP_POSITION = ['save:', 'add-'];")));
+			.andExpect(content().string(containsString("var KEEP_POSITION = ['save:', 'add-', 'remove-'];")));
+	}
+
+	// MTB-117: the remove buttons keep the scroll position too (prefix "remove-" in KEEP_POSITION).
+
+	@Test
+	void everyRemoveButtonSubmitsARemoveAction() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		String html = mvc.perform(get("/mtb-diagnoses/3/edit")).andExpect(status().isOk())
+			.andReturn().getResponse().getContentAsString();
+		Matcher buttons = Pattern.compile("<button[^>]*class=\"link danger\"[^>]*>").matcher(html);
+		List<String> actions = new ArrayList<>();
+		while (buttons.find()) {
+			Matcher value = Pattern.compile("value=\"([^\"]*)\"").matcher(buttons.group());
+			assertThat(value.find()).as(buttons.group()).isTrue();
+			actions.add(value.group(1));
+		}
+		assertThat(actions).isNotEmpty().allMatch(a -> a.startsWith("remove-"));
+	}
+
+	@Test
+	void formShownAfterRemoveLoadsTheScrollScript() throws Exception {
+		MultiValueMap<String, String> params = validParams();
+		params.add("diagnosis.notes[0]", "first");
+		params.add("diagnosis.notes[1]", "second");
+		params.add("action", "remove-note:0");
+
+		mvc.perform(postForm("/mtb-diagnoses", params))
+			.andExpect(status().isOk())
+			.andExpect(view().name("mtb-diagnoses/form"))
+			.andExpect(content().string(containsString("/js/scroll-position.js")))
+			.andExpect(content().string(containsString("second")))
+			.andExpect(content().string(not(containsString(">first<"))));
+		verify(service, never()).create(any(), any(), any(), any());
 	}
 
 	// MTB-116: the restore must not show the top of the form first. The script runs in <head> without "defer",

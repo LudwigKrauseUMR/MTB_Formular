@@ -39,8 +39,9 @@ the same scroll position instead of jumping to the top.
 - A new form section needs an id in `FormSections.IDS` and the `sectionSave` fragment; the test fails
   otherwise.
 - MTB-115: the add buttons (`add-<list>[:i]`) keep the scroll position the same way: the script's
-  `KEEP_POSITION` list holds the action prefixes `save:` and `add-`. The remove buttons still show the
-  form from the top.
+  `KEEP_POSITION` list holds the action prefixes `save:` and `add-`. MTB-117 adds `remove-`: the remove
+  buttons (`remove-<list>:i[:j]`) keep the position too. Only the main save button (`save`) shows a page
+  from the top.
 - MTB-116: in the browser the restore was an animation from the top of the page down to the position,
   because `app.css` sets `scroll-behavior: smooth` for the section navigation (MTB-108), and the form was
   shown at the top while it was still loading. `scroll-position.js` is therefore loaded in `<head>` without
