@@ -1,15 +1,16 @@
 // MTB-114: a section's save button (action "save:<section>") keeps the page at the same scroll position.
 // MTB-115: so do the add buttons (actions "add-<list>[:i]"), which show the form again with a new row.
+// MTB-117: so do the remove buttons (actions "remove-<list>:i[:j]"), which show the form again without the row.
 // MTB-116: the position is restored before the page is shown and without the smooth-scroll animation, so the
 // page does not move at all. The script is therefore loaded in <head> without "defer".
 // Before the form is sent, the position is remembered for this browser tab; the next page (the edit form
-// after the save, the form with the added row, or the form again with validation errors) scrolls back to
+// after the save, the form with the added or removed row, or the form again with validation errors) scrolls back to
 // it. Without JavaScript the redirect's #<section> fragment still brings a saved section into view.
 (function () {
 	var KEY = 'mtb-formular:scroll-y';
 
-	/** Actions whose page keeps the scroll position: section save (MTB-114) and add row (MTB-115). */
-	var KEEP_POSITION = ['save:', 'add-'];
+	/** Actions whose page keeps the scroll position: section save (MTB-114), add row (MTB-115), remove row (MTB-117). */
+	var KEEP_POSITION = ['save:', 'add-', 'remove-'];
 
 	function keepsPosition(action) {
 		return KEEP_POSITION.some(function (prefix) {
