@@ -1,0 +1,93 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-115",
+  "initiative": "MTB-115",
+  "issueNumber": 29,
+  "specification": {
+    "digest": "849c6b9d716fa3abdc663aeb0c9871607071fa8cd215da4e8d0de6f96b117331",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "de7c5d01ecc454f68663676a847a504ae1bcb70b"
+  },
+  "candidate": {
+    "commit": "3dcf75a2c8abdcbb371300e99633ca17b2e75108",
+    "tree": "f63692a8f41244dc1885a18a0ca428af2756ba13"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "docs/decisions/0011-section-save-stays-in-edit-form.md",
+        "change": "modified",
+        "additions": 3,
+        "deletions": 2
+      },
+      {
+        "path": "src/main/resources/static/js/scroll-position.js",
+        "change": "modified",
+        "additions": 13,
+        "deletions": 3
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 39,
+        "deletions": 0
+      }
+    ],
+    "count": 3,
+    "additions": 55,
+    "deletions": 5,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-09T15:02:34.092Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 182176
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10698
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 1702
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}

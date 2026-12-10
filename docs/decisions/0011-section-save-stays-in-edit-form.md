@@ -38,5 +38,6 @@ the same scroll position instead of jumping to the top.
 
 - A new form section needs an id in `FormSections.IDS` and the `sectionSave` fragment; the test fails
   otherwise.
-- The row buttons (add/remove) still show the form from the top; this ticket covers only the save
-  buttons.
+- MTB-115: the add buttons (`add-<list>[:i]`) keep the scroll position the same way: the script's
+  `KEEP_POSITION` list holds the action prefixes `save:` and `add-`. The remove buttons still show the
+  form from the top.
