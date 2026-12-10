@@ -41,3 +41,10 @@ the same scroll position instead of jumping to the top.
 - MTB-115: the add buttons (`add-<list>[:i]`) keep the scroll position the same way: the script's
   `KEEP_POSITION` list holds the action prefixes `save:` and `add-`. The remove buttons still show the
   form from the top.
+- MTB-116: in the browser the restore was an animation from the top of the page down to the position,
+  because `app.css` sets `scroll-behavior: smooth` for the section navigation (MTB-108), and the form was
+  shown at the top while it was still loading. `scroll-position.js` is therefore loaded in `<head>` without
+  `defer`; when a position is remembered it hides the page, restores the position at `DOMContentLoaded`
+  with smooth scrolling switched off, shows the page, and restores once more after `load` (fragment). A
+  1 s timeout shows the page in any case. Smooth scrolling stays for the section navigation. This is
+  checked in a real browser with Playwright, locally; the Maven build does not run a browser.
