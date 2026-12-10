@@ -6,7 +6,8 @@
 	<title th:text="${title} + ' · MTB Formular'">MTB Formular</title>
 	<link rel="stylesheet" th:href="@{/css/app.css}">
 	<script th:src="@{/js/value-picker.js}" defer></script>
-	<script th:src="@{/js/scroll-position.js}" defer></script>
+	<!-- MTB-116: not deferred, it hides the page until the remembered scroll position is restored -->
+	<script th:src="@{/js/scroll-position.js}"></script>
 </head>
 <body>
 

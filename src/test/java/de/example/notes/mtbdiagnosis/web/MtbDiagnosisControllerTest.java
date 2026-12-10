@@ -1040,4 +1040,32 @@ class MtbDiagnosisControllerTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("var KEEP_POSITION = ['save:', 'add-'];")));
 	}
+
+	// MTB-116: the restore must not show the top of the form first. The script runs in <head> without "defer",
+	// hides the page until the position is restored, and switches the smooth scrolling of app.css off for it.
+	// The behavior in the browser was checked with Playwright (see docs/reports/MTB-116-report.md).
+
+	@Test
+	void scrollScriptIsLoadedInHeadWithoutDefer() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		for (String url : List.of("/mtb-diagnoses/new", "/mtb-diagnoses/3/edit")) {
+			String html = mvc.perform(get(url)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			String head = html.substring(0, html.indexOf("</head>"));
+			Matcher script = Pattern.compile("<script[^>]*src=\"[^\"]*/js/scroll-position\\.js\"[^>]*>").matcher(head);
+			assertThat(script.find()).as(url + ": scroll-position.js in <head>").isTrue();
+			assertThat(script.group()).as(url).doesNotContain("defer").doesNotContain("async");
+		}
+	}
+
+	@Test
+	void scrollScriptRestoresBeforeShowingThePageAndWithoutAnimation() throws Exception {
+		String js = mvc.perform(get("/js/scroll-position.js"))
+			.andExpect(status().isOk())
+			.andReturn().getResponse().getContentAsString();
+		assertThat(js)
+			.contains("root.style.scrollBehavior = 'auto';")
+			.contains("root.style.visibility = 'hidden';")
+			.contains("document.addEventListener('DOMContentLoaded', restoreAndShow);")
+			.contains("setTimeout(restoreAndShow, 1000);");
+	}
 }
