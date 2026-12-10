@@ -1,0 +1,99 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-116",
+  "initiative": "MTB-116",
+  "issueNumber": 31,
+  "specification": {
+    "digest": "408ef2587ae1f8d8436ad769e11f0854454c81fe32fc34cd61c0cada7f015219",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "90ac6c20b5d2221ccfde4ea1ded61fd43a8f399c"
+  },
+  "candidate": {
+    "commit": "e54718cadb97866b48836bce1c3398fa70572586",
+    "tree": "940671a420d3074d49dc9a6b40a24b97a338ad40"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "docs/decisions/0011-section-save-stays-in-edit-form.md",
+        "change": "modified",
+        "additions": 7,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/static/js/scroll-position.js",
+        "change": "modified",
+        "additions": 25,
+        "deletions": 2
+      },
+      {
+        "path": "src/main/resources/templates/fragments.html",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 1
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 28,
+        "deletions": 0
+      }
+    ],
+    "count": 4,
+    "additions": 62,
+    "deletions": 3,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-10T07:46:53.854Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 183505
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10338
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 1719
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
