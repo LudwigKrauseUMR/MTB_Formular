@@ -50,6 +50,33 @@ If the specification cannot be done without changing one of them, stop and tell 
 - One test class: `./mvnw -o -q test -Dtest=MtbDiagnosisControllerTest`
 - Full check (before comforge verify): `./mvnw -B test`
 
+## FHIR export example (every iteration)
+
+Every ticket commits one FHIR export example that covers the whole data range, and validates it
+when the validator is running. Do this in the ticket's checkout, after the implementation and
+before the report (mtb-iteration step 6), and mention the result in the report.
+
+1. Start the checkout's app with its own throwaway database, never `./data`:
+   `./mvnw -q spring-boot:run -Dspring-boot.run.arguments="--server.port=8091 --spring.datasource.url=jdbc:h2:mem:fhir-example"`
+   (in the background; stop it afterwards by its process id).
+2. Enter one patient with one diagnosis in which every field the forms offer is filled, every
+   repeatable section has at least two entries, and every section (including the MII parts) is
+   used: through the forms (Playwright) or plain HTTP form POSTs.
+3. Download `GET /mtb-diagnoses/{pk}/fhir.xml` and save it as
+   `docs/fhir-examples/MTB-<number>-fhir-export.xml`.
+4. Check whether the FHIR validator is reachable on `http://localhost:8083` (do not start it). If
+   it is, validate the export and save the returned OperationOutcome next to it:
+   ```
+   curl -X POST http://localhost:8083/validateResource \
+     -H "Content-Type: application/fhir+xml" -H "Accept: application/fhir+xml" \
+     --data-binary @docs/fhir-examples/MTB-<number>-fhir-export.xml \
+     -o docs/fhir-examples/MTB-<number>-fhir-validation.xml
+   ```
+   If it is not reachable, say so in the report ("not validated: validator not running").
+5. Commit both files (trailer). In the report, list the errors and warnings of the
+   OperationOutcome; errors caused by this ticket's change are fixed before delivery, others go
+   into limitations and next steps. Do not widen the specification to fix them.
+
 ## Commits
 
 Every commit message ends with a blank line and `Ticket: MTB-<number>`.

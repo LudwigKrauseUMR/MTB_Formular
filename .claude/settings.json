@@ -9,7 +9,11 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git show:*)",
-      "Bash(git -C:*)"
+      "Bash(git -C:*)",
+      "Bash(curl http://localhost:80*)",
+      "Bash(curl -s http://localhost:80*)",
+      "Bash(curl -i http://localhost:80*)",
+      "Bash(curl -s -X POST http://localhost:80*)"
     ],
     "deny": [
       "Bash(git push:*)",
