@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head(${pk} ? 'Edit episode' : 'New episode')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main th:class="${pk} ? 'with-toc'">
+	<nav th:if="${pk}" th:replace="~{navigation :: tree(${navigation}, 'episode', null, false)}"></nav>
+	<div class="content">
+	<h1 th:text="${pk} ? 'Edit episode' : 'New episode'">New episode</h1>
+	<p class="muted">MII <code>MTB_EpisodeOfCare</code>: the episode's own fields. Its diagnoses and other parts are
+		entered in their own forms (navigation on the left).</p>
+
+	<form th:object="${form}" method="post" novalidate th:action="${pk} ? @{/episodes/{pk}(pk=${pk})} : @{/episodes}">
+		<div class="alert" th:if="${#fields.hasErrors('*')}" role="alert">Please correct the highlighted fields.</div>
+		<section class="card" id="episode">
+			<h2>General</h2>
+			<div class="row">
+				<label>Patient ID <span class="req" th:unless="${pk}">*</span>
+					<input type="text" th:field="*{patientId}" th:readonly="${pk}" maxlength="255"
+						   th:classappend="${#fields.hasErrors('patientId')} ? 'invalid'">
+					<small class="muted" th:if="${pk}">The patient of an episode cannot be changed.</small>
+					<small class="muted" th:unless="${pk}">An existing patient, or a new one with only this ID (its data is entered in the diagnosis form).</small>
+					<span class="error" th:if="${#fields.hasErrors('patientId')}" th:errors="*{patientId}"></span>
+				</label>
+				<label>Anmeldedatum
+					<input type="date" th:field="*{anmeldedatum}"
+						   th:classappend="${#fields.hasErrors('anmeldedatum')} ? 'invalid'">
+					<span class="error" th:if="${#fields.hasErrors('anmeldedatum')}">Enter a date.</span>
+				</label>
+			</div>
+		</section>
+		<div class="form-actions" id="save">
+			<button type="submit">Save</button>
+			<a th:href="${pk} ? @{/episodes/{pk}(pk=${pk})} : @{/episodes}">Cancel</a>
+		</div>
+	</form>
+	</div>
+</main>
+</body>
+</html>

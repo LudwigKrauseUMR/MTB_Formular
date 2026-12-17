@@ -4,24 +4,7 @@
 <body>
 <header th:replace="~{fragments :: header}"></header>
 <main class="with-toc">
-	<nav class="toc" aria-label="Page sections">
-		<p class="toc-title">Patient</p>
-		<ul>
-			<li><a href="#patient">Patient data</a></li>
-		</ul>
-		<p class="toc-title">Diagnosis</p>
-		<ul>
-			<li><a href="#diagnosis">General</a></li>
-			<li><a href="#type-history">Type history</a></li>
-			<li><a href="#grading">Grading</a></li>
-			<li><a href="#staging">Staging</a></li>
-			<li><a href="#tumorausbreitung">Tumorausbreitung</a></li>
-			<li><a href="#who-grad-zns">WHO grade ZNS</a></li>
-			<li><a href="#germline">Germline codes</a></li>
-			<li><a href="#histology">Histology</a></li>
-			<li><a href="#notes">Notes</a></li>
-		</ul>
-	</nav>
+	<nav th:replace="~{navigation :: tree(${navigation}, 'diagnosis', ${currentDiagnosis}, false)}"></nav>
 	<div class="content" th:object="${diagnosis}">
 	<div th:replace="~{fragments :: flash}"></div>
 	<div class="title-row">

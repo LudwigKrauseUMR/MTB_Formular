@@ -23,7 +23,10 @@ import dev.pcvolkmer.mv64e.model.Reference;
  *
  * <p>A patient is stored once per patient ID and shared by all diagnoses that refer to that ID
  * ({@code MtbDiagnosis.patient.id}). Saving a diagnosis saves its patient too (created or updated); a
- * patient no diagnosis refers to any more is deleted.
+ * patient no diagnosis refers to any more is deleted, together with its empty episodes; a patient whose episode
+ * holds data stays.
+ *
+ * <p>MTB-122: every diagnosis belongs to an episode of care of its patient ({@link EpisodeService#episodeFor}).
  */
 @Service
 @Transactional
@@ -43,15 +46,18 @@ public class MtbDiagnosisService {
 
 	private final MiiWhoGradZnsMapper whoGradZnsMapper;
 
+	private final EpisodeService episodes;
+
 	public MtbDiagnosisService(MtbDiagnosisRepository repository, MtbPatientRepository patients,
 			MtbDiagnosisMapper mapper, MtbPatientMapper patientMapper, MiiTumorausbreitungMapper tumorausbreitungMapper,
-			MiiWhoGradZnsMapper whoGradZnsMapper) {
+			MiiWhoGradZnsMapper whoGradZnsMapper, EpisodeService episodes) {
 		this.repository = repository;
 		this.patients = patients;
 		this.mapper = mapper;
 		this.patientMapper = patientMapper;
 		this.tumorausbreitungMapper = tumorausbreitungMapper;
 		this.whoGradZnsMapper = whoGradZnsMapper;
+		this.episodes = episodes;
 	}
 
 	/** All diagnoses, newest first, keyed by their technical key (used in URLs). */
@@ -98,15 +104,29 @@ public class MtbDiagnosisService {
 		return patientId != null && patients.findByPatientId(patientId).isPresent();
 	}
 
+	/** MTB-122: whether any diagnosis refers to the patient with this ID. */
+	@Transactional(readOnly = true)
+	public boolean hasDiagnosis(String patientId) {
+		return patientId != null && repository.existsByPatient_Id(patientId);
+	}
+
+	/** Stores a new diagnosis in the patient's first episode (see the next method). */
+	public Long create(Patient patient, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis,
+			MiiDiagnoseTumorausbreitung tumorausbreitung, MiiWhoGradTumorZns whoGradZns) {
+		return create(patient, diagnosis, tumorausbreitung, whoGradZns, null);
+	}
+
 	/**
 	 * Stores a new diagnosis with its patient and returns the diagnosis' technical key. The diagnosis ID
 	 * is generated here (a random UUID); an ID in {@code diagnosis} is ignored. The diagnosis refers to
-	 * {@code patient} by its ID.
+	 * {@code patient} by its ID and belongs to episode {@code episodePk} when that is an episode of the patient,
+	 * otherwise to the patient's first episode (created when missing).
 	 */
 	public Long create(Patient patient, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis,
-			MiiDiagnoseTumorausbreitung tumorausbreitung, MiiWhoGradTumorZns whoGradZns) {
+			MiiDiagnoseTumorausbreitung tumorausbreitung, MiiWhoGradTumorZns whoGradZns, Long episodePk) {
 		savePatient(patient, diagnosis);
 		MtbDiagnosis entity = new MtbDiagnosis();
+		entity.setEpisodeOfCare(episodes.episodeFor(diagnosis.getPatient().getId(), episodePk, null));
 		entity.setDiagnosisId(UUID.randomUUID().toString());
 		mapper.copyToEntity(diagnosis, entity);
 		tumorausbreitungMapper.copyToEntity(tumorausbreitung, entity);
@@ -116,7 +136,7 @@ public class MtbDiagnosisService {
 
 	/**
 	 * Replaces the values of a stored diagnosis, its patient and its MII data; the diagnosis ID never
-	 * changes.
+	 * changes. The diagnosis stays in its episode unless the patient ID changed (MTB-122).
 	 */
 	public void update(Long pk, Patient patient, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis,
 			MiiDiagnoseTumorausbreitung tumorausbreitung, MiiWhoGradTumorZns whoGradZns) {
@@ -126,6 +146,7 @@ public class MtbDiagnosisService {
 		mapper.copyToEntity(diagnosis, entity);
 		tumorausbreitungMapper.copyToEntity(tumorausbreitung, entity);
 		whoGradZnsMapper.copyToEntity(whoGradZns, entity);
+		entity.setEpisodeOfCare(episodes.episodeFor(diagnosis.getPatient().getId(), null, entity.getEpisodeOfCare()));
 		repository.flush();
 		deletePatientIfUnused(previousPatientId);
 	}
@@ -154,7 +175,11 @@ public class MtbDiagnosisService {
 
 	private void deletePatientIfUnused(String patientId) {
 		if (patientId != null && !repository.existsByPatient_Id(patientId)) {
-			patients.findByPatientId(patientId).ifPresent(patients::delete);
+			// MTB-122: episodes without any data go with the patient's last diagnosis; episodes with data keep it.
+			episodes.deleteEmptyEpisodes(patientId);
+			if (!episodes.hasEpisode(patientId)) {
+				patients.findByPatientId(patientId).ifPresent(patients::delete);
+			}
 		}
 	}
 

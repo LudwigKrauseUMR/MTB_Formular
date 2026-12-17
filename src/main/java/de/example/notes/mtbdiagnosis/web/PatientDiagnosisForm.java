@@ -27,6 +27,9 @@ public class PatientDiagnosisForm {
 	@Valid
 	private MiiWhoGradTumorZns whoGradZns;
 
+	/** MTB-122: the episode of care the diagnosis is entered for (hidden field); null for the patient's first. */
+	private Long episodePk;
+
 	public PatientDiagnosisForm() {
 		this(new Patient(), new MtbDiagnosis(), new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 	}
@@ -37,6 +40,14 @@ public class PatientDiagnosisForm {
 		this.diagnosis = diagnosis;
 		this.tumorausbreitung = tumorausbreitung;
 		this.whoGradZns = whoGradZns;
+	}
+
+	public Long getEpisodePk() {
+		return episodePk;
+	}
+
+	public void setEpisodePk(Long episodePk) {
+		this.episodePk = episodePk;
 	}
 
 	public Patient getPatient() {

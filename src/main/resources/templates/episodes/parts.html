@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head(${partType.label} + ' · Episode ' + ${navigation.patientId})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="with-toc">
+	<nav th:replace="~{navigation :: tree(${navigation}, 'part:' + ${partType.slug}, null, false)}"></nav>
+	<div class="content">
+	<div th:replace="~{fragments :: flash}"></div>
+	<h1><span th:text="${partType.label}">Vortherapie</span> <small class="muted">Episode <span th:text="${navigation.patientId}">P-1</span></small></h1>
+	<p class="muted">MII <code th:text="${partType.modelClass}">Vortherapie</code>: simple form, every value is entered
+		as text (codes as the code only). Not part of the FHIR export or validation yet.</p>
+
+	<form th:object="${parts}" method="post" novalidate
+		  th:action="@{/episodes/{pk}/parts/{slug}(pk=${pk},slug=${partType.slug})}">
+		<!--/* Default button: pressing Enter in a field saves. */-->
+		<button type="submit" name="action" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">Save</button>
+		<div class="alert" th:if="${#fields.hasErrors('*')}" role="alert">Please correct the highlighted fields.</div>
+
+		<p th:if="${#lists.isEmpty(parts.rows)}" class="empty">No entries yet.</p>
+
+		<section class="card part-entry" th:each="row, s : *{rows}" th:id="'entry-' + ${s.index}">
+			<div class="title-row">
+				<h2 th:text="${partType.label} + ' ' + ${s.count}">Vortherapie 1</h2>
+				<button type="submit" name="action" th:value="'remove:' + ${s.index}" class="link danger"
+						th:attr="aria-label='Remove entry ' + ${s.count}">Remove</button>
+			</div>
+			<input type="hidden" th:field="*{rows[__${s.index}__].pk}">
+			<div class="row">
+				<label th:each="f : ${partType.fields}" th:with="path=|rows[${s.index}].values[${f.key}]|">
+					<span th:text="${f.label}">Startdatum</span> <small class="muted" th:text="'(' + ${f.kind.hint} + ')'">(date)</small>
+					<input th:type="${f.kind.name() == 'DATE'} ? 'date' : 'text'" th:field="*{__${path}__}"
+						   th:attr="maxlength=${f.maxLength}"
+						   th:classappend="${#fields.hasErrors(path)} ? 'invalid'">
+					<span class="error" th:if="${#fields.hasErrors(path)}" th:errors="*{__${path}__}"></span>
+				</label>
+			</div>
+		</section>
+
+		<p><button type="submit" name="action" value="add" class="secondary">+ Add <span th:text="${partType.label}">Vortherapie</span></button></p>
+		<div class="form-actions" id="save">
+			<button type="submit" name="action" value="save">Save</button>
+			<a th:href="@{/episodes/{pk}(pk=${pk})}">Back to episode</a>
+		</div>
+	</form>
+	</div>
+</main>
+</body>
+</html>

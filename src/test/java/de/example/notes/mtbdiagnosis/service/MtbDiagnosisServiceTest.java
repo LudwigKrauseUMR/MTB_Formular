@@ -10,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import de.example.notes.mtbdiagnosis.TestData;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
+import de.example.notes.mtbdiagnosis.repository.EpisodeOfCareRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
@@ -42,6 +43,9 @@ class MtbDiagnosisServiceTest {
 	@Autowired
 	MtbPatientRepository patients;
 
+	@Autowired
+	EpisodeOfCareRepository episodeRepository;
+
 	/** Creates the diagnosis with a patient that has only the diagnosis' patient ID. */
 	Long create(MtbDiagnosis diagnosis) {
 		return service.create(TestData.patientFor(diagnosis), diagnosis, new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
@@ -50,6 +54,7 @@ class MtbDiagnosisServiceTest {
 	@BeforeEach
 	void clean() {
 		repository.deleteAll();
+		episodeRepository.deleteAll();
 		patients.deleteAll();
 	}
 

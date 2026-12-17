@@ -1,0 +1,124 @@
+package de.example.notes.mtbdiagnosis.service;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
+
+/**
+ * MTB-122: example episode data for the sample cases of {@link SampleData} (fictitious): Anmeldedatum and entries for
+ * every first-degree part, entered as the strings of the simple forms. Codes are plain codes (MV64e style), not
+ * checked against MII value sets yet.
+ */
+final class SampleEpisodes {
+
+	record SampleEpisode(LocalDate anmeldedatum, Map<EpisodePartType, List<EpisodePartRow>> parts) {
+	}
+
+	private SampleEpisodes() {
+	}
+
+	/** Example episode data by sample patient ID. */
+	static Map<String, SampleEpisode> byPatientId() {
+		Map<String, SampleEpisode> episodes = new LinkedHashMap<>();
+		episodes.put("SAMPLE-GBM-01", new Builder(LocalDate.of(2026, 9, 22))
+			.add(EpisodePartType.EINWILLIGUNG, "status", "active")
+			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "1", "startdatum",
+					"2025-12-08", "enddatum", "2026-05-25", "wirkstoffe", "Temozolomid",
+					"systemischeTherapieEndeGrund", "regular-completion", "typKategorie", "Radiochemotherapie (Stupp)")
+			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "2", "startdatum",
+					"2026-06-15", "enddatum", "2026-09-01", "wirkstoffe", "Lomustin", "systemischeTherapieEndeGrund",
+					"progression", "typKategorie", "Chemotherapie")
+			.add(EpisodePartType.ECOG, "datum", "2026-09-22")
+			.add(EpisodePartType.ECOG, "datum", "2026-10-08")
+			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "0.7")
+			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
+			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "MGMT-Methylierung")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-09-30")
+			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-10-08", "protokollauszug",
+					"Rezidiv eines IDH-Wildtyp-Glioblastoms; keine zielgerichtete Option, Studieneinschluss prüfen.",
+					"statusBegruendung", "Keine Therapieempfehlung mit ausreichender Evidenz.")
+			.add(EpisodePartType.FOLLOWUP, "erfassungsdatum", "2026-12-10", "followUpStatus", "no-therapy",
+					"grundNichtUmsetzung", "no-indication", "systemischeTherapie", "none")
+			.build());
+		episodes.put("SAMPLE-NSCLC-01", new Builder(LocalDate.of(2026, 5, 4))
+			.add(EpisodePartType.EINWILLIGUNG, "status", "active")
+			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "1", "startdatum",
+					"2025-07-14", "enddatum", "2026-03-30", "wirkstoffe", "Carboplatin, Pemetrexed, Pembrolizumab",
+					"systemischeTherapieEndeGrund", "progression", "typKategorie", "Chemoimmuntherapie")
+			.add(EpisodePartType.ECOG, "datum", "2026-05-04")
+			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "0.45")
+			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-20")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-27")
+			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-06-03", "protokollauszug",
+					"EGFR Exon-19-Deletion nachgewiesen; Empfehlung Osimertinib.", "statusBegruendung",
+					"Therapieempfehlung ausgesprochen.")
+			.add(EpisodePartType.FOLLOWUP, "erfassungsdatum", "2026-09-15", "followUpStatus", "therapy-started",
+					"systemischeTherapie", "osimertinib")
+			.build());
+		episodes.put("SAMPLE-CRC-01", new Builder(LocalDate.of(2026, 3, 16))
+			.add(EpisodePartType.EINWILLIGUNG, "status", "active")
+			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "1", "startdatum",
+					"2025-10-06", "enddatum", "2026-02-23", "wirkstoffe", "FOLFOX, Bevacizumab",
+					"systemischeTherapieEndeGrund", "progression", "typKategorie", "Chemotherapie + Antikörper")
+			.add(EpisodePartType.ECOG, "datum", "2026-03-16")
+			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "0.6")
+			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-04-01")
+			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-04-09", "protokollauszug",
+					"BRAF V600E, MSS; Empfehlung Encorafenib + Cetuximab.", "statusBegruendung",
+					"Therapieempfehlung ausgesprochen.")
+			.add(EpisodePartType.FOLLOWUP, "erfassungsdatum", "2026-07-20", "followUpStatus", "therapy-started",
+					"systemischeTherapie", "encorafenib-cetuximab")
+			.build());
+		episodes.put("SAMPLE-BC-01", new Builder(LocalDate.of(2025, 11, 10))
+			.add(EpisodePartType.EINWILLIGUNG, "status", "active")
+			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "1", "startdatum",
+					"2024-03-04", "enddatum", "2025-09-29", "wirkstoffe", "Letrozol, Palbociclib",
+					"systemischeTherapieEndeGrund", "progression", "typKategorie", "Endokrine Therapie + CDK4/6")
+			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "2", "startdatum",
+					"2025-10-06", "wirkstoffe", "Paclitaxel", "typKategorie", "Chemotherapie")
+			.add(EpisodePartType.ECOG, "datum", "2025-11-10")
+			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "0.8")
+			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2025-11-28")
+			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2025-12-04", "protokollauszug",
+					"PIK3CA H1047R; Empfehlung Alpelisib + Fulvestrant.", "statusBegruendung",
+					"Therapieempfehlung ausgesprochen.")
+			.add(EpisodePartType.FOLLOWUP, "erfassungsdatum", "2026-04-02", "followUpStatus", "patient-deceased",
+					"grundNichtUmsetzung", "patient-death")
+			.build());
+		return episodes;
+	}
+
+	private static final class Builder {
+
+		private final LocalDate anmeldedatum;
+
+		private final Map<EpisodePartType, List<EpisodePartRow>> parts = new EnumMap<>(EpisodePartType.class);
+
+		Builder(LocalDate anmeldedatum) {
+			this.anmeldedatum = anmeldedatum;
+		}
+
+		/** One entry: alternating field keys and values. */
+		Builder add(EpisodePartType type, String... keysAndValues) {
+			Map<String, String> values = new LinkedHashMap<>();
+			for (int i = 0; i < keysAndValues.length; i += 2) {
+				values.put(keysAndValues[i], keysAndValues[i + 1]);
+			}
+			parts.computeIfAbsent(type, t -> new ArrayList<>()).add(new EpisodePartRow(null, values));
+			return this;
+		}
+
+		SampleEpisode build() {
+			return new SampleEpisode(anmeldedatum, parts);
+		}
+	}
+}

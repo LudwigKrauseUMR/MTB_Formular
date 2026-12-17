@@ -6,8 +6,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
+	/** MTB-122: the episode of care is the main input, so the start page is the episode list. */
 	@GetMapping("/")
 	String home() {
-		return "redirect:/mtb-diagnoses";
+		return "redirect:/episodes";
 	}
 }

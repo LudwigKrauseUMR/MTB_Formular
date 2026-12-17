@@ -41,6 +41,7 @@ import de.example.notes.mtbdiagnosis.domain.StagingMethodCode;
 import de.example.notes.mtbdiagnosis.domain.VitalStatusCode;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
+import de.example.notes.mtbdiagnosis.service.EpisodeService;
 import de.example.notes.mtbdiagnosis.service.FhirXmlExport;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
 import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
@@ -83,15 +84,18 @@ public class MtbDiagnosisController {
 
 	private final FhirValidationService fhirValidation;
 
+	private final EpisodeService episodes;
+
 	/** FHIR XML media type (FHIR R4, http.html#mime). */
 	static final MediaType FHIR_XML = MediaType.parseMediaType("application/fhir+xml;charset=UTF-8");
 
 	public MtbDiagnosisController(MtbDiagnosisService service, MtbDiagnosisFormValidator validator,
-			MtbFhirExportService fhirExport, FhirValidationService fhirValidation) {
+			MtbFhirExportService fhirExport, FhirValidationService fhirValidation, EpisodeService episodes) {
 		this.service = service;
 		this.validator = validator;
 		this.fhirExport = fhirExport;
 		this.fhirValidation = fhirValidation;
+		this.episodes = episodes;
 	}
 
 	@InitBinder(FORM_ATTRIBUTE)
@@ -145,24 +149,35 @@ public class MtbDiagnosisController {
 		return LIST_VIEW;
 	}
 
+	/**
+	 * A new diagnosis; with {@code episode} (MTB-122) for that episode of care, with its patient's ID and data filled
+	 * in. Answers 404 for an unknown episode.
+	 */
 	@GetMapping("/new")
-	String newForm(Model model) {
-		model.addAttribute(FORM_ATTRIBUTE, new PatientDiagnosisForm(PatientFormSupport.prepareForForm(new Patient()),
-				DiagnosisFormSupport.newDiagnosis(), new MiiDiagnoseTumorausbreitung(),
-				new MiiWhoGradTumorZns()));
+	String newForm(@RequestParam(name = "episode", required = false) Long episodePk, Model model) {
+		Patient patient = new Patient();
+		if (episodePk != null) {
+			patient = service.getPatient(episodes.get(episodePk).getPatientId());
+		}
+		PatientDiagnosisForm form = new PatientDiagnosisForm(PatientFormSupport.prepareForForm(patient),
+				DiagnosisFormSupport.newDiagnosis(), new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
+		form.setEpisodePk(episodePk);
+		model.addAttribute(FORM_ATTRIBUTE, form);
+		addNavigation(model, null, episodePk);
 		return FORM_VIEW;
 	}
 
 	@PostMapping
 	String create(@ModelAttribute(FORM_ATTRIBUTE) PatientDiagnosisForm form, BindingResult result,
 			@RequestParam MultiValueMap<String, String> parameters,
-			@RequestParam(defaultValue = FormSections.SAVE) String action, HttpServletResponse response,
+			@RequestParam(defaultValue = FormSections.SAVE) String action, Model model, HttpServletResponse response,
 			RedirectAttributes redirect) {
 		if (!readyToSave(form, result, parameters, action, response)) {
+			addNavigation(model, null, form.getEpisodePk());
 			return FORM_VIEW;
 		}
 		Long pk = service.create(form.getPatient(), form.getDiagnosis(), form.getTumorausbreitung(),
-				form.getWhoGradZns());
+				form.getWhoGradZns(), form.getEpisodePk());
 		return afterSave(pk, action, "Diagnosis saved.", redirect);
 	}
 
@@ -174,6 +189,7 @@ public class MtbDiagnosisController {
 		model.addAttribute("patient", service.getPatient(patientId(diagnosis)));
 		model.addAttribute("tumorausbreitung", service.getTumorausbreitung(pk));
 		model.addAttribute("whoGradZns", service.getWhoGradZns(pk));
+		addNavigation(model, pk, null);
 		return DETAIL_VIEW;
 	}
 
@@ -213,6 +229,7 @@ public class MtbDiagnosisController {
 				new PatientDiagnosisForm(PatientFormSupport.prepareForForm(service.getPatient(patientId(diagnosis))),
 						DiagnosisFormSupport.prepareForForm(diagnosis), service.getTumorausbreitung(pk),
 						service.getWhoGradZns(pk)));
+		addNavigation(model, pk, null);
 		return FORM_VIEW;
 	}
 
@@ -225,6 +242,7 @@ public class MtbDiagnosisController {
 		// The generated ID is not a form field; show the stored one when the form is rendered again.
 		form.getDiagnosis().setId(service.get(pk).getId());
 		if (!readyToSave(form, result, parameters, action, response)) {
+			addNavigation(model, pk, null);
 			return FORM_VIEW;
 		}
 		service.update(pk, form.getPatient(), form.getDiagnosis(), form.getTumorausbreitung(), form.getWhoGradZns());
@@ -278,6 +296,17 @@ public class MtbDiagnosisController {
 			return false;
 		}
 		return true;
+	}
+
+	/**
+	 * MTB-122: the episode navigation tree of diagnosis {@code pk}, or of episode {@code episodePk} for a new
+	 * diagnosis; {@code navigation} is null when there is no episode yet. {@code currentDiagnosis} is the diagnosis
+	 * whose form sections the tree opens.
+	 */
+	private void addNavigation(Model model, Long pk, Long episodePk) {
+		model.addAttribute("navigation",
+				pk != null ? episodes.navigationForDiagnosis(pk) : episodePk != null ? episodes.navigation(episodePk) : null);
+		model.addAttribute("currentDiagnosis", pk);
 	}
 
 	private static void prepareForForm(PatientDiagnosisForm form) {

@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
+import de.example.notes.mtbdiagnosis.repository.EpisodeOfCareRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
 
 /** Sample cases in the real (in-memory) database; tests disable the start-up loading, so they load explicitly. */
@@ -33,10 +34,14 @@ class SampleDataTest {
 	@Autowired
 	MtbPatientRepository patients;
 
+	@Autowired
+	EpisodeOfCareRepository episodeRepository;
+
 	@BeforeEach
 	@AfterEach
 	void clean() {
 		repository.deleteAll();
+		episodeRepository.deleteAll();
 		patients.deleteAll();
 	}
 

@@ -178,3 +178,19 @@ section[id], .form-actions[id] { scroll-margin-top: 1rem; }
 .validation-issues .severity-fatal td:first-child,
 .validation-issues .severity-error td:first-child { color: var(--danger); }
 .validation-issues .severity-information td { color: var(--muted, #666); }
+
+/* MTB-122: episode navigation tree (left), collapsible with <details>. */
+.toc.tree ul { list-style: none; margin: 0 0 .25rem; padding: 0 0 0 .8rem; }
+.toc.tree > details > ul { padding-left: .4rem; }
+.toc.tree details > summary { cursor: pointer; padding: .15rem 0; }
+.toc.tree details > summary > a { display: inline; padding: .1rem .3rem; }
+.toc.tree li a { padding: .15rem .3rem; }
+.toc.tree a.current, .toc.tree summary.current { font-weight: 600; background: #eef4fa; border-radius: 4px; }
+.toc.tree .count { color: var(--muted); font-size: .75rem; margin-left: .2rem; }
+.toc.tree .count::before { content: "("; }
+.toc.tree .count::after { content: ")"; }
+.toc.tree .group { margin-top: .3rem; color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+.toc.tree .no-form { color: var(--muted); font-size: .85rem; padding: .1rem .3rem; display: inline-block; }
+.toc.tree .add-link { color: var(--accent); font-size: .85rem; }
+main.with-toc { grid-template-columns: 250px minmax(0, 1fr); }
+.part-entry .title-row h2 { margin: 0; }
