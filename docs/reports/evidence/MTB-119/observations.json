@@ -1,0 +1,183 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-119",
+  "initiative": "MTB-119",
+  "issueNumber": 37,
+  "specification": {
+    "digest": "1ae69ebab7ce9225aee90047a6b316d364fc1bd7f0835f0aa7029544dff6eed8",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "6175e98293bac0e7e8495be2c95a5e65fc21481b"
+  },
+  "candidate": {
+    "commit": "688a98cc79d699154b55e32e3f55cb3bdacb2f3b",
+    "tree": "8b7342fba9636336a2b7adfe1be926d9b3e2c89d"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "docs/decisions/0013-mii-validator-button-and-sample-data.md",
+        "change": "added",
+        "additions": 44,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-119-fhir-export.xml",
+        "change": "added",
+        "additions": 313,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-119-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/FhirValidationIssue.java",
+        "change": "added",
+        "additions": 12,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/FhirValidationResult.java",
+        "change": "added",
+        "additions": 32,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/FhirValidationService.java",
+        "change": "added",
+        "additions": 127,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/FhirValidatorConfiguration.java",
+        "change": "added",
+        "additions": 28,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisService.java",
+        "change": "modified",
+        "additions": 6,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/SampleData.java",
+        "change": "added",
+        "additions": 290,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisController.java",
+        "change": "modified",
+        "additions": 24,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/resources/application.properties",
+        "change": "modified",
+        "additions": 8,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/static/css/app.css",
+        "change": "modified",
+        "additions": 8,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/detail.html",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/validation.html",
+        "change": "added",
+        "additions": 48,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/FhirValidationServiceTest.java",
+        "change": "added",
+        "additions": 130,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/SampleDataTest.java",
+        "change": "added",
+        "additions": 83,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 68,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/resources/application.properties",
+        "change": "modified",
+        "additions": 3,
+        "deletions": 0
+      }
+    ],
+    "count": 18,
+    "additions": 1227,
+    "deletions": 1,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-17T11:06:44.532Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 192254
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10360
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 2166
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
