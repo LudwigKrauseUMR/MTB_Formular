@@ -49,7 +49,8 @@ import dev.pcvolkmer.mv64e.model.VitalStatusCoding;
  * sample patient brings it back at the next start.
  *
  * <p>The codes follow what the forms suggest and the MII FHIR validator accepts (decision 0012): ICD-10-GM 2026
- * with version, ICD-O-3 topography version 2019, UICC TNM (edition 8) and the MII grading codes.
+ * with version, ICD-O-3 topography version 2019, UICC TNM (edition 8) and the MII grading codes. Displays are the
+ * official ones of ICD-10-GM 2026 and ICD-O-3 (the validator checks them).
  */
 @Component
 public class SampleData implements ApplicationRunner {
@@ -134,7 +135,7 @@ public class SampleData implements ApplicationRunner {
 				HealthInsuranceTypeCoding.CodeEnum.GKV, "101575519", "Techniker Krankenkasse", "13004000");
 		MtbDiagnosis d = diagnosis(patient, LocalDate.of(2025, 6, 17),
 				code("C34.1", "Bösartige Neubildung: Oberlappen (-Bronchus)", ICD10_GM, "2026"),
-				code("C34.1", "Oberlappen der Lunge", ICD_O_3, "2019"));
+				code("C34.1", "Lungenoberlappen", ICD_O_3, "2019"));
 		d.setType(types(type(MtbDiagnosisTypeCoding.CodeEnum.MAIN, LocalDate.of(2025, 6, 17))));
 		d.setStaging(staging(stage(LocalDate.of(2025, 6, 30), TumorStagingMethodCoding.CodeEnum.CLINICAL, "T2a", "N2", "M0"),
 				stage(LocalDate.of(2026, 8, 12), TumorStagingMethodCoding.CodeEnum.CLINICAL, "T2a", "N2", "M1b")));
@@ -187,7 +188,7 @@ public class SampleData implements ApplicationRunner {
 		d.setStaging(staging(stage(LocalDate.of(2024, 4, 2), TumorStagingMethodCoding.CodeEnum.PATHOLOGIC, "T2", "N1a", "M0"),
 				stage(LocalDate.of(2026, 2, 19), TumorStagingMethodCoding.CodeEnum.CLINICAL, "T2", "N1a", "M1")));
 		d.setGrading(grading(grade(LocalDate.of(2024, 4, 2), "3")));
-		d.setGermlineCodes(new LinkedHashSet<>(List.of(code("Z80.3", "Bösartige Neubildung der Brustdrüse in der Familienanamnese", ICD10_GM, "2026"))));
+		d.setGermlineCodes(new LinkedHashSet<>(List.of(code("Z80.3", "Bösartige Neubildung der Brustdrüse [Mamma] in der Familienanamnese", ICD10_GM, "2026"))));
 		d.setHistology(histology("HIST-2024-02215"));
 		d.setGuidelineTreatmentStatus(guideline(MtbDiagnosisGuidelineTreatmentStatusCoding.CodeEnum.EXHAUSTED));
 		d.setNotes(notes("Triple-negatives Mammakarzinom, BRCA1-Keimbahnmutation.", "Hepatische und ossäre Metastasierung 02/2026."));
