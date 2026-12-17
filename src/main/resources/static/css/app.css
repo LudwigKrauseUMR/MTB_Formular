@@ -173,7 +173,8 @@ section[id], .form-actions[id] { scroll-margin-top: 1rem; }
 
 /* MTB-119: FHIR validation result */
 .validation-issues td:first-child { white-space: nowrap; font-weight: 600; }
-.validation-issues code { word-break: break-all; }
+.validation-issues td:nth-child(2) { width: 38%; }
+.validation-issues code { overflow-wrap: anywhere; }
 .validation-issues .severity-fatal td:first-child,
 .validation-issues .severity-error td:first-child { color: var(--danger); }
 .validation-issues .severity-information td { color: var(--muted, #666); }
