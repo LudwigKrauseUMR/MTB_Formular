@@ -34,6 +34,14 @@ Run every `comforge` command from the primary clone (this directory) as
 - Avoid @DirtiesContext
 - Dependencies: only through pom.xml, and say why in the report. Only `./mvnw`, never `mvn`.
 
+## Testing while coding
+- After a change, run only the affected tests:
+  `./mvnw -o -q test -Dtest='<ChangedClass>*Test' -Dsurefire.failIfNoSpecifiedTests=false`
+- Add `ArchitectureTest` to -Dtest when you add, move or rename classes.
+- Re-run only what failed: `./mvnw -o -q test -Dtest='<FailingTest>#<method>'`
+- Exclude slow tests in the loop: `-DexcludedGroups=slow,fhir`
+- Run the full `./mvnw -B test` once, right before `comforge verify`. Never after every small step.
+
 ## Owner-controlled files (a ticket that changes them fails `comforge verify`)
 
 `comforge.*.json`, `CLAUDE.md`, `.claude/**`, `.mcp.json`, `package.json`, `package-lock.json`,
