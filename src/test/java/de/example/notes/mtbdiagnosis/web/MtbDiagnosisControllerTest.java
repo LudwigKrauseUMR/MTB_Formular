@@ -1,6 +1,8 @@
 package de.example.notes.mtbdiagnosis.web;
 
 import static org.mockito.Mockito.verifyNoInteractions;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodeNavigation;
 import de.example.notes.mtbdiagnosis.service.EpisodeService;
 import de.example.notes.mtbdiagnosis.service.FhirValidationService;
 import de.example.notes.mtbdiagnosis.dto.FhirValidationResult;
@@ -65,7 +67,7 @@ import dev.pcvolkmer.mv64e.model.Patient;
 import dev.pcvolkmer.mv64e.model.TumorStaging;
 import dev.pcvolkmer.mv64e.model.TumorStagingMethodCoding;
 
-@WebMvcTest({ MtbDiagnosisController.class, HomeController.class })
+@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class })
 @Import(MtbDiagnosisFormValidator.class)
 class MtbDiagnosisControllerTest {
 
@@ -1172,5 +1174,46 @@ class MtbDiagnosisControllerTest {
 			.contains("root.style.visibility = 'hidden';")
 			.contains("document.addEventListener('DOMContentLoaded', restoreAndShow);")
 			.contains("setTimeout(restoreAndShow, 1000);");
+	}
+	@Test
+	void newDiagnosisForAnEpisodeTakesItsPatientAndShowsItsTree() throws Exception {
+		when(episodes.get(5L)).thenReturn(new EpisodeForm("P-5", null));
+		when(service.getPatient("P-5")).thenReturn(new Patient().id("P-5"));
+		when(episodes.navigation(5L)).thenReturn(new EpisodeNavigation(5L, "P-5", null, List.of(), Map.of()));
+
+		mvc.perform(get("/mtb-diagnoses/new").param("episode", "5"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("value=\"P-5\"")))
+			.andExpect(content().string(containsString("name=\"episodePk\"")))
+			.andExpect(content().string(containsString("href=\"/episodes/5/parts/vortherapie\"")))
+			.andExpect(content().string(containsString("New diagnosis</summary>")));
+	}
+
+	@Test
+	void createPassesTheEpisodeToTheService() throws Exception {
+		when(service.create(any(), any(), any(), any(), any())).thenReturn(12L);
+		MultiValueMap<String, String> params = validParams();
+		params.add("episodePk", "5");
+
+		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(redirectedUrl("/mtb-diagnoses/12"));
+
+		verify(service).create(any(), any(), any(), any(), eq(5L));
+	}
+
+	@Test
+	void editFormTreeOpensTheCurrentDiagnosisWithSameAnchors() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		when(episodes.navigationForDiagnosis(3L)).thenReturn(new EpisodeNavigation(5L, "P-5", null,
+				List.of(new EpisodeNavigation.DiagnosisLink(3L, "C34.1"), new EpisodeNavigation.DiagnosisLink(4L, "C78.0")),
+				Map.of()));
+
+		String html = mvc.perform(get("/mtb-diagnoses/3/edit")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+
+		assertThat(html).contains("href=\"/episodes/5\"", "<details open>", "href=\"#grading\"",
+				"href=\"/mtb-diagnoses/4/edit#grading\"");
+		String detail = mvc.perform(get("/mtb-diagnoses/3")).andReturn().getResponse().getContentAsString();
+		assertThat(detail).as("detail page links to the form's sections").contains("href=\"/mtb-diagnoses/3/edit#grading\"")
+			.doesNotContain("href=\"#grading\"");
 	}
 }

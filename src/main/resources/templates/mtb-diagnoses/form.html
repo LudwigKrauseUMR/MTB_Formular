@@ -13,6 +13,8 @@
 		  th:action="${pk} ? @{/mtb-diagnoses/{pk}(pk=${pk})} : @{/mtb-diagnoses}">
 		<!--/* Default button: pressing Enter in a field saves instead of triggering the first row button. */-->
 		<button type="submit" name="action" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">Save</button>
+		<!--/* MTB-122: the episode of care this diagnosis is entered for (new diagnoses from an episode). */-->
+		<input type="hidden" th:field="*{episodePk}">
 
 		<div class="alert" th:if="${#fields.hasErrors('*')}" role="alert">
 			Please correct the highlighted fields.

@@ -12,6 +12,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodeNavigation;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
 import de.example.notes.mtbdiagnosis.repository.EpisodeOfCareRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
 
@@ -21,6 +24,9 @@ class SampleDataTest {
 
 	@Autowired
 	SampleData samples;
+
+	@Autowired
+	EpisodeService episodes;
 
 	@Autowired
 	MtbDiagnosisService service;
@@ -84,5 +90,31 @@ class SampleDataTest {
 				.extracting(p -> p.getValue())
 				.containsExactly(MiiMtbRelease.DIAGNOSE_PRIMAERTUMOR_PROFILE);
 		});
+	}
+	@Test
+	void sampleEpisodesGetExampleDataForEveryPartOnce() {
+		samples.loadMissing();
+		assertThat(samples.loadMissingEpisodeData()).isEqualTo(SampleData.cases().size());
+		assertThat(samples.loadMissingEpisodeData()).as("already filled").isZero();
+
+		assertThat(episodes.findAll()).hasSize(SampleData.cases().size()).allSatisfy(summary -> {
+			assertThat(summary.anmeldedatum()).isNotNull();
+			assertThat(summary.diagnoses()).isEqualTo(1);
+			EpisodeNavigation navigation = episodes.navigation(summary.pk());
+			for (EpisodePartType type : EpisodePartType.values()) {
+				assertThat(navigation.count(type)).as(summary.patientId() + " " + type).isPositive();
+			}
+		});
+	}
+
+	@Test
+	void editedSampleEpisodeIsLeftAlone() {
+		samples.loadMissing();
+		Long episode = episodes.findAll().get(0).pk();
+		episodes.update(episode, new EpisodeForm(null, java.time.LocalDate.of(2020, 1, 1)));
+
+		assertThat(samples.loadMissingEpisodeData()).isEqualTo(SampleData.cases().size() - 1);
+		assertThat(episodes.get(episode).getAnmeldedatum()).isEqualTo(java.time.LocalDate.of(2020, 1, 1));
+		assertThat(episodes.getParts(episode, EpisodePartType.VORTHERAPIE)).isEmpty();
 	}
 }

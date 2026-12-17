@@ -1,0 +1,228 @@
+package de.example.notes.mtbdiagnosis.web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.LocalDate;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodeNavigation;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodeSummary;
+import de.example.notes.mtbdiagnosis.service.EpisodeNotFoundException;
+import de.example.notes.mtbdiagnosis.service.EpisodeService;
+import de.example.notes.mtbdiagnosis.service.FhirValidationService;
+import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
+import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
+
+/** MTB-122: episode pages, the navigation tree and the simple part forms. Same configuration as MtbDiagnosisControllerTest. */
+@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class })
+@Import(MtbDiagnosisFormValidator.class)
+class EpisodeControllerTest {
+
+	@Autowired
+	MockMvc mvc;
+
+	@MockitoBean
+	MtbDiagnosisService service;
+
+	@MockitoBean
+	MtbFhirExportService fhirExport;
+
+	@MockitoBean
+	FhirValidationService fhirValidation;
+
+	@MockitoBean
+	EpisodeService episodes;
+
+	@BeforeEach
+	void stubs() {
+		Map<EpisodePartType, Integer> counts = new EnumMap<>(EpisodePartType.class);
+		counts.put(EpisodePartType.VORTHERAPIE, 2);
+		when(episodes.navigation(5L)).thenReturn(new EpisodeNavigation(5L, "P-5", LocalDate.of(2026, 9, 22),
+				List.of(new EpisodeNavigation.DiagnosisLink(11L, "C71.1")), counts));
+		when(episodes.get(5L)).thenReturn(new EpisodeForm("P-5", LocalDate.of(2026, 9, 22)));
+		when(episodes.navigation(99L)).thenThrow(new EpisodeNotFoundException(99L));
+		when(episodes.get(99L)).thenThrow(new EpisodeNotFoundException(99L));
+	}
+
+	@Test
+	void listShowsEpisodes() throws Exception {
+		when(episodes.findAll()).thenReturn(List.of(new EpisodeSummary(5L, "P-5", LocalDate.of(2026, 9, 22), 1, 3)));
+
+		mvc.perform(get("/episodes"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("href=\"/episodes/5\"")))
+			.andExpect(content().string(containsString("22.09.2026")));
+	}
+
+	@Test
+	void headerLeadsToEpisodes() throws Exception {
+		when(episodes.findAll()).thenReturn(List.of());
+
+		mvc.perform(get("/episodes"))
+			.andExpect(content().string(containsString("href=\"/episodes/new\"")))
+			.andExpect(content().string(containsString("No episodes recorded yet.")));
+	}
+
+	@Test
+	void newFormAndCreate() throws Exception {
+		mvc.perform(get("/episodes/new")).andExpect(status().isOk())
+			.andExpect(content().string(containsString("name=\"patientId\"")));
+		when(episodes.create(any())).thenReturn(7L);
+
+		mvc.perform(post("/episodes").param("patientId", " P-7 ").param("anmeldedatum", "2026-12-01"))
+			.andExpect(redirectedUrl("/episodes/7"))
+			.andExpect(flash().attribute("message", "Episode saved."));
+
+		ArgumentCaptor<EpisodeForm> form = ArgumentCaptor.forClass(EpisodeForm.class);
+		verify(episodes).create(form.capture());
+		assertThat(form.getValue().getPatientId()).isEqualTo("P-7");
+		assertThat(form.getValue().getAnmeldedatum()).isEqualTo(LocalDate.of(2026, 12, 1));
+	}
+
+	@Test
+	void createWithoutPatientIdAnswers400() throws Exception {
+		mvc.perform(post("/episodes").param("patientId", " ").param("anmeldedatum", "2026-12-01"))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string(containsString("Patient ID is required.")));
+		verify(episodes, never()).create(any());
+	}
+
+	@Test
+	void detailShowsTheTreeWithEveryFirstDegreePart() throws Exception {
+		String html = mvc.perform(get("/episodes/5")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+
+		int start = html.indexOf("<nav class=\"toc tree\"");
+		String tree = html.substring(start, html.indexOf("</nav>", start));
+		for (EpisodePartType type : EpisodePartType.values()) {
+			assertThat(tree).as(type.name()).contains("href=\"/episodes/5/parts/" + type.getSlug() + "\"");
+		}
+		assertThat(tree).contains("href=\"/episodes/5/edit\"", "href=\"/mtb-diagnoses/11\"",
+				"href=\"/mtb-diagnoses/11/edit#grading\"", "href=\"/mtb-diagnoses/new?episode=5\"");
+		assertThat(tree).as("model order: Einwilligung, Diagnose, Vortherapie")
+			.containsSubsequence("parts/einwilligung", "Diagnose", "parts/vortherapie", "parts/followup");
+		assertThat(tree).as("deeper classes, no form yet").contains("class=\"no-form\"", "IHC_Befund", "MSI_MMR_Ergebnis",
+				"Copy_Number_Variante", "Response_Befund");
+		assertThat(tree).as("counts").contains("Vortherapie</span> <span class=\"count\">2</span>");
+	}
+
+	@Test
+	void editKeepsThePatientAndSavesTheDate() throws Exception {
+		mvc.perform(get("/episodes/5/edit")).andExpect(status().isOk())
+			.andExpect(content().string(containsString("readonly")));
+
+		mvc.perform(post("/episodes/5").param("patientId", "OTHER").param("anmeldedatum", "2026-10-01"))
+			.andExpect(redirectedUrl("/episodes/5"));
+
+		ArgumentCaptor<EpisodeForm> form = ArgumentCaptor.forClass(EpisodeForm.class);
+		verify(episodes).update(eq(5L), form.capture());
+		assertThat(form.getValue().getPatientId()).isEqualTo("P-5");
+		assertThat(form.getValue().getAnmeldedatum()).isEqualTo(LocalDate.of(2026, 10, 1));
+	}
+
+	@Test
+	void invalidDateOnEditAnswers400() throws Exception {
+		mvc.perform(post("/episodes/5").param("anmeldedatum", "yesterday")).andExpect(status().isBadRequest());
+		verify(episodes, never()).update(any(), any());
+	}
+
+	@Test
+	void unknownEpisodeAnswers404() throws Exception {
+		mvc.perform(get("/episodes/99")).andExpect(status().isNotFound());
+		mvc.perform(get("/episodes/99/edit")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void partFormShowsStoredEntriesAsStrings() throws Exception {
+		when(episodes.getParts(5L, EpisodePartType.VORTHERAPIE)).thenReturn(List.of(
+				new EpisodePartRow(31L, Map.of("therapielinie", "1", "wirkstoffe", "Temozolomid", "startdatum", "2025-12-08"))));
+
+		mvc.perform(get("/episodes/5/parts/vortherapie"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("name=\"rows[0].values[wirkstoffe]\"")))
+			.andExpect(content().string(containsString("value=\"Temozolomid\"")))
+			.andExpect(content().string(containsString("name=\"rows[0].pk\"")))
+			.andExpect(content().string(containsString("value=\"31\"")))
+			.andExpect(content().string(containsString("type=\"date\"")))
+			.andExpect(content().string(containsString("class=\"current\"")));
+	}
+
+	@Test
+	void addAndRemoveEntriesWithoutSaving() throws Exception {
+		mvc.perform(post("/episodes/5/parts/ecog").param("action", "add"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("name=\"rows[0].values[datum]\"")));
+
+		mvc.perform(post("/episodes/5/parts/ecog").param("action", "remove:0").param("rows[0].values[datum]", "2026-01-01"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(not(containsString("name=\"rows[0].values[datum]\""))));
+		verify(episodes, never()).saveParts(any(), any(), any());
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void saveStoresAllEntries() throws Exception {
+		mvc.perform(post("/episodes/5/parts/probe").param("action", "save")
+			.param("rows[0].pk", "4")
+			.param("rows[0].values[tumorzellgehaltMethode]", " histologic ")
+			.param("rows[0].values[tumorzellgehaltWert]", "0.7")
+			.param("rows[1].values[tumorzellgehaltWert]", ""))
+			.andExpect(redirectedUrl("/episodes/5/parts/probe"))
+			.andExpect(flash().attribute("message", "Probe saved."));
+
+		ArgumentCaptor<List<EpisodePartRow>> rows = ArgumentCaptor.forClass(List.class);
+		verify(episodes).saveParts(eq(5L), eq(EpisodePartType.PROBE), rows.capture());
+		assertThat(rows.getValue()).hasSize(2);
+		assertThat(rows.getValue().get(0).getPk()).isEqualTo(4L);
+		assertThat(rows.getValue().get(0).getValues()).containsEntry("tumorzellgehaltMethode", "histologic")
+			.containsEntry("tumorzellgehaltWert", "0.7");
+	}
+
+	@Test
+	void valuesThatDoNotFitTheirKindAnswer400() throws Exception {
+		mvc.perform(post("/episodes/5/parts/vortherapie").param("action", "save")
+			.param("rows[0].values[therapielinie]", "first")
+			.param("rows[0].values[startdatum]", "08.12.2025")
+			.param("rows[0].values[wirkstoffe]", "x".repeat(256)))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string(containsString("Therapielinie: enter a whole number.")))
+			.andExpect(content().string(containsString("Startdatum: enter a date.")))
+			.andExpect(content().string(containsString("Wirkstoffe: at most 255 characters.")));
+		verify(episodes, never()).saveParts(any(), any(), any());
+	}
+
+	@Test
+	void unknownPartActionOrRowAnswer4xx() throws Exception {
+		mvc.perform(get("/episodes/5/parts/unknown")).andExpect(status().isNotFound());
+		mvc.perform(post("/episodes/5/parts/ecog").param("action", "explode")).andExpect(status().isBadRequest());
+		mvc.perform(post("/episodes/5/parts/ecog").param("action", "remove:3")).andExpect(status().isBadRequest());
+		mvc.perform(get("/episodes/99/parts/ecog")).andExpect(status().isNotFound());
+	}
+}
