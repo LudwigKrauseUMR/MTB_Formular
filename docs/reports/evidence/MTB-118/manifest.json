@@ -16,7 +16,7 @@
     "path": "docs/reports/MTB-118-report.md",
     "sha256": "6199db119436610b0d9a4873f58524a368d656b8d0d8db01b4f006312905a70b"
   },
-  "reportType": null,
+  "reportType": "implementation",
   "schema": "comforge-evidence-manifest/v2",
   "subject": {
     "phase": null,
