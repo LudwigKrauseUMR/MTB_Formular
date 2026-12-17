@@ -92,6 +92,12 @@ public class MtbDiagnosisService {
 		return patients.findByPatientId(patientId).map(patientMapper::toDto).orElseGet(() -> new Patient().id(patientId));
 	}
 
+	/** Whether a patient with this patient ID is stored. */
+	@Transactional(readOnly = true)
+	public boolean hasPatient(String patientId) {
+		return patientId != null && patients.findByPatientId(patientId).isPresent();
+	}
+
 	/**
 	 * Stores a new diagnosis with its patient and returns the diagnosis' technical key. The diagnosis ID
 	 * is generated here (a random UUID); an ID in {@code diagnosis} is ignored. The diagnosis refers to

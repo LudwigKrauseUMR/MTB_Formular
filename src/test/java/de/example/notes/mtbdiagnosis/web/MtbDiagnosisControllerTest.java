@@ -1,5 +1,9 @@
 package de.example.notes.mtbdiagnosis.web;
 
+import static org.mockito.Mockito.verifyNoInteractions;
+import de.example.notes.mtbdiagnosis.service.FhirValidationService;
+import de.example.notes.mtbdiagnosis.dto.FhirValidationResult;
+import de.example.notes.mtbdiagnosis.dto.FhirValidationIssue;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasProperty;
@@ -72,6 +76,9 @@ class MtbDiagnosisControllerTest {
 
 	@MockitoBean
 	MtbFhirExportService fhirExport;
+
+	@MockitoBean
+	FhirValidationService fhirValidation;
 
 	/** Form parameters of a complete, valid submission. */
 	static MultiValueMap<String, String> validParams() {
@@ -723,6 +730,67 @@ class MtbDiagnosisControllerTest {
 		when(fhirExport.exportXml(99L)).thenThrow(new MtbDiagnosisNotFoundException(99L));
 
 		mvc.perform(get("/mtb-diagnoses/99/fhir.xml")).andExpect(status().isNotFound());
+	}
+
+	// --- MTB-119: validation with the MII FHIR validator ----------------------------------------------
+
+	@Test
+	void detailPageOffersFhirValidation() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+
+		mvc.perform(get("/mtb-diagnoses/3"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("href=\"/mtb-diagnoses/3/validation\"")))
+			.andExpect(content().string(containsString("Validate FHIR (MII)")));
+	}
+
+	@Test
+	void validationPageListsTheValidatorIssues() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		when(fhirValidation.validate(3L)).thenReturn(new FhirValidationResult("http://localhost:8083/validateResource", null,
+				List.of(new FhirValidationIssue("error", "Bundle.entry[1].resource.code", "Code not in value set"),
+						new FhirValidationIssue("warning", "Bundle.entry[0]", "dom-6"))));
+
+		mvc.perform(get("/mtb-diagnoses/3/validation"))
+			.andExpect(status().isOk())
+			.andExpect(view().name("mtb-diagnoses/validation"))
+			.andExpect(content().string(containsString("Not valid.")))
+			.andExpect(content().string(containsString("1 error(s), 1 warning(s), 0 information")))
+			.andExpect(content().string(containsString("Bundle.entry[1].resource.code")))
+			.andExpect(content().string(containsString("Code not in value set")))
+			.andExpect(content().string(containsString("http://localhost:8083/validateResource")))
+			.andExpect(content().string(containsString("href=\"/mtb-diagnoses/3\"")));
+	}
+
+	@Test
+	void validationWithoutErrorsSaysValid() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		when(fhirValidation.validate(3L))
+			.thenReturn(new FhirValidationResult("http://v/validateResource", null, List.of()));
+
+		mvc.perform(get("/mtb-diagnoses/3/validation"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("Valid: no errors.")))
+			.andExpect(content().string(containsString("The validator reported no issues.")));
+	}
+
+	@Test
+	void validatorNotReachableAnswers502WithExplanation() throws Exception {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		when(fhirValidation.validate(3L)).thenReturn(FhirValidationResult.unavailable("http://v/validateResource",
+				"The FHIR validator is not reachable at http://v/validateResource. Is it running?"));
+
+		mvc.perform(get("/mtb-diagnoses/3/validation"))
+			.andExpect(status().isBadGateway())
+			.andExpect(content().string(containsString("The FHIR validator is not reachable")));
+	}
+
+	@Test
+	void validationOfUnknownDiagnosisReturns404() throws Exception {
+		when(service.get(99L)).thenThrow(new MtbDiagnosisNotFoundException(99L));
+
+		mvc.perform(get("/mtb-diagnoses/99/validation")).andExpect(status().isNotFound());
+		verifyNoInteractions(fhirValidation);
 	}
 
 	@Test
