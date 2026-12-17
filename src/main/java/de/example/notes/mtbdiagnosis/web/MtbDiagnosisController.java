@@ -1,5 +1,7 @@
 package de.example.notes.mtbdiagnosis.web;
 
+import de.example.notes.mtbdiagnosis.service.FhirValidationService;
+import de.example.notes.mtbdiagnosis.dto.FhirValidationResult;
 import java.beans.PropertyEditorSupport;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -71,6 +73,7 @@ public class MtbDiagnosisController {
 	private static final String LIST_VIEW = "mtb-diagnoses/list";
 	private static final String FORM_VIEW = "mtb-diagnoses/form";
 	private static final String DETAIL_VIEW = "mtb-diagnoses/detail";
+	private static final String VALIDATION_VIEW = "mtb-diagnoses/validation";
 
 	private final MtbDiagnosisService service;
 
@@ -78,14 +81,17 @@ public class MtbDiagnosisController {
 
 	private final MtbFhirExportService fhirExport;
 
+	private final FhirValidationService fhirValidation;
+
 	/** FHIR XML media type (FHIR R4, http.html#mime). */
 	static final MediaType FHIR_XML = MediaType.parseMediaType("application/fhir+xml;charset=UTF-8");
 
 	public MtbDiagnosisController(MtbDiagnosisService service, MtbDiagnosisFormValidator validator,
-			MtbFhirExportService fhirExport) {
+			MtbFhirExportService fhirExport, FhirValidationService fhirValidation) {
 		this.service = service;
 		this.validator = validator;
 		this.fhirExport = fhirExport;
+		this.fhirValidation = fhirValidation;
 	}
 
 	@InitBinder(FORM_ATTRIBUTE)
@@ -180,6 +186,23 @@ public class MtbDiagnosisController {
 			.header(HttpHeaders.CONTENT_DISPOSITION,
 					ContentDisposition.attachment().filename(export.fileName()).build().toString())
 			.body(export.content());
+	}
+
+	/**
+	 * Sends the diagnosis' FHIR export to the MII FHIR validator and shows its issues (MTB-119). Answers 502 Bad
+	 * Gateway, with the same page explaining why, when the validator gives no result (e.g. not running).
+	 */
+	@GetMapping("/{pk}/validation")
+	String validateFhir(@PathVariable Long pk, Model model, HttpServletResponse response) {
+		MtbDiagnosis diagnosis = service.get(pk);
+		FhirValidationResult result = fhirValidation.validate(pk);
+		if (!result.isAvailable()) {
+			response.setStatus(HttpStatus.BAD_GATEWAY.value());
+		}
+		model.addAttribute("pk", pk);
+		model.addAttribute("diagnosis", diagnosis);
+		model.addAttribute("result", result);
+		return VALIDATION_VIEW;
 	}
 
 	@GetMapping("/{pk}/edit")

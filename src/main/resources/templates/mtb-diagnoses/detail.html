@@ -29,6 +29,8 @@
 		<div class="actions">
 			<a class="button" th:href="@{/mtb-diagnoses/{pk}/edit(pk=${pk})}">Edit</a>
 			<a class="button" th:href="@{/mtb-diagnoses/{pk}/fhir.xml(pk=${pk})}" download>Export FHIR XML</a>
+			<a class="button" th:href="@{/mtb-diagnoses/{pk}/validation(pk=${pk})}"
+			   title="Send the FHIR export to the MII FHIR validator and show the result">Validate FHIR (MII)</a>
 			<form method="post" th:action="@{/mtb-diagnoses/{pk}/delete(pk=${pk})}"
 				  onsubmit="return confirm('Delete this diagnosis?');">
 				<button type="submit" class="danger">Delete</button>

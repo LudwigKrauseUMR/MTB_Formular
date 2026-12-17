@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('FHIR validation ' + ${diagnosis.id})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+	<div class="title-row">
+		<h1>FHIR validation <span th:text="${diagnosis.id}">D-1</span></h1>
+		<div class="actions">
+			<a class="button" th:href="@{/mtb-diagnoses/{pk}(pk=${pk})}">Back to the diagnosis</a>
+			<a class="button" th:href="@{/mtb-diagnoses/{pk}/validation(pk=${pk})}">Validate again</a>
+			<a class="button" th:href="@{/mtb-diagnoses/{pk}/fhir.xml(pk=${pk})}" download>Export FHIR XML</a>
+		</div>
+	</div>
+	<p class="muted">The FHIR XML export of this diagnosis, checked by the MII FHIR validator at
+		<code th:text="${result.validatorUrl}">http://localhost:8083/validateResource</code>.</p>
+
+	<div th:unless="${result.available}" class="alert" role="alert" th:text="${result.problem}">
+		The FHIR validator is not reachable.</div>
+
+	<th:block th:if="${result.available}">
+		<div th:class="${result.valid} ? 'flash' : 'alert'" role="status">
+			<strong th:text="${result.valid} ? 'Valid: no errors.' : 'Not valid.'">Valid</strong>
+			<span th:text="|${result.count('fatal') + result.count('error')} error(s), ${result.count('warning')} warning(s), ${result.count('information')} information|">
+				0 errors</span>
+		</div>
+
+		<p th:if="${#lists.isEmpty(result.issues)}">The validator reported no issues.</p>
+		<table th:unless="${#lists.isEmpty(result.issues)}" class="table validation-issues">
+			<thead>
+			<tr>
+				<th>Severity</th>
+				<th>Location</th>
+				<th>Message</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr th:each="issue : ${result.issues}" th:class="'severity-' + ${issue.severity}">
+				<td th:text="${issue.severity}">error</td>
+				<td><code th:text="${issue.location}">Bundle.entry[1]</code></td>
+				<td th:text="${issue.message}">Message</td>
+			</tr>
+			</tbody>
+		</table>
+	</th:block>
+</main>
+</body>
+</html>

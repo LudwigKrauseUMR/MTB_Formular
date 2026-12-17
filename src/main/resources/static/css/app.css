@@ -170,3 +170,11 @@ section[id], .form-actions[id] { scroll-margin-top: 1rem; }
 /* MTB-114: save button at the end of each form section. */
 .section-actions { display: flex; gap: .75rem; align-items: center; justify-content: flex-end; margin-top: .75rem; }
 .section-actions .saved { color: var(--ok-fg); font-size: .9rem; }
+
+/* MTB-119: FHIR validation result */
+.validation-issues td:first-child { white-space: nowrap; font-weight: 600; }
+.validation-issues td:nth-child(2) { width: 38%; }
+.validation-issues code { overflow-wrap: anywhere; }
+.validation-issues .severity-fatal td:first-child,
+.validation-issues .severity-error td:first-child { color: var(--danger); }
+.validation-issues .severity-information td { color: var(--muted, #666); }
