@@ -14,12 +14,16 @@ import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
+
+import de.example.notes.mtbdiagnosis.domain.tumorboard.EpisodeOfCare;
 
 /**
  * Persistent MTB diagnosis. Field-for-field counterpart of the MV64e DTO
@@ -114,6 +118,14 @@ public class MtbDiagnosis {
 	 */
 	@Column(name = "who_grad_zns_snomed")
 	private String whoGradZnsSnomed;
+
+	/**
+	 * MTB-121: the MTB episode of care (MII MTB logical model, {@code MTB_EpisodeOfCare o-- Diagnose}) this
+	 * diagnosis belongs to; null when not linked, which is the case for every diagnosis so far.
+	 */
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "episode_of_care_pk")
+	private EpisodeOfCare episodeOfCare;
 
 	@ElementCollection
 	@CollectionTable(name = "mtb_diagnosis_note", joinColumns = @JoinColumn(name = "diagnosis_pk"))
@@ -211,6 +223,14 @@ public class MtbDiagnosis {
 
 	public void setWhoGradZnsSnomed(String whoGradZnsSnomed) {
 		this.whoGradZnsSnomed = whoGradZnsSnomed;
+	}
+
+	public EpisodeOfCare getEpisodeOfCare() {
+		return episodeOfCare;
+	}
+
+	public void setEpisodeOfCare(EpisodeOfCare episodeOfCare) {
+		this.episodeOfCare = episodeOfCare;
 	}
 
 	public TumorausbreitungValue getTumorausbreitungMtb() {
