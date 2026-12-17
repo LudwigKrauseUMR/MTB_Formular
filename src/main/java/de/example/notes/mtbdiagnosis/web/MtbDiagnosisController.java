@@ -171,7 +171,7 @@ public class MtbDiagnosisController {
 		return DETAIL_VIEW;
 	}
 
-	/** Downloads the diagnosis and its patient as FHIR R4 XML (a collection Bundle; not validated). */
+	/** Downloads the diagnosis and its patient as FHIR R4 XML (a collection Bundle with MII profiles, MTB-118). */
 	@GetMapping("/{pk}/fhir.xml")
 	ResponseEntity<byte[]> exportFhirXml(@PathVariable Long pk) {
 		FhirXmlExport export = fhirExport.exportXml(pk);

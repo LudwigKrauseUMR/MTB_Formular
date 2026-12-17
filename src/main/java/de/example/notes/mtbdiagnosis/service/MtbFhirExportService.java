@@ -20,7 +20,8 @@ import dev.pcvolkmer.mv64e.model.Patient;
  * Exports one stored diagnosis with its patient as FHIR R4 XML: a {@code Bundle} of type
  * {@code collection} with the {@code Patient} and the {@code Condition} (MTB-109), followed by one
  * {@code Observation} per MII Tumorausbreitung (MTB-110) and one for the MII WHO grade ZNS (MTB-111), each
- * referenced from {@code Condition.stage}. Not validated.
+ * referenced from {@code Condition.stage}. The resources claim the MII profiles checked by the MII FHIR
+ * validator (MTB-118); see the mappers for when a profile is claimed.
  */
 @Service
 @Transactional(readOnly = true)
@@ -57,7 +58,7 @@ public class MtbFhirExportService {
 		String patientUrl = "urn:uuid:" + mapper.patientResourceId(patient.getId());
 		bundle.addEntry().setFullUrl(patientUrl).setResource(mapper.toFhirPatient(patient));
 		Condition condition = mapper.toFhirCondition(diagnosis, patientUrl);
-		bundle.addEntry().setFullUrl("urn:uuid:" + diagnosis.getId()).setResource(condition);
+		bundle.addEntry().setFullUrl("urn:uuid:" + condition.getIdElement().getIdPart()).setResource(condition);
 
 		MiiDiagnoseTumorausbreitung tumorausbreitung = diagnoses.getTumorausbreitung(pk);
 		for (MiiTumorausbreitung t : new MiiTumorausbreitung[] { tumorausbreitung.getErstdiagnose(),
@@ -86,7 +87,8 @@ public class MtbFhirExportService {
 	public FhirXmlExport exportXml(Long pk) {
 		Bundle bundle = toBundle(pk);
 		String xml = fhirContext.newXmlParser().setPrettyPrint(true).encodeResourceToString(bundle);
-		String id = bundle.getEntry().get(1).getResource().getIdElement().getIdPart();
+		// The diagnosis ID (the Condition's identifier), not its resource id, which may be derived from it.
+		String id = ((Condition) bundle.getEntry().get(1).getResource()).getIdentifierFirstRep().getValue();
 		String name = "MTB-diagnosis-" + (id == null ? pk.toString() : id);
 		return new FhirXmlExport(name + ".xml", xml.getBytes(StandardCharsets.UTF_8));
 	}

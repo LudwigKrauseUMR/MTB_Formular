@@ -16,8 +16,8 @@ import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
 /**
  * Builds the FHIR R4 form of a MII WHO grade ZNS, following MII KDS MTB 2026.0.1: an {@code Observation}
  * shaped like profile {@code mii-pr-mtb-who-grad-tumor-zns}, and the {@code Condition.stage} entry (slice
- * {@code WHOGradZNS} of {@code mii-pr-mtb-diagnose-primaertumor}) that references it. No profile is claimed
- * in {@code meta}: the export is not validated (MTB-109).
+ * {@code WHOGradZNS} of {@code mii-pr-mtb-diagnose-primaertumor}) that references it. The Observation claims
+ * the profile (MTB-118).
  */
 @Component
 public class MiiWhoGradZnsFhirMapper {
@@ -31,6 +31,7 @@ public class MiiWhoGradZnsFhirMapper {
 	public Observation toObservation(MiiWhoGradTumorZns dto, String observationId, String patientReference) {
 		Observation observation = new Observation();
 		observation.setId(observationId);
+		observation.getMeta().addProfile(MiiMtbRelease.WHO_GRAD_ZNS_PROFILE);
 		// Observation.status is 1..1 in R4; the profile does not fix it.
 		observation.setStatus(Observation.ObservationStatus.FINAL);
 		observation.getCode()

@@ -20,8 +20,8 @@ import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungZeitpunkt;
  * Builds the FHIR R4 form of a MII Tumorausbreitung, following MII KDS MTB 2026.0.1: an {@code Observation}
  * shaped like profile {@code mii-pr-mtb-tumorausbreitung}, and the {@code Condition.stage} entry (slice
  * {@code ErstdiagnoseZeitpunkt} or {@code MolekularesTumorboardZeitpunkt} of
- * {@code mii-pr-mtb-diagnose-primaertumor}) that references it. No profile is claimed in {@code meta}: the
- * export is not validated (MTB-109).
+ * {@code mii-pr-mtb-diagnose-primaertumor}) that references it. The Observation claims the profile (MTB-118):
+ * date and value, both 1..1 there, are always entered together (decision 0008).
  */
 @Component
 public class MiiTumorausbreitungFhirMapper {
@@ -37,6 +37,7 @@ public class MiiTumorausbreitungFhirMapper {
 		MiiTumorausbreitungZeitpunkt zeitpunkt = dto.getZeitpunkt();
 		Observation observation = new Observation();
 		observation.setId(observationId);
+		observation.getMeta().addProfile(MiiMtbRelease.TUMORAUSBREITUNG_PROFILE);
 		// Observation.status is 1..1 in R4; the profile does not fix it.
 		observation.setStatus(Observation.ObservationStatus.FINAL);
 		observation.addCategory()
