@@ -40,6 +40,9 @@ FHIR export (MTB-109): "Export FHIR XML" on the detail page downloads `MTB-diagn
 built with HAPI FHIR (`MtbFhirMapper`, `MtbFhirExportService`). Plain R4 resources, no profile claimed,
 not validated yet (see `docs/decisions/0007-hapi-fhir-r4-export.md`).
 
+Local MII FHIR validator (MTB-120): what was changed in the local MII FHIR validator (localhost:8083) and how to
+repeat it, including a script that rebuilds the locally patched MTB package, is in `fhir-validator/README.md`.
+
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares
 Tumorboard **2026.0.1** (profile `mii-pr-mtb-tumorausbreitung`). These DTOs are our own, in
