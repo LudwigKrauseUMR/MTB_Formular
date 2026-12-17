@@ -10,15 +10,11 @@
       "Bash(git commit:*)",
       "Bash(git show:*)",
       "Bash(git -C:*)",
-      "Bash(curl http://localhost:80*)",
-      "Bash(curl -s http://localhost:80*)",
-      "Bash(curl -i http://localhost:80*)",
-      "Bash(curl -s -X POST http://localhost:80*)"
+      "Bash(./scripts/localcurl.sh *)"
     ],
     "deny": [
       "Bash(git push:*)",
       "Bash(gh:*)",
-      "Bash(curl:*)",
       "Bash(wget:*)",
       "Edit(libs/**)",
       "Write(libs/**)",
