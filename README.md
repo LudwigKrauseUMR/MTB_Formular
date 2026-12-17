@@ -43,6 +43,11 @@ not validated yet (see `docs/decisions/0007-hapi-fhir-r4-export.md`).
 Local MII FHIR validator (MTB-120): what was changed in the local MII FHIR validator (localhost:8083) and how to
 repeat it, including a script that rebuilds the locally patched MTB package, is in `fhir-validator/README.md`.
 
+MII MTB data model (MTB-121): the database has one table per class of the MII MTB logical model
+(`MII_MTB_LM_wo_cardinalities.svg`, 45 tables such as `mtb_episode_of_care`, `mtb_ngs_bericht`,
+`mtb_beschluss_therapieplan`). They are empty and not used by the forms yet; existing data is kept. Tables,
+columns and links: `docs/data-model/mii-mtb-tables.md`, rules: `docs/decisions/0014-tables-for-mii-mtb-logical-model.md`.
+
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares
 Tumorboard **2026.0.1** (profile `mii-pr-mtb-tumorausbreitung`). These DTOs are our own, in

@@ -1,0 +1,387 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-121",
+  "initiative": "MTB-121",
+  "issueNumber": 41,
+  "specification": {
+    "digest": "468fec64989716a222b8bec691cd8f59325220f90999bde2f5913d43f988eefe",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "7b78b7cc8094a1bbad9f16674389ca5c85d996e9"
+  },
+  "candidate": {
+    "commit": "520a7c0d7ee9cb0fd106aaf455d29bdf117890e9",
+    "tree": "4fd8d8400f96bc08c854a194354c02bbdc7cf916"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "README.md",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "docs/data-model/mii-mtb-tables.md",
+        "change": "added",
+        "additions": 224,
+        "deletions": 0
+      },
+      {
+        "path": "docs/decisions/0014-tables-for-mii-mtb-logical-model.md",
+        "change": "added",
+        "additions": 56,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-121-fhir-export.xml",
+        "change": "added",
+        "additions": 313,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-121-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/MtbDiagnosis.java",
+        "change": "modified",
+        "additions": 20,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/AntragKostenuebernahme.java",
+        "change": "added",
+        "additions": 100,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/AntwortKostenuebernahme.java",
+        "change": "added",
+        "additions": 105,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/BeschlussTherapieplan.java",
+        "change": "added",
+        "additions": 78,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Brcaness.java",
+        "change": "added",
+        "additions": 66,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/CopyNumberVariante.java",
+        "change": "added",
+        "additions": 150,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/DnaFusion.java",
+        "change": "added",
+        "additions": 88,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/DnaFusionPartner.java",
+        "change": "added",
+        "additions": 76,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Ecog.java",
+        "change": "added",
+        "additions": 54,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/EinfacheVariante.java",
+        "change": "added",
+        "additions": 52,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Einwilligung.java",
+        "change": "added",
+        "additions": 62,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/EpisodeOfCare.java",
+        "change": "added",
+        "additions": 56,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/EvidenzLevel.java",
+        "change": "added",
+        "additions": 74,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Followup.java",
+        "change": "added",
+        "additions": 110,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/GenKodierung.java",
+        "change": "added",
+        "additions": 101,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/HistologieReevaluationAuftrag.java",
+        "change": "added",
+        "additions": 52,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/HrdScore.java",
+        "change": "added",
+        "additions": 66,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/HumangenetischeBeratungAuftrag.java",
+        "change": "added",
+        "additions": 52,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/IhcBefund.java",
+        "change": "added",
+        "additions": 78,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/IhcErgebnis.java",
+        "change": "added",
+        "additions": 153,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/IshBefund.java",
+        "change": "added",
+        "additions": 91,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/IshErgebnis.java",
+        "change": "added",
+        "additions": 74,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/LibraryPraeparationskit.java",
+        "change": "added",
+        "additions": 64,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/MolekularPathologieBefund.java",
+        "change": "added",
+        "additions": 62,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Msi.java",
+        "change": "added",
+        "additions": 66,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/MsiMmrErgebnis.java",
+        "change": "added",
+        "additions": 74,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/NgsBericht.java",
+        "change": "added",
+        "additions": 54,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/NgsMetadaten.java",
+        "change": "added",
+        "additions": 125,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/NgsQc.java",
+        "change": "added",
+        "additions": 78,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Ploidie.java",
+        "change": "added",
+        "additions": 52,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Positionsbereich.java",
+        "change": "added",
+        "additions": 77,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Probe.java",
+        "change": "added",
+        "additions": 76,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/ProteinBefund.java",
+        "change": "added",
+        "additions": 62,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Publikation.java",
+        "change": "added",
+        "additions": 64,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/RebiopsieAuftrag.java",
+        "change": "added",
+        "additions": 52,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/ResponseBefund.java",
+        "change": "added",
+        "additions": 93,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/RnaFusion.java",
+        "change": "added",
+        "additions": 112,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/RnaFusionPartner.java",
+        "change": "added",
+        "additions": 110,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/RnaSeq.java",
+        "change": "added",
+        "additions": 162,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Sequenziergeraet.java",
+        "change": "added",
+        "additions": 64,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Sequenzierkit.java",
+        "change": "added",
+        "additions": 64,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/StudienEinschlussEmpfehlung.java",
+        "change": "added",
+        "additions": 88,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/SystemischeTherapie.java",
+        "change": "added",
+        "additions": 158,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/TherapieEmpfehlung.java",
+        "change": "added",
+        "additions": 98,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Tmb.java",
+        "change": "added",
+        "additions": 66,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Vortherapie.java",
+        "change": "added",
+        "additions": 141,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/domain/tumorboard/TumorboardSchemaTest.java",
+        "change": "added",
+        "additions": 139,
+        "deletions": 0
+      }
+    ],
+    "count": 52,
+    "additions": 4558,
+    "deletions": 0,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-17T14:44:57.629Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 228455
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 11215
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 1980
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
