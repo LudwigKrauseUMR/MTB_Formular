@@ -8,8 +8,8 @@
 	<div class="content">
 	<div th:replace="~{fragments :: flash}"></div>
 	<h1><span th:text="${partType.label}">Vortherapie</span> <small class="muted">Episode <span th:text="${navigation.patientId}">P-1</span></small></h1>
-	<p class="muted">MII <code th:text="${partType.modelClass}">Vortherapie</code>: simple form, every value is entered
-		as text (codes as the code only). Not part of the FHIR export or validation yet.</p>
+	<p class="muted">MII <code th:text="${partType.modelClass}">Vortherapie</code>: simple form with one field per model attribute;
+		codes are entered as the code only. Not part of the FHIR export or validation yet.</p>
 
 	<form th:object="${parts}" method="post" novalidate
 		  th:action="@{/episodes/{pk}/parts/{slug}(pk=${pk},slug=${partType.slug})}">

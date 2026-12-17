@@ -190,7 +190,8 @@ section[id], .form-actions[id] { scroll-margin-top: 1rem; }
 .toc.tree .count::before { content: "("; }
 .toc.tree .count::after { content: ")"; }
 .toc.tree .group { margin-top: .3rem; color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
-.toc.tree .no-form { color: var(--muted); font-size: .85rem; padding: .1rem .3rem; display: inline-block; }
+.toc.tree .no-form { color: var(--muted); font-size: .85rem; padding: .1rem .3rem; }
+.toc.tree span.no-form { display: inline-block; }
 .toc.tree .add-link { color: var(--accent); font-size: .85rem; }
 main.with-toc { grid-template-columns: 250px minmax(0, 1fr); }
 .part-entry .title-row h2 { margin: 0; }
