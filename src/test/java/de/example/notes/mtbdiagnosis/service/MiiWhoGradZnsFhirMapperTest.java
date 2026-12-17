@@ -6,6 +6,7 @@ import org.hl7.fhir.r4.model.Condition;
 import org.hl7.fhir.r4.model.Observation;
 import org.junit.jupiter.api.Test;
 
+import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradZnsWert;
 
@@ -27,7 +28,7 @@ class MiiWhoGradZnsFhirMapperTest {
 			assertThat(c.getCode()).isEqualTo("396925001");
 			assertThat(c.getDisplay()).isEqualTo("World Health Organization grade IV central nervous system tumor (finding)");
 		});
-		assertThat(o.getMeta().getProfile()).as("not validated, so no profile claimed").isEmpty();
+		assertThat(o.getMeta().getProfile()).extracting(p -> p.getValue()).containsExactly(MiiMtbRelease.WHO_GRAD_ZNS_PROFILE);
 	}
 
 	@Test

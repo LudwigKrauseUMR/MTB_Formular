@@ -9,6 +9,7 @@ import org.hl7.fhir.r4.model.Condition;
 import org.hl7.fhir.r4.model.Observation;
 import org.junit.jupiter.api.Test;
 
+import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungZeitpunkt;
@@ -35,7 +36,8 @@ class MiiTumorausbreitungFhirMapperTest {
 		assertThat(value.getCodingFirstRep().getSystem()).isEqualTo("http://snomed.info/sct");
 		assertThat(value.getCodingFirstRep().getCode()).isEqualTo("128462008");
 		assertThat(value.getCodingFirstRep().getDisplay()).isEqualTo("Metastases");
-		assertThat(o.getMeta().getProfile()).as("not validated, so no profile claimed").isEmpty();
+		assertThat(o.getMeta().getProfile()).extracting(p -> p.getValue())
+			.containsExactly(MiiMtbRelease.TUMORAUSBREITUNG_PROFILE);
 	}
 
 	@Test

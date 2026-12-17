@@ -16,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import ca.uhn.fhir.context.FhirContext;
 import de.example.notes.mtbdiagnosis.TestData;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
@@ -89,6 +90,18 @@ class MtbFhirExportServiceTest {
 		Patient patient = (Patient) bundle.getEntry().get(0).getResource();
 		assertThat(patient.getIdentifierFirstRep().getValue()).isEqualTo("P-2");
 		assertThat(((Condition) bundle.getEntry().get(1).getResource()).hasCode()).isFalse();
+	}
+
+	@Test
+	void claimsMiiProfilesForPatientAndPrimaryTumour() {
+		Long pk = service.create(TestData.fullPatient("P-5"), TestData.fullDiagnosis("x"), new MiiDiagnoseTumorausbreitung(),
+				new MiiWhoGradTumorZns(MiiWhoGradZnsWert.GRADE_III));
+
+		Bundle bundle = export.toBundle(pk);
+
+		assertThat(bundle.getEntry()).extracting(e -> e.getResource().getMeta().getProfile().get(0).getValue())
+			.containsExactly(MtbFhirMapper.PATIENT_PROFILE, MiiMtbRelease.DIAGNOSE_PRIMAERTUMOR_PROFILE,
+					MiiMtbRelease.WHO_GRAD_ZNS_PROFILE);
 	}
 
 	@Test

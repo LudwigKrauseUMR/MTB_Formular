@@ -1,0 +1,147 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-118",
+  "initiative": "MTB-118",
+  "issueNumber": 35,
+  "specification": {
+    "digest": "da9327ed396be06c98a8a7de6be93e7d082ffc818e867e57e8be9721a68da563",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "afc0a181f45c1f37f3bab0825217c08d75c321da"
+  },
+  "candidate": {
+    "commit": "7d0b4ca84f18f08317839171b7145c612b8099a2",
+    "tree": "dca65ae51a2e67c2b60694ef79a4f746b045c101"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "docs/decisions/0012-mii-profiles-in-fhir-export.md",
+        "change": "added",
+        "additions": 51,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-118-fhir-export.xml",
+        "change": "added",
+        "additions": 313,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-118-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MiiTumorausbreitungFhirMapper.java",
+        "change": "modified",
+        "additions": 3,
+        "deletions": 2
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MiiWhoGradZnsFhirMapper.java",
+        "change": "modified",
+        "additions": 3,
+        "deletions": 2
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbFhirExportService.java",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 3
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbFhirMapper.java",
+        "change": "modified",
+        "additions": 104,
+        "deletions": 19
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisController.java",
+        "change": "modified",
+        "additions": 1,
+        "deletions": 1
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MiiTumorausbreitungFhirMapperTest.java",
+        "change": "modified",
+        "additions": 3,
+        "deletions": 1
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MiiWhoGradZnsFhirMapperTest.java",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 1
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MtbFhirExportServiceTest.java",
+        "change": "modified",
+        "additions": 13,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MtbFhirMapperTest.java",
+        "change": "modified",
+        "additions": 65,
+        "deletions": 2
+      }
+    ],
+    "count": 12,
+    "additions": 564,
+    "deletions": 31,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-17T10:18:11.799Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 193687
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 11173
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 2371
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
