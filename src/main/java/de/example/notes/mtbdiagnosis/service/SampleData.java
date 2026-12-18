@@ -18,6 +18,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
@@ -98,6 +100,10 @@ public class SampleData implements ApplicationRunner {
 			if (filled > 0) {
 				log.info("Stored example episode data for {} sample case(s)", filled);
 			}
+			int upgraded = upgradeExportedExampleParts();
+			if (upgraded > 0) {
+				log.info("Replaced {} outdated sample entry list(s) (Einwilligung, ECOG, Probe) with valid examples", upgraded);
+			}
 		}
 	}
 
@@ -132,6 +138,34 @@ public class SampleData implements ApplicationRunner {
 			}
 		}
 		return filled;
+	}
+
+	/**
+	 * MTB-125: Einwilligung, ECOG and Probe are exported to FHIR and must fit their profiles. In the episode of a
+	 * sample patient, a list of such entries with an entry that does not pass the form's checks (the MTB-122 examples:
+	 * status "active", ECOG without score, Tumorzellgehalt as fraction) is replaced by the current examples. Lists
+	 * whose entries all pass are left alone; other patients are never touched. Returns how many lists were replaced.
+	 */
+	public int upgradeExportedExampleParts() {
+		int replaced = 0;
+		for (Map.Entry<String, SampleEpisodes.SampleEpisode> sample : SampleEpisodes.byPatientId().entrySet()) {
+			if (!service.hasDiagnosis(sample.getKey())) {
+				continue;
+			}
+			Long episode = episodes.episodeOfPatient(sample.getKey());
+			for (EpisodePartType type : EpisodePartType.values()) {
+				if (!type.isExported()) {
+					continue;
+				}
+				List<EpisodePartRow> stored = episodes.getParts(episode, type);
+				boolean outdated = stored.stream().anyMatch(row -> !PartValues.isComplete(type, row.getValues()));
+				if (outdated) {
+					episodes.saveParts(episode, type, sample.getValue().parts().getOrDefault(type, List.of()));
+					replaced++;
+				}
+			}
+		}
+		return replaced;
 	}
 
 	/** The sample cases, built fresh on every call (the DTOs are mutable). */

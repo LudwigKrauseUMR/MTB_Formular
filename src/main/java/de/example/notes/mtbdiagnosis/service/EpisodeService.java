@@ -178,7 +178,7 @@ public class EpisodeService {
 			}
 			BeanWrapper bean = PropertyAccessorFactory.forBeanPropertyAccess(part);
 			for (PartField field : type.getFields()) {
-				bean.setPropertyValue(field.key(), PartValues.parse(field.kind(), row.getValues().get(field.key())));
+				bean.setPropertyValue(field.key(), PartValues.parse(field, row.getValues().get(field.key())));
 			}
 			kept.add(part);
 		}

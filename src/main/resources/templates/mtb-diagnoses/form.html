@@ -26,9 +26,14 @@
 			<h2>Patient</h2>
 			<div class="row">
 				<label>Patient ID<span class="req" aria-hidden="true">*</span>
-					<input type="text" th:field="*{patient.id}" th:errorclass="invalid" required>
+					<!--/* MTB-125: picked from the stored patients only. */-->
+					<select th:field="*{patient.id}" th:errorclass="invalid" required>
+						<option value="">– choose a patient –</option>
+						<option th:each="id : ${patientIds}" th:value="${id}" th:text="${id}">P-1</option>
+					</select>
 					<small class="error" th:if="${#fields.hasErrors('patient.id')}" th:errors="*{patient.id}"></small>
-					<small class="muted">A patient that does not exist yet is created with only this ID.</small>
+					<small class="muted" th:if="${#lists.isEmpty(patientIds)}">No patient stored yet:
+						<a th:href="@{/patients/new}">enter a new patient</a> first.</small>
 				</label>
 			</div>
 			<!--/* MTB-124: the patient's data is entered in the patient form, no longer here. */-->

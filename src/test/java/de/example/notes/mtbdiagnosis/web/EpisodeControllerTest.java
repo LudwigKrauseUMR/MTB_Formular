@@ -2,6 +2,7 @@ package de.example.notes.mtbdiagnosis.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -233,5 +234,53 @@ class EpisodeControllerTest {
 		mvc.perform(post("/episodes/5/parts/ecog").param("action", "explode")).andExpect(status().isBadRequest());
 		mvc.perform(post("/episodes/5/parts/ecog").param("action", "remove:3")).andExpect(status().isBadRequest());
 		mvc.perform(get("/episodes/99/parts/ecog")).andExpect(status().isNotFound());
+	}
+
+	/** MTB-125: the coded fields of exported parts are dropdowns with their choices. */
+	@Test
+	void exportedPartsOfferDropdowns() throws Exception {
+		when(episodes.getParts(5L, EpisodePartType.ECOG)).thenReturn(
+				List.of(new EpisodePartRow(1L, Map.of("datum", "2026-01-02", "allgemeinerLeistungszustand", "2"))));
+
+		mvc.perform(get("/episodes/5/parts/ecog"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(matchesPattern("(?s).*<select[^>]*name=\"rows\\[0\\]\\.values\\[allgemeinerLeistungszustand\\]\".*")))
+			.andExpect(content().string(containsString("<option value=\"2\" selected=\"selected\">")))
+			.andExpect(content().string(containsString("<option value=\"U\">U – unbekannt</option>")))
+			.andExpect(content().string(containsString("mii-pr-onko-allgemeiner-leistungszustand-ecog")));
+		when(episodes.getParts(5L, EpisodePartType.EINWILLIGUNG)).thenReturn(List.of(new EpisodePartRow(2L, Map.of())));
+		when(episodes.getParts(5L, EpisodePartType.PROBE)).thenReturn(List.of(new EpisodePartRow(3L, Map.of())));
+		mvc.perform(get("/episodes/5/parts/einwilligung"))
+			.andExpect(content().string(containsString("<option value=\"373066001\">Ja (373066001)</option>")));
+		mvc.perform(get("/episodes/5/parts/probe"))
+			.andExpect(content().string(containsString("<option value=\"histologic\">Histologisch</option>")))
+			.andExpect(content().string(containsString("Tumorzellgehalt (%)")));
+	}
+
+	/** MTB-125: what the FHIR profiles require is required in the form; codes outside the list and percentages out of range are rejected. */
+	@Test
+	void exportedPartsRejectWhatTheirProfilesDoNotAllow() throws Exception {
+		mvc.perform(post("/episodes/5/parts/ecog").param("action", "save")
+			.param("rows[0].values[datum]", "2026-01-02")
+			.param("rows[1].values[allgemeinerLeistungszustand]", "7"))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string(containsString("Allgemeiner Leistungszustand is required.")))
+			.andExpect(content().string(containsString("Allgemeiner Leistungszustand: choose one of the list.")));
+		mvc.perform(post("/episodes/5/parts/einwilligung").param("action", "save")
+			.param("rows[0].values[status]", "active"))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string(containsString("Einwilligung erteilt: choose one of the list.")));
+		mvc.perform(post("/episodes/5/parts/probe").param("action", "save")
+			.param("rows[0].values[tumorzellgehaltWert]", "120")
+			.param("rows[1].values[tumorzellgehaltMethode]", "histologic"))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string(containsString("Tumorzellgehalt Methode is required with Tumorzellgehalt (%).")))
+			.andExpect(content().string(containsString("Tumorzellgehalt (%) is required with Tumorzellgehalt Methode.")));
+		mvc.perform(post("/episodes/5/parts/probe").param("action", "save")
+			.param("rows[0].values[tumorzellgehaltMethode]", "histologic")
+			.param("rows[0].values[tumorzellgehaltWert]", "120"))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string(containsString("Tumorzellgehalt (%): enter a number from 0 to 100.")));
+		verify(episodes, never()).saveParts(any(), any(), any());
 	}
 }

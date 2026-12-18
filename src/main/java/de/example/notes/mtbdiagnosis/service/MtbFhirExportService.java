@@ -8,9 +8,11 @@ import org.hl7.fhir.r4.model.Condition;
 import org.hl7.fhir.r4.model.Observation;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import ca.uhn.fhir.context.FhirContext;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
+import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
@@ -37,9 +39,15 @@ public class MtbFhirExportService {
 
 	private final FhirContext fhirContext;
 
+	private final MtbDiagnosisRepository repository;
+
+	private final EpisodePartsFhirMapper partsMapper;
+
 	public MtbFhirExportService(MtbDiagnosisService diagnoses, MtbFhirMapper mapper,
 			MiiTumorausbreitungFhirMapper tumorausbreitungMapper, MiiWhoGradZnsFhirMapper whoGradZnsMapper,
-			FhirContext fhirContext) {
+			FhirContext fhirContext, MtbDiagnosisRepository repository, EpisodePartsFhirMapper partsMapper) {
+		this.repository = repository;
+		this.partsMapper = partsMapper;
 		this.diagnoses = diagnoses;
 		this.mapper = mapper;
 		this.tumorausbreitungMapper = tumorausbreitungMapper;
@@ -47,7 +55,11 @@ public class MtbFhirExportService {
 		this.fhirContext = fhirContext;
 	}
 
-	/** The diagnosis {@code pk} and its patient as FHIR resources in a collection Bundle. */
+	/**
+	 * The diagnosis {@code pk} and its patient as FHIR resources in a collection Bundle; MTB-125: with the Einwilligung,
+	 * ECOG and Probe entries of the diagnosis' episode of care.
+	 */
+	@Transactional(readOnly = true)
 	public Bundle toBundle(Long pk) {
 		MtbDiagnosis diagnosis = diagnoses.get(pk);
 		String patientId = diagnosis.getPatient() == null ? null : diagnosis.getPatient().getId();
@@ -80,6 +92,10 @@ public class MtbFhirExportService {
 				.setFullUrl("urn:uuid:" + id)
 				.setResource(whoGradZnsMapper.toObservation(whoGradZns, id, patientUrl));
 		}
+
+		repository.findById(pk)
+			.map(entity -> entity.getEpisodeOfCare())
+			.ifPresent(episode -> partsMapper.entries(episode, patientUrl).forEach(bundle::addEntry));
 		return bundle;
 	}
 

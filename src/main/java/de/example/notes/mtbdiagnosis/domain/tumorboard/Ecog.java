@@ -3,6 +3,10 @@ package de.example.notes.mtbdiagnosis.domain.tumorboard;
 import java.time.LocalDate;
 
 import jakarta.persistence.Column;
+import de.example.notes.mtbdiagnosis.domain.CodingValue;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -32,6 +36,18 @@ public class Ecog {
 	@Column(name = "datum")
 	private LocalDate datum;
 
+	/**
+	 * MTB-125: Model: AllgemeinerLeistungszustand: Kode (oBDS ECOG 0-4, U; CodeSystem
+	 * mii-cs-onko-allgemeiner-leistungszustand-ecog).
+	 */
+	@Embedded
+	@AttributeOverrides({
+			@AttributeOverride(name = "code", column = @Column(name = "leistungszustand_code")),
+			@AttributeOverride(name = "display", column = @Column(name = "leistungszustand_display")),
+			@AttributeOverride(name = "system", column = @Column(name = "leistungszustand_system")),
+			@AttributeOverride(name = "version", column = @Column(name = "leistungszustand_version")) })
+	private CodingValue allgemeinerLeistungszustand;
+
 	public Long getPk() {
 		return pk;
 	}
@@ -50,5 +66,13 @@ public class Ecog {
 
 	public void setDatum(LocalDate datum) {
 		this.datum = datum;
+	}
+
+	public CodingValue getAllgemeinerLeistungszustand() {
+		return allgemeinerLeistungszustand;
+	}
+
+	public void setAllgemeinerLeistungszustand(CodingValue allgemeinerLeistungszustand) {
+		this.allgemeinerLeistungszustand = allgemeinerLeistungszustand;
 	}
 }

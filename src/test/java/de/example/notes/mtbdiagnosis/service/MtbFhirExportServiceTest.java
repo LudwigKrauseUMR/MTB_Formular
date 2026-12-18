@@ -1,5 +1,10 @@
 package de.example.notes.mtbdiagnosis.service;
 
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
+import org.hl7.fhir.r4.model.Specimen;
+import java.util.Map;
+import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -48,6 +53,9 @@ class MtbFhirExportServiceTest {
 
 	@Autowired
 	EpisodeOfCareRepository episodeRepository;
+
+	@Autowired
+	EpisodeService episodes;
 
 	@BeforeEach
 	void clean() {
@@ -156,5 +164,62 @@ class MtbFhirExportServiceTest {
 		assertThat(observation.getCode().getCodingFirstRep().getCode()).isEqualTo("396921005");
 		assertThat(observation.getValueCodeableConcept().getCodingFirstRep().getCode()).isEqualTo("396924002");
 		assertThat(observation.getSubject().getReference()).isEqualTo(bundle.getEntry().get(0).getFullUrl());
+	}
+
+	/** MTB-125: the episode's Einwilligung, ECOG and Probe entries are exported with their MII profiles. */
+	@Test
+	void exportsTheEpisodesConsentEcogAndProbe() {
+		Long pk = service.create(TestData.fullPatient("P-9"), TestData.fullDiagnosis("x"),
+				new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
+		Long episode = episodes.episodeOfPatient("P-9");
+		episodes.saveParts(episode, EpisodePartType.EINWILLIGUNG,
+				List.of(new EpisodePartRow(null, Map.of("status", "373066001"))));
+		episodes.saveParts(episode, EpisodePartType.ECOG,
+				List.of(new EpisodePartRow(null, Map.of("datum", "2026-05-04", "allgemeinerLeistungszustand", "1"))));
+		episodes.saveParts(episode, EpisodePartType.PROBE, List.of(
+				new EpisodePartRow(null, Map.of("tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "70")),
+				new EpisodePartRow(null, Map.of())));
+
+		String xml = new String(export.exportXml(pk).content(), StandardCharsets.UTF_8);
+		Bundle bundle = fhirContext.newXmlParser().parseResource(Bundle.class, xml);
+		String patientUrl = bundle.getEntry().get(0).getFullUrl();
+
+		Observation consent = resource(bundle, MiiMtbRelease.CONSENT_GIVEN_PROFILE, Observation.class);
+		assertThat(consent.getStatus()).isEqualTo(Observation.ObservationStatus.FINAL);
+		assertThat(consent.getCode().getCodingFirstRep().getSystem()).isEqualTo("http://loinc.org");
+		assertThat(consent.getCode().getCodingFirstRep().getCode()).isEqualTo("105511-0");
+		assertThat(consent.getValueCodeableConcept().getCoding()).singleElement()
+			.satisfies(c -> assertThat(c.getSystem() + "|" + c.getCode()).isEqualTo("http://snomed.info/sct|373066001"));
+		assertThat(consent.getSubject().getReference()).isEqualTo(patientUrl);
+
+		Observation ecog = resource(bundle, MiiMtbRelease.ECOG_PROFILE, Observation.class);
+		assertThat(ecog.getCode().getCoding()).extracting(c -> c.getCode()).containsExactly("423740007", "89262-0");
+		assertThat(ecog.getValueCodeableConcept().getCodingFirstRep().getSystem()).isEqualTo(MiiMtbRelease.ECOG_CODE_SYSTEM);
+		assertThat(ecog.getValueCodeableConcept().getCodingFirstRep().getCode()).isEqualTo("1");
+		assertThat(ecog.getEffectiveDateTimeType().getValueAsString()).isEqualTo("2026-05-04");
+
+		List<Specimen> specimens = bundle.getEntry().stream().map(e -> e.getResource())
+			.filter(Specimen.class::isInstance).map(Specimen.class::cast).toList();
+		assertThat(specimens).as("one per Probe, also without Tumorzellgehalt").hasSize(2)
+			.allSatisfy(s -> assertThat(s.getSubject().getReference()).isEqualTo(patientUrl));
+		Observation tzg = resource(bundle, MiiMtbRelease.TUMORZELLGEHALT_PROFILE, Observation.class);
+		assertThat(tzg.getValueQuantity().getValue()).isEqualByComparingTo("70");
+		assertThat(tzg.getValueQuantity().getSystem() + "|" + tzg.getValueQuantity().getCode())
+			.isEqualTo("http://unitsofmeasure.org|%");
+		assertThat(tzg.getMethod().getCodingFirstRep().getCode()).isEqualTo("histologic");
+		assertThat(tzg.getCode().getCodingFirstRep().getCode()).isEqualTo("93356-4");
+		assertThat(tzg.getCategoryFirstRep().getCodingFirstRep().getCode()).isEqualTo("laboratory");
+		assertThat(tzg.getSpecimen().getReference()).isIn(bundle.getEntry().stream().map(e -> e.getFullUrl()).toList());
+
+		assertThat(export.toBundle(pk).getEntry()).as("stable ids").extracting(e -> e.getFullUrl())
+			.isEqualTo(bundle.getEntry().stream().map(e -> e.getFullUrl()).toList());
+	}
+
+	private static <T> T resource(Bundle bundle, String profile, Class<T> type) {
+		return bundle.getEntry().stream().map(e -> e.getResource())
+			.filter(r -> r.getMeta().hasProfile(profile))
+			.map(type::cast)
+			.findFirst()
+			.orElseThrow();
 	}
 }

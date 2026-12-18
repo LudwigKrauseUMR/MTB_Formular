@@ -9,6 +9,8 @@ import static de.example.notes.mtbdiagnosis.dto.episode.PartField.longText;
 import static de.example.notes.mtbdiagnosis.dto.episode.PartField.text;
 
 import java.util.Arrays;
+
+import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +21,12 @@ import java.util.Optional;
  */
 public enum EpisodePartType {
 
-	EINWILLIGUNG("einwilligung", "Einwilligung", "MTB_Einwilligung", List.of(code("status", "Status")), List.of()),
+	/** MTB-125: exported as Observation mii-pr-mtb-consent-given (SNOMED yes/no). */
+	EINWILLIGUNG("einwilligung", "Einwilligung", "MTB_Einwilligung",
+			List.of(code("status", "Einwilligung erteilt").asRequired()
+				.withOptions(MiiMtbRelease.SNOMED, new PartOption("373066001", "Ja (373066001)", "Yes"),
+						new PartOption("373067005", "Nein (373067005)", "No"))),
+			List.of()),
 
 	VORTHERAPIE("vortherapie", "Vortherapie", "Vortherapie",
 			List.of(code("zulassungsstatus", "Zulassungsstatus"), count("therapielinie", "Therapielinie"),
@@ -28,11 +35,27 @@ public enum EpisodePartType {
 					text("typKategorie", "Typ / Kategorie")),
 			List.of()),
 
-	ECOG("ecog", "ECOG", "ECOG", List.of(date("datum", "Datum")), List.of()),
+	/** MTB-125: exported as Observation mii-pr-onko-allgemeiner-leistungszustand-ecog. */
+	ECOG("ecog", "ECOG", "ECOG",
+			List.of(date("datum", "Datum"),
+					code("allgemeinerLeistungszustand", "Allgemeiner Leistungszustand").asRequired()
+						.withOptions(MiiMtbRelease.ECOG_CODE_SYSTEM,
+								new PartOption("0", "0 – normale, uneingeschränkte Aktivität", null),
+								new PartOption("1", "1 – eingeschränkt bei Anstrengung, gehfähig", null),
+								new PartOption("2", "2 – gehfähig, Selbstversorgung, nicht arbeitsfähig", null),
+								new PartOption("3", "3 – begrenzte Selbstversorgung", null),
+								new PartOption("4", "4 – völlig pflegebedürftig", null),
+								new PartOption("U", "U – unbekannt", null))),
+			List.of()),
 
 	PROBE("probe", "Probe", "Probe",
-			List.of(code("tumorzellgehaltMethode", "Tumorzellgehalt Methode"),
-					decimal("tumorzellgehaltWert", "Tumorzellgehalt Wert")),
+			// MTB-125: exported as Specimen mii-pr-onko-specimen with Observation mii-pr-mtb-tumorzellgehalt.
+			List.of(code("tumorzellgehaltMethode", "Tumorzellgehalt Methode").requiredTogetherWith("tumorzellgehaltWert")
+				.withOptions(MiiMtbRelease.TUMORZELLGEHALT_METHOD_CODE_SYSTEM,
+						new PartOption("histologic", "Histologisch", null),
+						new PartOption("bioinformatic", "Bioinformatisch", null)),
+					decimal("tumorzellgehaltWert", "Tumorzellgehalt (%)").requiredTogetherWith("tumorzellgehaltMethode")
+						.withRange("0", "100")),
 			List.of()),
 
 	MOLEKULAR_PATHOLOGIE_BEFUND("molekular-pathologie-befund", "Molekular-Pathologie-Befund",
@@ -106,5 +129,25 @@ public enum EpisodePartType {
 	/** The model's classes below this part; they have no form yet. */
 	public List<ModelNode> getSubTypes() {
 		return subTypes;
+	}
+
+	/** MTB-125: the field with {@code key}, if this part has one. */
+	public Optional<PartField> field(String key) {
+		return fields.stream().filter(f -> f.key().equals(key)).findFirst();
+	}
+
+	/** MTB-125: whether entries of this part are in the FHIR export (Einwilligung, ECOG, Probe). */
+	public boolean isExported() {
+		return getFhirProfile() != null;
+	}
+
+	/** MTB-125: the name of the MII profile entries of this part are exported with; null when not exported. */
+	public String getFhirProfile() {
+		return switch (this) {
+			case EINWILLIGUNG -> "mii-pr-mtb-consent-given";
+			case ECOG -> "mii-pr-onko-allgemeiner-leistungszustand-ecog";
+			case PROBE -> "mii-pr-onko-specimen + mii-pr-mtb-tumorzellgehalt";
+			default -> null;
+		};
 	}
 }

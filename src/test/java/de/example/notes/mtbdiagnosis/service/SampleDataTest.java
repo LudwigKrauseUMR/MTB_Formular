@@ -1,5 +1,7 @@
 package de.example.notes.mtbdiagnosis.service;
 
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
+import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.hl7.fhir.r4.model.Bundle;
@@ -116,5 +118,49 @@ class SampleDataTest {
 		assertThat(samples.loadMissingEpisodeData()).isEqualTo(SampleData.cases().size() - 1);
 		assertThat(episodes.get(episode).getAnmeldedatum()).isEqualTo(java.time.LocalDate.of(2020, 1, 1));
 		assertThat(episodes.getParts(episode, EpisodePartType.VORTHERAPIE)).isEmpty();
+	}
+
+	/** MTB-125: the sample episodes have valid Einwilligung, ECOG and Probe entries, all in the FHIR export. */
+	@Test
+	void sampleEpisodesHaveExportableConsentEcogAndProbe() {
+		samples.loadMissing();
+		samples.loadMissingEpisodeData();
+
+		service.findAll().keySet().forEach(pk -> {
+			List<String> profiles = export.toBundle(pk).getEntry().stream()
+				.map(e -> e.getResource().getMeta().getProfile().get(0).getValue())
+				.toList();
+			assertThat(profiles).contains(MiiMtbRelease.CONSENT_GIVEN_PROFILE, MiiMtbRelease.ECOG_PROFILE,
+					MiiMtbRelease.SPECIMEN_PROFILE, MiiMtbRelease.TUMORZELLGEHALT_PROFILE);
+		});
+		episodes.findAll().forEach(summary -> {
+			for (EpisodePartType type : List.of(EpisodePartType.EINWILLIGUNG, EpisodePartType.ECOG, EpisodePartType.PROBE)) {
+				assertThat(episodes.getParts(summary.pk(), type)).as(summary.patientId() + " " + type)
+					.isNotEmpty()
+					.allSatisfy(row -> assertThat(PartValues.isComplete(type, row.getValues())).isTrue());
+			}
+		});
+		assertThat(samples.upgradeExportedExampleParts()).as("nothing outdated").isZero();
+	}
+
+	/** MTB-125: MTB-122 sample entries that do not fit the FHIR profiles are replaced; other parts stay. */
+	@Test
+	void outdatedSampleEntriesAreReplaced() {
+		samples.loadMissing();
+		samples.loadMissingEpisodeData();
+		Long episode = episodes.findAll().get(0).pk();
+		episodes.saveParts(episode, EpisodePartType.ECOG,
+				List.of(new EpisodePartRow(null, java.util.Map.of("datum", "2026-01-01"))));
+		episodes.saveParts(episode, EpisodePartType.PROBE, List.of(new EpisodePartRow(null,
+				java.util.Map.of("tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "0.7"))));
+		List<EpisodePartRow> vortherapie = episodes.getParts(episode, EpisodePartType.VORTHERAPIE);
+
+		assertThat(samples.upgradeExportedExampleParts()).isEqualTo(1);
+
+		assertThat(episodes.getParts(episode, EpisodePartType.ECOG))
+			.allSatisfy(row -> assertThat(row.getValues()).containsKey("allgemeinerLeistungszustand"));
+		assertThat(episodes.getParts(episode, EpisodePartType.PROBE)).as("0.7 % is a valid percent, kept")
+			.hasSize(1);
+		assertThat(episodes.getParts(episode, EpisodePartType.VORTHERAPIE)).hasSameSizeAs(vortherapie);
 	}
 }

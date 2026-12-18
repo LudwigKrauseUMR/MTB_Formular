@@ -1,5 +1,7 @@
 package de.example.notes.mtbdiagnosis.service;
 
+import java.util.List;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -96,6 +98,12 @@ public class MtbDiagnosisService {
 			return new Patient();
 		}
 		return patients.findByPatientId(patientId).map(patientMapper::toDto).orElseGet(() -> new Patient().id(patientId));
+	}
+
+	/** MTB-125: the IDs of all stored patients, sorted (the diagnosis form's patient dropdown). */
+	@Transactional(readOnly = true)
+	public List<String> patientIds() {
+		return patients.findAllByOrderByPatientIdAsc().stream().map(MtbPatient::getPatientId).toList();
 	}
 
 	/** Whether a patient with this patient ID is stored. */

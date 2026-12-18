@@ -33,7 +33,7 @@ class MtbDiagnosisWebFlowTest {
 	@Test
 	void enterDiagnosisAndSeeItEverywhere() throws Exception {
 		var params = MtbDiagnosisControllerTest.validParams();
-		params.set("patient.id", "FLOW-1");
+		params.set("patient.id", createdPatientId("FLOW-1"));
 
 		MvcResult created = mvc.perform(post("/mtb-diagnoses").params(params))
 			.andExpect(status().isFound())
@@ -64,6 +64,7 @@ class MtbDiagnosisWebFlowTest {
 	/** MTB-106: only the patient ID is entered; everything else stays empty, through H2 and back. */
 	@Test
 	void diagnosisWithOnlyPatientIdCanBeSavedShownAndEdited() throws Exception {
+		createPatient("FLOW-MIN");
 		MvcResult created = mvc.perform(post("/mtb-diagnoses").param("patient.id", "FLOW-MIN")
 			.param("diagnosis.code.system", "http://fhir.de/CodeSystem/bfarm/icd-10-gm")
 			.param("diagnosis.type.history[0].value.code", "")
@@ -148,6 +149,12 @@ class MtbDiagnosisWebFlowTest {
 			.contains("<recordedDate value=\"2026-03-01\"");
 	}
 
+	/** MTB-125: diagnoses can only refer to stored patients; stores one and returns its ID. */
+	private String createdPatientId(String patientId) throws Exception {
+		createPatient(patientId);
+		return patientId;
+	}
+
 	/** Stores a patient with every field through the patient form; returns its page's URL. */
 	private String createPatient(String patientId) throws Exception {
 		var params = new org.springframework.util.LinkedMultiValueMap<String, String>();
@@ -163,7 +170,7 @@ class MtbDiagnosisWebFlowTest {
 	@Test
 	void tumorausbreitungIsStoredShownAndExported() throws Exception {
 		var params = MtbDiagnosisControllerTest.validParams();
-		params.set("patient.id", "FLOW-TA");
+		params.set("patient.id", createdPatientId("FLOW-TA"));
 		params.add("tumorausbreitung.erstdiagnose.datum", "2025-09-15");
 		params.add("tumorausbreitung.erstdiagnose.wert", "255127006");
 		params.add("tumorausbreitung.molekularesTumorboard.datum", "2026-03-02");
@@ -197,7 +204,7 @@ class MtbDiagnosisWebFlowTest {
 	@Test
 	void whoGradZnsIsStoredShownAndExported() throws Exception {
 		var params = MtbDiagnosisControllerTest.validParams();
-		params.set("patient.id", "FLOW-WHO");
+		params.set("patient.id", createdPatientId("FLOW-WHO"));
 		params.add("whoGradZns.grad", "396925001");
 		String location = mvc.perform(post("/mtb-diagnoses").params(params))
 			.andExpect(status().isFound())

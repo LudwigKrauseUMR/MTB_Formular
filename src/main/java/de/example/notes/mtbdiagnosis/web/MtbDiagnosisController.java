@@ -119,6 +119,8 @@ public class MtbDiagnosisController {
 		model.addAttribute("stagingLabels", PatientBinding.labels(StagingMethodCode.values()));
 		model.addAttribute("systemHints", DiagnosisFormSupport.SYSTEM_HINTS);
 		model.addAttribute("suggestions", ValueSuggestions.ALL);
+		// MTB-125: the patient is picked from the stored patients.
+		model.addAttribute("patientIds", service.patientIds());
 	}
 
 	@GetMapping
@@ -270,6 +272,11 @@ public class MtbDiagnosisController {
 		}
 		DiagnosisFormSupport.normalize(diagnosis);
 		validator.validate(form, result);
+		// MTB-125: only stored patients can be picked; patients are created in the patient form.
+		if (!result.hasFieldErrors(MtbDiagnosisFormValidator.PATIENT_ID) && !service.hasPatient(patientId.strip())) {
+			result.rejectValue(MtbDiagnosisFormValidator.PATIENT_ID, "unknown",
+					"Choose a stored patient (new patients are entered under Patients).");
+		}
 		if (result.hasErrors()) {
 			prepareForForm(form);
 			response.setStatus(HttpStatus.BAD_REQUEST.value());

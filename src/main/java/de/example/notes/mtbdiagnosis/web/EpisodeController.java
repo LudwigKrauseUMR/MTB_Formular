@@ -166,19 +166,16 @@ public class EpisodeController {
 		return "redirect:/episodes/" + pk + "/parts/" + slug;
 	}
 
+	/**
+	 * Checks every value against its field (kind, length, dropdown choice, range: {@link PartValues#problem}) and,
+	 * MTB-125, the required fields: always required, or required together with another field of the entry.
+	 */
 	private static void validate(EpisodePartType type, List<EpisodePartRow> rows, BindingResult result) {
 		for (int i = 0; i < rows.size(); i++) {
 			for (PartField field : type.getFields()) {
-				String value = rows.get(i).getValues().get(field.key());
-				String path = "rows[" + i + "].values[" + field.key() + "]";
-				if (value == null || value.isBlank()) {
-					continue;
-				}
-				if (value.strip().length() > field.maxLength()) {
-					result.rejectValue(path, "tooLong", field.label() + ": at most " + field.maxLength() + " characters.");
-				}
-				else if (!PartValues.isValid(field.kind(), value)) {
-					result.rejectValue(path, "invalid", field.label() + ": enter a " + field.kind().getHint() + ".");
+				String problem = PartValues.problem(type, field, rows.get(i).getValues());
+				if (problem != null) {
+					result.rejectValue("rows[" + i + "].values[" + field.key() + "]", "invalid", problem);
 				}
 			}
 		}
