@@ -55,7 +55,8 @@ public enum EpisodePartType {
 						new PartOption("histologic", "Histologisch", null),
 						new PartOption("bioinformatic", "Bioinformatisch", null)),
 					decimal("tumorzellgehaltWert", "Tumorzellgehalt (%)").requiredTogetherWith("tumorzellgehaltMethode")
-						.withRange("0", "100")),
+						.withRange("0", "100")
+						.withHelp(MiiMtbRelease.TUMORZELLGEHALT_HELP)),
 			List.of()),
 
 	MOLEKULAR_PATHOLOGIE_BEFUND("molekular-pathologie-befund", "Molekular-Pathologie-Befund",

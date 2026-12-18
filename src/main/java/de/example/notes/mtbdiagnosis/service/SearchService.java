@@ -75,7 +75,7 @@ public class SearchService {
 
 	private static final String PATIENT = "Patient";
 
-	private static final String EPISODE = "Episode";
+	private static final String EPISODE = "Molekulares Tumorboard";
 
 	private static final String DIAGNOSIS = "Diagnosis";
 
@@ -261,7 +261,7 @@ public class SearchService {
 	}
 
 	private static String episodeName(EpisodeOfCare episode) {
-		return "Episode " + (episode.getAnmeldedatum() == null ? "#" + episode.getPk()
+		return "Molekulares Tumorboard " + (episode.getAnmeldedatum() == null ? "#" + episode.getPk()
 				: GERMAN_DATE.format(episode.getAnmeldedatum()));
 	}
 

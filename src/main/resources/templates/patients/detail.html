@@ -11,7 +11,7 @@
 		<h1>Patient <span th:text="${patient.patientId}">P-1</span></h1>
 		<div class="actions">
 			<a class="button" th:href="@{/patients/{pk}/edit(pk=${patient.pk})}">Edit patient</a>
-			<a class="button" th:href="@{/episodes/new(patient=${patient.pk})}">New episode</a>
+			<a class="button" th:href="@{/episodes/new(patient=${patient.pk})}">New Molekulares Tumorboard</a>
 		</div>
 	</div>
 
@@ -33,20 +33,20 @@
 	</section>
 
 	<section class="card" id="episodes">
-		<h2>Episodes of care</h2>
-		<p th:if="${#lists.isEmpty(episodes)}" class="empty">No episode yet.</p>
+		<h2>Molekulare Tumorboards</h2>
+		<p th:if="${#lists.isEmpty(episodes)}" class="empty">No Molekulares Tumorboard yet.</p>
 		<table th:unless="${#lists.isEmpty(episodes)}" class="table">
-			<thead><tr><th>Episode</th><th>Anmeldedatum</th><th>Diagnoses</th><th>Other entries</th></tr></thead>
+			<thead><tr><th>Molekulares Tumorboard</th><th>Anmeldedatum</th><th>Diagnoses</th><th>Other entries</th></tr></thead>
 			<tbody>
 			<tr th:each="e : ${episodes}">
-				<td><a th:href="@{/episodes/{pk}(pk=${e.pk})}" th:text="'Episode ' + (${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '#' + ${e.pk})">Episode 22.09.2026</a></td>
+				<td><a th:href="@{/episodes/{pk}(pk=${e.pk})}" th:text="'Molekulares Tumorboard ' + (${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '(ohne Datum) #' + ${e.pk})">Molekulares Tumorboard 22.09.2026</a></td>
 				<td th:text="${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '–'">–</td>
 				<td th:text="${e.diagnoses}">1</td>
 				<td th:text="${e.parts}">0</td>
 			</tr>
 			</tbody>
 		</table>
-		<p><a class="button secondary" th:href="@{/episodes/new(patient=${patient.pk})}">+ New episode</a></p>
+		<p><a class="button secondary" th:href="@{/episodes/new(patient=${patient.pk})}">+ New Molekulares Tumorboard</a></p>
 	</section>
 
 	<!--/* MTB-124: a patient can have several diagnoses, each in one of its episodes. */-->
@@ -54,19 +54,19 @@
 		<h2>Diagnoses</h2>
 		<p th:if="${#lists.isEmpty(diagnoses)}" class="empty">No diagnosis yet.</p>
 		<table th:unless="${#lists.isEmpty(diagnoses)}" class="table">
-			<thead><tr><th>Diagnosis</th><th>Recorded on</th><th>Episode</th><th></th></tr></thead>
+			<thead><tr><th>Diagnosis</th><th>Recorded on</th><th>Molekulares Tumorboard</th><th></th></tr></thead>
 			<tbody>
 			<tr th:each="d : ${diagnoses}">
 				<td><a th:href="@{/mtb-diagnoses/{pk}(pk=${d.pk})}" th:text="${d.label}">C71.1</a></td>
 				<td th:text="${d.recordedOn} ? ${#temporals.format(d.recordedOn, 'dd.MM.yyyy')} : '–'">–</td>
 				<td><a th:if="${d.episodePk}" th:href="@{/episodes/{pk}(pk=${d.episodePk})}"
-					   th:text="'Episode ' + (${d.anmeldedatum} ? ${#temporals.format(d.anmeldedatum, 'dd.MM.yyyy')} : '#' + ${d.episodePk})">Episode 22.09.2026</a>
+					   th:text="'Molekulares Tumorboard ' + (${d.anmeldedatum} ? ${#temporals.format(d.anmeldedatum, 'dd.MM.yyyy')} : '(ohne Datum) #' + ${d.episodePk})">Molekulares Tumorboard 22.09.2026</a>
 					<span th:unless="${d.episodePk}">–</span></td>
 				<td class="actions"><a th:href="@{/mtb-diagnoses/{pk}/edit(pk=${d.pk})}">Edit</a></td>
 			</tr>
 			</tbody>
 		</table>
-		<p class="muted" th:unless="${#lists.isEmpty(episodes)}">New diagnoses are added to an episode (tree on the left: "+ New diagnosis").</p>
+		<p class="muted" th:unless="${#lists.isEmpty(episodes)}">New diagnoses are added to a Molekulares Tumorboard (tree on the left: "+ New diagnosis").</p>
 	</section>
 	</div>
 </main>

@@ -37,6 +37,15 @@ public final class MiiMtbRelease {
 
 	public static final String TUMORZELLGEHALT_METHOD_CODE_SYSTEM = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-bestimmungsmethode-tumorzellgehalt";
 
+	/**
+	 * MTB-126: the unit of the Tumorzellgehalt. The FHIR profile mii-pr-mtb-tumorzellgehalt (MTB 2026.0.1) fixes
+	 * valueQuantity to UCUM "%" (unit "percent"), so the value is the share of tumour cells in percent.
+	 */
+	public static final String TUMORZELLGEHALT_HELP = "Einheit: Prozent (%), Anteil der Tumorzellen an allen Zellen der Probe, "
+			+ "0 bis 100. Beispiel: 70 % Tumorzellen → 70 eingeben (nicht 0.7); Dezimalpunkt: 35.5. "
+			+ "FHIR: valueQuantity in UCUM \"%\" (Profil mii-pr-mtb-tumorzellgehalt).";
+
+
 	/** NCI Thesaurus as the MTB profiles name it. */
 	public static final String NCIT = "https://nih-ncpi.github.io/ncpi-fhir-ig/CodeSystem-ncit.html";
 

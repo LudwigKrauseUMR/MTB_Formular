@@ -115,11 +115,11 @@ class PatientControllerTest {
 			.getContentAsString();
 
 		assertThat(html).contains("Female", "14.09.1968", "109519005", "href=\"/episodes/new?patient=1\"",
-				">Episode 22.09.2026</a></td>");
+				">Molekulares Tumorboard 22.09.2026</a></td>");
 		int start = html.indexOf("<nav class=\"toc tree\"");
 		String tree = html.substring(start, html.indexOf("</nav>", start));
-		assertThat(tree).contains("Patient <span>P-1</span>", "Episode 10.01.2025", "Episode 22.09.2026",
-				"href=\"/episodes/5/parts/vortherapie\"", "href=\"/episodes/6/parts/vortherapie\"", "+ New episode");
+		assertThat(tree).contains("Patient <span>P-1</span>", "Molekulares Tumorboard 10.01.2025", "Molekulares Tumorboard 22.09.2026",
+				"href=\"/episodes/5/parts/vortherapie\"", "href=\"/episodes/6/parts/vortherapie\"", "+ New Molekulares Tumorboard");
 		assertThat(tree).as("patient is current").contains("href=\"/patients/1\" class=\"current\"");
 		assertThat(tree).as("no episode opened").doesNotContain("<details open=\"open\">");
 	}
@@ -131,10 +131,10 @@ class PatientControllerTest {
 		int start = html.indexOf("<nav class=\"toc tree\"");
 		String tree = html.substring(start, html.indexOf("</nav>", start));
 
-		assertThat(tree).containsSubsequence("href=\"/patients/1\"", "Episode 10.01.2025", "Episode 22.09.2026");
-		int second = tree.indexOf("Episode 22.09.2026");
+		assertThat(tree).containsSubsequence("href=\"/patients/1\"", "Molekulares Tumorboard 10.01.2025", "Molekulares Tumorboard 22.09.2026");
+		int second = tree.indexOf("Molekulares Tumorboard 22.09.2026");
 		assertThat(tree.substring(tree.lastIndexOf("<details", second), second)).contains("open");
-		int first = tree.indexOf("Episode 10.01.2025");
+		int first = tree.indexOf("Molekulares Tumorboard 10.01.2025");
 		assertThat(tree.substring(tree.lastIndexOf("<details", first), first)).doesNotContain("open");
 		assertThat(html).as("episode links to its patient").contains("href=\"/patients/1\"><code>P-1</code>");
 	}
@@ -145,8 +145,8 @@ class PatientControllerTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("value=\"P-1\"")))
 			.andExpect(content().string(containsString("readonly")))
-			.andExpect(content().string(containsString("A further episode of care of this patient.")))
-			.andExpect(content().string(containsString("<span class=\"current\">New episode</span>")));
+			.andExpect(content().string(containsString("A further Molekulares Tumorboard of this patient.")))
+			.andExpect(content().string(containsString("<span class=\"current\">New Molekulares Tumorboard</span>")));
 	}
 
 	@Test
@@ -262,7 +262,7 @@ class PatientControllerTest {
 		mvc.perform(get("/patients/1"))
 			.andExpect(content().string(containsString("href=\"/mtb-diagnoses/11\">C11</a>")))
 			.andExpect(content().string(containsString("href=\"/mtb-diagnoses/12\">C12</a>")))
-			.andExpect(content().string(containsString("href=\"/episodes/6\">Episode 22.09.2026</a>")))
+			.andExpect(content().string(containsString("href=\"/episodes/6\">Molekulares Tumorboard 22.09.2026</a>")))
 			.andExpect(content().string(containsString("href=\"/patients/1/edit\"")));
 	}
 

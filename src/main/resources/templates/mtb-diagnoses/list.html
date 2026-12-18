@@ -7,7 +7,6 @@
 	<div th:replace="~{fragments :: flash}"></div>
 	<div class="title-row">
 		<h1>MTB diagnoses</h1>
-		<a class="button" th:href="@{/mtb-diagnoses/new}">New diagnosis</a>
 	</div>
 
 	<p th:if="${#maps.isEmpty(diagnoses)}" class="empty">No diagnoses recorded yet.</p>

@@ -82,7 +82,7 @@ class SearchServiceTest {
 
 		List<SearchField> fields = search.fields();
 		assertThat(fields).extracting(SearchField::key).doesNotHaveDuplicates();
-		assertThat(fields).extracting(SearchField::group).contains("Patient", "Episode", "Diagnosis", "Vortherapie",
+		assertThat(fields).extracting(SearchField::group).contains("Patient", "Molekulares Tumorboard", "Diagnosis", "Vortherapie",
 				"Follow-up");
 		Set<String> found = search.search(null, "").hits().stream().map(SearchHit::field).collect(Collectors.toSet());
 		List<String> missing = fields.stream()
@@ -105,7 +105,7 @@ class SearchServiceTest {
 		});
 		assertThat(search.search("vortherapie.wirkstoffe", "TEMOZOLOMID").hits()).singleElement()
 			.satisfies(hit -> {
-				assertThat(hit.location()).isEqualTo("Episode 22.09.2026 › Vortherapie 1");
+				assertThat(hit.location()).isEqualTo("Molekulares Tumorboard 22.09.2026 › Vortherapie 1");
 				assertThat(hit.field()).isEqualTo("Vortherapie: Wirkstoffe");
 				assertThat(hit.link()).matches("/episodes/\\d+/parts/vortherapie");
 			});
@@ -141,7 +141,7 @@ class SearchServiceTest {
 		episodes.saveParts(second, EpisodePartType.ECOG, List.of(new EpisodePartRow(null, Map.of("datum", "2026-02-04"))));
 
 		assertThat(search.search("ecog.datum", "").hits()).extracting(SearchHit::location)
-			.containsExactly("Episode 10.01.2025 › ECOG 1", "Episode 03.02.2026 › ECOG 1");
+			.containsExactly("Molekulares Tumorboard 10.01.2025 › ECOG 1", "Molekulares Tumorboard 03.02.2026 › ECOG 1");
 		assertThat(search.search("episode.anmeldedatum", "2026").hits()).extracting(SearchHit::link)
 			.containsExactly("/episodes/" + second);
 	}

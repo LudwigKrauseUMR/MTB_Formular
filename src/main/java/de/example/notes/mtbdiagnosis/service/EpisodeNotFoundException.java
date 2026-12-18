@@ -7,6 +7,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 public class EpisodeNotFoundException extends RuntimeException {
 
 	public EpisodeNotFoundException(Long pk) {
-		super("MTB episode of care " + pk + " not found");
+		super("Molekulares Tumorboard (MTB episode of care) " + pk + " not found");
 	}
 }

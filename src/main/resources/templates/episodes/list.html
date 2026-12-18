@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments :: head('Episodes')}"></head>
+<head th:replace="~{fragments :: head('Molekulare Tumorboards')}"></head>
 <body>
 <header th:replace="~{fragments :: header}"></header>
 <main>
 	<div th:replace="~{fragments :: flash}"></div>
 	<div class="title-row">
-		<h1>MTB episodes of care</h1>
-		<a class="button" th:href="@{/episodes/new}">New episode</a>
+		<h1>Molekulare Tumorboards</h1>
+		<a class="button" th:href="@{/episodes/new}">New Molekulares Tumorboard</a>
 	</div>
-	<p class="muted">The episode of care (MII <code>MTB_EpisodeOfCare</code>) holds all data of one MTB case:
+	<p class="muted">The Molekulares Tumorboard (MII <code>MTB_EpisodeOfCare</code>) holds all data of one MTB case:
 		diagnoses, Vortherapien, samples, reports, the MTB decision and the follow-up.</p>
 
-	<p th:if="${#lists.isEmpty(episodes)}" class="empty">No episodes recorded yet.</p>
+	<p th:if="${#lists.isEmpty(episodes)}" class="empty">No Molekulares Tumorboard recorded yet.</p>
 
 	<table th:unless="${#lists.isEmpty(episodes)}" class="table">
 		<thead>

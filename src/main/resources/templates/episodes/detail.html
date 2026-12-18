@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments :: head('Episode ' + ${episode.patientId})}"></head>
+<head th:replace="~{fragments :: head('Molekulares Tumorboard ' + ${episode.patientId})}"></head>
 <body>
 <header th:replace="~{fragments :: header}"></header>
 <main class="with-toc">
@@ -8,7 +8,7 @@
 	<div class="content">
 	<div th:replace="~{fragments :: flash}"></div>
 	<div class="title-row">
-		<h1>Episode <span th:text="${episode.patientId}">P-1</span></h1>
+		<h1>Molekulares Tumorboard <span th:text="${episode.patientId}">P-1</span></h1>
 		<div class="actions">
 			<a class="button" th:href="@{/episodes/{pk}/edit(pk=${pk})}">Edit</a>
 			<a class="button" th:href="@{/mtb-diagnoses/new(episode=${pk})}">New diagnosis</a>

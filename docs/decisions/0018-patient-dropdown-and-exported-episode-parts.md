@@ -1,6 +1,7 @@
 # 0018 Patient picked from stored patients; Einwilligung, ECOG and Probe exported with MII profiles
 
-Status: accepted (2026-12-18, MTB-125). Changes decision 0017 (a new patient ID in the diagnosis form created a
+Status: accepted (2026-12-18, MTB-125); the patient dropdown is superseded by 0019 (MTB-126): the diagnosis form has no
+patient field, a diagnosis takes the patient of its Molekulares Tumorboard. Changes decision 0017 (a new patient ID in the diagnosis form created a
 patient) and decision 0015 (the part forms were text only and not exported).
 
 ## Context

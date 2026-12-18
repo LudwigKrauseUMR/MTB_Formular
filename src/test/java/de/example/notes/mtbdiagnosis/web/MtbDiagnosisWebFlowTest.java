@@ -33,7 +33,7 @@ class MtbDiagnosisWebFlowTest {
 	@Test
 	void enterDiagnosisAndSeeItEverywhere() throws Exception {
 		var params = MtbDiagnosisControllerTest.validParams();
-		params.set("patient.id", createdPatientId("FLOW-1"));
+		params.set("episodePk", createdEpisode("FLOW-1"));
 
 		MvcResult created = mvc.perform(post("/mtb-diagnoses").params(params))
 			.andExpect(status().isFound())
@@ -54,7 +54,7 @@ class MtbDiagnosisWebFlowTest {
 
 		mvc.perform(get(location + "/edit"))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("value=\"FLOW-1\"")))
+			.andExpect(content().string(containsString("<code>FLOW-1</code></a>")))
 			.andExpect(content().string(containsString("value=\"G3\"")));
 
 		mvc.perform(post(location + "/delete")).andExpect(status().isFound());
@@ -64,8 +64,7 @@ class MtbDiagnosisWebFlowTest {
 	/** MTB-106: only the patient ID is entered; everything else stays empty, through H2 and back. */
 	@Test
 	void diagnosisWithOnlyPatientIdCanBeSavedShownAndEdited() throws Exception {
-		createPatient("FLOW-MIN");
-		MvcResult created = mvc.perform(post("/mtb-diagnoses").param("patient.id", "FLOW-MIN")
+		MvcResult created = mvc.perform(post("/mtb-diagnoses").param("episodePk", createdEpisode("FLOW-MIN"))
 			.param("diagnosis.code.system", "http://fhir.de/CodeSystem/bfarm/icd-10-gm")
 			.param("diagnosis.type.history[0].value.code", "")
 			.param("diagnosis.type.history[0].date", ""))
@@ -84,7 +83,7 @@ class MtbDiagnosisWebFlowTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("<output>" + id.group() + "</output>")));
 
-		mvc.perform(post(location).param("patient.id", "FLOW-MIN").param("diagnosis.staging.history[0].date", "2026-03-03"))
+		mvc.perform(post(location).param("diagnosis.staging.history[0].date", "2026-03-03"))
 			.andExpect(status().isFound());
 		mvc.perform(get(location))
 			.andExpect(status().isOk())
@@ -109,7 +108,7 @@ class MtbDiagnosisWebFlowTest {
 			.andExpect(content().string(containsString("<option value=\"GKV\" selected=\"selected\">")));
 
 		var params = MtbDiagnosisControllerTest.validParams();
-		params.set("patient.id", "FLOW-PAT");
+		params.set("episodePk", createdEpisodeOf("FLOW-PAT"));
 		String first = mvc.perform(post("/mtb-diagnoses").params(params)).andExpect(status().isFound()).andReturn()
 			.getResponse().getRedirectedUrl();
 		params.set("diagnosis.code.code", "C78.0");
@@ -127,9 +126,8 @@ class MtbDiagnosisWebFlowTest {
 
 	@Test
 	void exportStoredDiagnosisAsFhirXml() throws Exception {
-		createPatient("FLOW-FHIR");
 		var params = MtbDiagnosisControllerTest.validParams();
-		params.set("patient.id", "FLOW-FHIR");
+		params.set("episodePk", createdEpisode("FLOW-FHIR"));
 		String location = mvc.perform(post("/mtb-diagnoses").params(params))
 			.andExpect(status().isFound())
 			.andReturn()
@@ -149,10 +147,23 @@ class MtbDiagnosisWebFlowTest {
 			.contains("<recordedDate value=\"2026-03-01\"");
 	}
 
-	/** MTB-125: diagnoses can only refer to stored patients; stores one and returns its ID. */
-	private String createdPatientId(String patientId) throws Exception {
+	/**
+	 * MTB-126: a diagnosis is created within a Molekulares Tumorboard (episode) of a stored patient; stores the
+	 * patient and one of its episodes and returns the episode's key.
+	 */
+	private String createdEpisode(String patientId) throws Exception {
 		createPatient(patientId);
-		return patientId;
+		return createdEpisodeOf(patientId);
+	}
+
+	/** MTB-126: a new Molekulares Tumorboard (episode) of the stored patient; returns its key. */
+	private String createdEpisodeOf(String patientId) throws Exception {
+		String location = mvc.perform(post("/episodes").param("patientId", patientId).param("anmeldedatum", "2026-02-10"))
+			.andExpect(status().isFound())
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl();
+		return location.substring(location.lastIndexOf('/') + 1);
 	}
 
 	/** Stores a patient with every field through the patient form; returns its page's URL. */
@@ -170,7 +181,7 @@ class MtbDiagnosisWebFlowTest {
 	@Test
 	void tumorausbreitungIsStoredShownAndExported() throws Exception {
 		var params = MtbDiagnosisControllerTest.validParams();
-		params.set("patient.id", createdPatientId("FLOW-TA"));
+		params.set("episodePk", createdEpisode("FLOW-TA"));
 		params.add("tumorausbreitung.erstdiagnose.datum", "2025-09-15");
 		params.add("tumorausbreitung.erstdiagnose.wert", "255127006");
 		params.add("tumorausbreitung.molekularesTumorboard.datum", "2026-03-02");
@@ -204,7 +215,7 @@ class MtbDiagnosisWebFlowTest {
 	@Test
 	void whoGradZnsIsStoredShownAndExported() throws Exception {
 		var params = MtbDiagnosisControllerTest.validParams();
-		params.set("patient.id", createdPatientId("FLOW-WHO"));
+		params.set("episodePk", createdEpisode("FLOW-WHO"));
 		params.add("whoGradZns.grad", "396925001");
 		String location = mvc.perform(post("/mtb-diagnoses").params(params))
 			.andExpect(status().isFound())
