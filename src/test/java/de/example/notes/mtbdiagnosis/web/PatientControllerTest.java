@@ -126,7 +126,8 @@ class PatientControllerTest {
 
 	@Test
 	void episodePageOpensOnlyItsEpisodeBelowThePatient() throws Exception {
-		String html = mvc.perform(get("/episodes/6")).andExpect(status().isOk()).andReturn().getResponse()
+		when(service.get(12L)).thenReturn(de.example.notes.mtbdiagnosis.TestData.fullDiagnosis("D-12"));
+		String html = mvc.perform(get("/episodes/6/allgemein")).andExpect(status().isOk()).andReturn().getResponse()
 			.getContentAsString();
 		int start = html.indexOf("<nav class=\"toc tree\"");
 		String tree = html.substring(start, html.indexOf("</nav>", start));
@@ -136,7 +137,9 @@ class PatientControllerTest {
 		assertThat(tree.substring(tree.lastIndexOf("<details", second), second)).contains("open");
 		int first = tree.indexOf("Molekulares Tumorboard 10.01.2025");
 		assertThat(tree.substring(tree.lastIndexOf("<details", first), first)).doesNotContain("open");
-		assertThat(html).as("episode links to its patient").contains("href=\"/patients/1\"><code>P-1</code>");
+		// MTB-128: the Tumorboard opens on Allgemein; it links to its patient in the tree and shows the patient ID.
+		assertThat(tree).as("episode links to its patient").contains("href=\"/patients/1\"");
+		assertThat(html).contains("name=\"patientId\"", "value=\"P-1\"");
 	}
 
 	@Test

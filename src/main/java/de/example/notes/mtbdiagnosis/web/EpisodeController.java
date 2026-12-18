@@ -5,7 +5,6 @@ import de.example.notes.mtbdiagnosis.service.FhirXmlExport;
 import de.example.notes.mtbdiagnosis.service.FhirValidationService;
 import de.example.notes.mtbdiagnosis.dto.FhirValidationResult;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.MediaType;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ContentDisposition;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
@@ -60,7 +59,6 @@ public class EpisodeController {
 
 	private static final java.time.format.DateTimeFormatter DAY = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
-	private static final MediaType FHIR_XML = MediaType.parseMediaType("application/fhir+xml");
 
 	private final EpisodeService service;
 
@@ -142,7 +140,7 @@ public class EpisodeController {
 	ResponseEntity<byte[]> exportFhirXml(@PathVariable Long pk) {
 		FhirXmlExport export = fhirExport.exportEpisodeXml(pk);
 		return ResponseEntity.ok()
-			.contentType(FHIR_XML)
+			.contentType(MtbDiagnosisController.FHIR_XML)
 			.header(HttpHeaders.CONTENT_DISPOSITION,
 					ContentDisposition.attachment().filename(export.fileName()).build().toString())
 			.body(export.content());
@@ -220,22 +218,14 @@ public class EpisodeController {
 		EpisodePartType type = partType(slug);
 		// MTB-127: forms on the Allgemein page come back to it (at their section).
 		boolean allgemein = isAllgemein(back, type);
-		String view = allgemein ? AllgemeinPage.VIEW : PARTS_VIEW;
-		if (allgemein) {
-			AllgemeinPage.keep(model, AllgemeinPage.partsAttribute(type), form, result);
-			AllgemeinPage.fill(model, pk, service, diagnoses);
-		}
-		else {
-			addPartsPage(model, pk, type);
-		}
 		List<EpisodePartRow> rows = form.getRows();
 		if ("add".equals(action)) {
 			rows.add(new EpisodePartRow());
-			return view;
+			return partsView(model, pk, type, allgemein, form, result);
 		}
 		if (action.startsWith("remove:")) {
 			rows.remove(rowIndex(rows, action.substring("remove:".length())));
-			return view;
+			return partsView(model, pk, type, allgemein, form, result);
 		}
 		if (!"save".equals(action)) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown form action '" + action + "'");
@@ -243,11 +233,23 @@ public class EpisodeController {
 		validate(type, rows, result);
 		if (result.hasErrors()) {
 			response.setStatus(HttpStatus.BAD_REQUEST.value());
-			return view;
+			return partsView(model, pk, type, allgemein, form, result);
 		}
 		service.saveParts(pk, type, rows);
 		redirect.addFlashAttribute("message", type.getLabel() + " saved.");
 		return allgemein ? "redirect:" + AllgemeinPage.url(pk, slug) : "redirect:/episodes/" + pk + "/parts/" + slug;
+	}
+
+	/** The part's own page or (MTB-127) the Allgemein page, with the posted rows of this part. */
+	private String partsView(Model model, Long pk, EpisodePartType type, boolean allgemein, EpisodePartsForm form,
+			BindingResult result) {
+		if (!allgemein) {
+			addPartsPage(model, pk, type);
+			return PARTS_VIEW;
+		}
+		AllgemeinPage.keep(model, AllgemeinPage.partsAttribute(type), form, result);
+		AllgemeinPage.fill(model, pk, service, diagnoses);
+		return AllgemeinPage.VIEW;
 	}
 
 	/** MTB-127: whether a part form was sent from the Allgemein page (only for its parts; 400 otherwise). */

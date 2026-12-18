@@ -222,4 +222,49 @@ class MtbFhirExportServiceTest {
 			.findFirst()
 			.orElseThrow();
 	}
+
+	/**
+	 * MTB-128: the Molekulares Tumorboard export holds the patient once, every diagnosis of the Tumorboard with its
+	 * observations, and the Einwilligung, ECOG and Probe entries once; the same ids as the diagnosis exports.
+	 */
+	@Test
+	void exportsTheWholeTumorboard() {
+		Long first = service.create(TestData.fullPatient("P-8"), TestData.fullDiagnosis("x"),
+				new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
+		Long episode = episodes.episodeOfPatient("P-8");
+		Long second = service.create(TestData.fullPatient("P-8"), TestData.fullDiagnosis("y"),
+				new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns(), episode);
+		episodes.saveParts(episode, EpisodePartType.EINWILLIGUNG,
+				List.of(new EpisodePartRow(null, Map.of("status", "373066001"))));
+		episodes.saveParts(episode, EpisodePartType.ECOG,
+				List.of(new EpisodePartRow(null, Map.of("datum", "2026-05-04", "allgemeinerLeistungszustand", "1"))));
+		episodes.saveParts(episode, EpisodePartType.VORTHERAPIE,
+				List.of(new EpisodePartRow(null, Map.of("wirkstoffe", "Temozolomid"))));
+
+		FhirXmlExport result = export.exportEpisodeXml(episode);
+		Bundle bundle = fhirContext.newXmlParser()
+			.parseResource(Bundle.class, new String(result.content(), StandardCharsets.UTF_8));
+
+		assertThat(result.fileName()).isEqualTo("MTB-tumorboard-" + episode + ".xml");
+		assertThat(bundle.getType()).isEqualTo(Bundle.BundleType.COLLECTION);
+		List<String> types = bundle.getEntry().stream().map(e -> e.getResource().fhirType()).toList();
+		assertThat(types).as("patient once, two diagnoses, consent and ECOG; no Vortherapie")
+			.containsExactly("Patient", "Condition", "Condition", "Observation", "Observation");
+		List<String> urls = bundle.getEntry().stream().map(e -> e.getFullUrl()).toList();
+		assertThat(urls).as("same ids as the diagnosis exports")
+			.contains(export.toBundle(first).getEntry().get(1).getFullUrl(),
+					export.toBundle(second).getEntry().get(1).getFullUrl())
+			.doesNotHaveDuplicates();
+		assertThat(bundle.getEntry()).allSatisfy(e -> {
+			if (e.getResource() instanceof org.hl7.fhir.r4.model.Condition c) {
+				assertThat(c.getSubject().getReference()).isEqualTo(urls.get(0));
+			}
+		});
+	}
+
+	@Test
+	void exportOfUnknownTumorboardThrows() {
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> export.exportEpisodeXml(999_999L))
+			.isInstanceOf(EpisodeNotFoundException.class);
+	}
 }

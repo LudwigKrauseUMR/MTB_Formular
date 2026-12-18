@@ -163,7 +163,9 @@ class MtbDiagnosisWebFlowTest {
 			.andReturn()
 			.getResponse()
 			.getRedirectedUrl();
-		return location.substring(location.lastIndexOf('/') + 1);
+		// MTB-128: a new Molekulares Tumorboard opens on its Allgemein page, /episodes/<key>/allgemein.
+		String key = location.substring(0, location.lastIndexOf("/allgemein"));
+		return key.substring(key.lastIndexOf('/') + 1);
 	}
 
 	/** Stores a patient with every field through the patient form; returns its page's URL. */

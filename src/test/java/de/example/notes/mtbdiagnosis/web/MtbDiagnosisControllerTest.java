@@ -1244,10 +1244,89 @@ class MtbDiagnosisControllerTest {
 		String html = mvc.perform(get("/mtb-diagnoses/3/edit")).andExpect(status().isOk()).andReturn().getResponse()
 			.getContentAsString();
 
-		assertThat(html).contains("href=\"/episodes/5\"", "<details open", "href=\"#grading\"",
+		assertThat(html).contains("href=\"/episodes/5/allgemein\"", "<details open", "href=\"#grading\"",
 				"href=\"/mtb-diagnoses/4/edit#grading\"");
 		String detail = mvc.perform(get("/mtb-diagnoses/3")).andReturn().getResponse().getContentAsString();
 		assertThat(detail).as("detail page links to the form's sections").contains("href=\"/mtb-diagnoses/3/edit#grading\"")
 			.doesNotContain("href=\"#grading\"");
+	}
+
+	// --- MTB-128: the diagnosis form on the Allgemein page of its Molekulares Tumorboard ----------------------
+
+	private void stubAllgemeinOfDiagnosis3() {
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		EpisodeNavigation navigation = new EpisodeNavigation(5L, "P-5", null,
+				List.of(new EpisodeNavigation.DiagnosisLink(3L, "C34.1")), Map.of());
+		when(episodes.navigationForDiagnosis(3L)).thenReturn(navigation);
+		when(episodes.navigation(5L)).thenReturn(navigation);
+	}
+
+	@Test
+	void savingOnTheAllgemeinPageReturnsThereAtTheDiagnosis() throws Exception {
+		stubAllgemeinOfDiagnosis3();
+		MultiValueMap<String, String> params = validParams();
+		params.add("back", "allgemein");
+
+		mvc.perform(postForm("/mtb-diagnoses/3", params))
+			.andExpect(redirectedUrl("/episodes/5/allgemein#diagnosis-3-diagnosis"))
+			.andExpect(flash().attribute("savedDiagnosis", 3L))
+			.andExpect(flash().attribute("message", "Diagnosis updated."));
+		verify(service).update(eq(3L), any(Patient.class), any(MtbDiagnosis.class), any(), any());
+	}
+
+	@Test
+	void sectionSaveOnTheAllgemeinPageReturnsThereAtTheSection() throws Exception {
+		stubAllgemeinOfDiagnosis3();
+		MultiValueMap<String, String> params = validParams();
+		params.add("back", "allgemein");
+		params.add("action", "save:staging");
+
+		mvc.perform(postForm("/mtb-diagnoses/3", params))
+			.andExpect(redirectedUrl("/episodes/5/allgemein#diagnosis-3-staging"))
+			.andExpect(flash().attribute("savedSection", "staging"))
+			.andExpect(flash().attribute("savedDiagnosis", 3L));
+	}
+
+	@Test
+	void rowActionAndErrorsOnTheAllgemeinPageStayThere() throws Exception {
+		stubAllgemeinOfDiagnosis3();
+		MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+		params.add("back", "allgemein");
+		params.add("action", "add-grading");
+
+		String html = mvc.perform(postForm("/mtb-diagnoses/3", params))
+			.andExpect(status().isOk())
+			.andExpect(view().name("episodes/allgemein"))
+			.andReturn().getResponse().getContentAsString();
+		assertThat(html).contains("id=\"diagnosis-3-grading\"", "name=\"diagnosis.grading.history[0].codes[0].code\"",
+				"name=\"back\" value=\"allgemein\"", "id=\"einwilligung\"");
+
+		params.set("action", "save");
+		params.add("diagnosis.recordedOn", "2026-13-45");
+		mvc.perform(postForm("/mtb-diagnoses/3", params))
+			.andExpect(status().isBadRequest())
+			.andExpect(view().name("episodes/allgemein"))
+			.andExpect(model().attributeHasFieldErrors("diagnosisForm_3", "diagnosis.recordedOn"));
+		verify(service, never()).update(any(), any(), any(), any(), any());
+	}
+
+	@Test
+	void savedMarkOnTheAllgemeinPageOnlyInTheSavedDiagnosis() throws Exception {
+		stubAllgemeinOfDiagnosis3();
+		String html = mvc.perform(get("/episodes/5/allgemein").flashAttr("savedSection", "staging")
+			.flashAttr("savedDiagnosis", 3L)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+		int staging = html.indexOf("id=\"diagnosis-3-staging\"");
+		assertThat(html.substring(staging, html.indexOf("</section>", staging))).contains("class=\"saved\"");
+		assertThat(html.indexOf("class=\"saved\"")).isEqualTo(html.lastIndexOf("class=\"saved\""));
+	}
+
+	@Test
+	void unknownReturnPageOfTheDiagnosisFormIs400() throws Exception {
+		stubAllgemeinOfDiagnosis3();
+		MultiValueMap<String, String> params = validParams();
+		params.add("back", "elsewhere");
+		mvc.perform(postForm("/mtb-diagnoses/3", params)).andExpect(status().isBadRequest());
+		verify(service, never()).update(any(), any(), any(), any(), any());
 	}
 }
