@@ -13,7 +13,8 @@ import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
 /**
  * MTB-122: example episode data for the sample cases of {@link SampleData} (fictitious): Anmeldedatum and entries for
  * every first-degree part, entered as the strings of the simple forms. Codes are plain codes (MV64e style), not
- * checked against MII value sets yet.
+ * checked against MII value sets yet. MTB-125: Einwilligung (SNOMED yes/no), ECOG (with its score) and Probe
+ * (Tumorzellgehalt in %, method code) are valid for their FHIR profiles.
  */
 final class SampleEpisodes {
 
@@ -27,16 +28,17 @@ final class SampleEpisodes {
 	static Map<String, SampleEpisode> byPatientId() {
 		Map<String, SampleEpisode> episodes = new LinkedHashMap<>();
 		episodes.put("SAMPLE-GBM-01", new Builder(LocalDate.of(2026, 9, 22))
-			.add(EpisodePartType.EINWILLIGUNG, "status", "active")
+			.add(EpisodePartType.EINWILLIGUNG, "status", "373066001")
 			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "1", "startdatum",
 					"2025-12-08", "enddatum", "2026-05-25", "wirkstoffe", "Temozolomid",
 					"systemischeTherapieEndeGrund", "regular-completion", "typKategorie", "Radiochemotherapie (Stupp)")
 			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "2", "startdatum",
 					"2026-06-15", "enddatum", "2026-09-01", "wirkstoffe", "Lomustin", "systemischeTherapieEndeGrund",
 					"progression", "typKategorie", "Chemotherapie")
-			.add(EpisodePartType.ECOG, "datum", "2026-09-22")
-			.add(EpisodePartType.ECOG, "datum", "2026-10-08")
-			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "0.7")
+			.add(EpisodePartType.ECOG, "datum", "2026-09-22", "allgemeinerLeistungszustand", "1")
+			.add(EpisodePartType.ECOG, "datum", "2026-10-08", "allgemeinerLeistungszustand", "2")
+			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "70")
+			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "bioinformatic", "tumorzellgehaltWert", "65")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "MGMT-Methylierung")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-09-30")
@@ -47,12 +49,13 @@ final class SampleEpisodes {
 					"grundNichtUmsetzung", "no-indication", "systemischeTherapie", "none")
 			.build());
 		episodes.put("SAMPLE-NSCLC-01", new Builder(LocalDate.of(2026, 5, 4))
-			.add(EpisodePartType.EINWILLIGUNG, "status", "active")
+			.add(EpisodePartType.EINWILLIGUNG, "status", "373066001")
 			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "1", "startdatum",
 					"2025-07-14", "enddatum", "2026-03-30", "wirkstoffe", "Carboplatin, Pemetrexed, Pembrolizumab",
 					"systemischeTherapieEndeGrund", "progression", "typKategorie", "Chemoimmuntherapie")
-			.add(EpisodePartType.ECOG, "datum", "2026-05-04")
-			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "0.45")
+			.add(EpisodePartType.ECOG, "datum", "2026-05-04", "allgemeinerLeistungszustand", "1")
+			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "45")
+			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "bioinformatic", "tumorzellgehaltWert", "38")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-20")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-27")
@@ -63,12 +66,12 @@ final class SampleEpisodes {
 					"systemischeTherapie", "osimertinib")
 			.build());
 		episodes.put("SAMPLE-CRC-01", new Builder(LocalDate.of(2026, 3, 16))
-			.add(EpisodePartType.EINWILLIGUNG, "status", "active")
+			.add(EpisodePartType.EINWILLIGUNG, "status", "373066001")
 			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "1", "startdatum",
 					"2025-10-06", "enddatum", "2026-02-23", "wirkstoffe", "FOLFOX, Bevacizumab",
 					"systemischeTherapieEndeGrund", "progression", "typKategorie", "Chemotherapie + Antikörper")
-			.add(EpisodePartType.ECOG, "datum", "2026-03-16")
-			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "0.6")
+			.add(EpisodePartType.ECOG, "datum", "2026-03-16", "allgemeinerLeistungszustand", "0")
+			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "60")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-04-01")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-04-09", "protokollauszug",
@@ -78,14 +81,15 @@ final class SampleEpisodes {
 					"systemischeTherapie", "encorafenib-cetuximab")
 			.build());
 		episodes.put("SAMPLE-BC-01", new Builder(LocalDate.of(2025, 11, 10))
-			.add(EpisodePartType.EINWILLIGUNG, "status", "active")
+			.add(EpisodePartType.EINWILLIGUNG, "status", "373066001")
 			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "1", "startdatum",
 					"2024-03-04", "enddatum", "2025-09-29", "wirkstoffe", "Letrozol, Palbociclib",
 					"systemischeTherapieEndeGrund", "progression", "typKategorie", "Endokrine Therapie + CDK4/6")
 			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "2", "startdatum",
 					"2025-10-06", "wirkstoffe", "Paclitaxel", "typKategorie", "Chemotherapie")
-			.add(EpisodePartType.ECOG, "datum", "2025-11-10")
-			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "0.8")
+			.add(EpisodePartType.ECOG, "datum", "2025-11-10", "allgemeinerLeistungszustand", "1")
+			.add(EpisodePartType.ECOG, "datum", "2026-03-30", "allgemeinerLeistungszustand", "3")
+			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "80")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2025-11-28")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2025-12-04", "protokollauszug",

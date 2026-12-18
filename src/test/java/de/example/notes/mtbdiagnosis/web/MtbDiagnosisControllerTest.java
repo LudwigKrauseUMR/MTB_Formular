@@ -10,6 +10,7 @@ import de.example.notes.mtbdiagnosis.dto.FhirValidationResult;
 import de.example.notes.mtbdiagnosis.dto.FhirValidationIssue;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
@@ -145,6 +146,9 @@ class MtbDiagnosisControllerTest {
 		when(service.getPatient(any())).thenAnswer(call -> new Patient().id(call.getArgument(0)));
 		when(service.getTumorausbreitung(any())).thenAnswer(call -> new MiiDiagnoseTumorausbreitung());
 		when(service.getWhoGradZns(any())).thenAnswer(call -> new MiiWhoGradTumorZns());
+		// MTB-125: only stored patients can be picked; every posted ID is stored unless a test says otherwise.
+		when(service.hasPatient(any())).thenReturn(true);
+		when(service.patientIds()).thenReturn(List.of("P-1", "P-5", "P-NEW"));
 	}
 
 	@Test
@@ -647,17 +651,42 @@ class MtbDiagnosisControllerTest {
 		assertThat(patient.getGender().getCode()).isEqualTo(dev.pcvolkmer.mv64e.model.GenderCoding.CodeEnum.MALE);
 	}
 
+	/** MTB-125: a patient ID that is not stored is rejected; patients are created in the patient form only. */
 	@Test
-	void newPatientIdCreatesAPatientWithOnlyItsId() throws Exception {
-		when(service.create(any(), any(), any(), any(), any())).thenReturn(8L);
-		when(service.getPatient("P-NEW")).thenReturn(new Patient().id("P-NEW"));
+	void unknownPatientIdIsRejected() throws Exception {
+		when(service.hasPatient("P-UNKNOWN")).thenReturn(false);
+		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
 		MultiValueMap<String, String> params = validParams();
-		params.set("patient.id", " P-NEW ");
+		params.set("patient.id", " P-UNKNOWN ");
 
-		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(status().isFound());
+		mvc.perform(postForm("/mtb-diagnoses", params))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string(containsString("Choose a stored patient")));
+		mvc.perform(postForm("/mtb-diagnoses/3", params)).andExpect(status().isBadRequest());
+		verify(service, never()).create(any(), any(), any(), any(), any());
+		verify(service, never()).update(any(), any(), any(), any(), any());
+	}
 
-		assertThat(createdPatient().getId()).isEqualTo("P-NEW");
-		assertThat(createdPatient().getGender()).isNull();
+	/** MTB-125: the patient is a dropdown of the stored patients, the current one selected. */
+	@Test
+	void patientIsPickedFromTheStoredPatients() throws Exception {
+		when(service.patientIds()).thenReturn(List.of("P-1", "P-2"));
+
+		mvc.perform(get("/mtb-diagnoses/new"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(matchesPattern("(?s).*<select[^>]*name=\"patient.id\".*")))
+			.andExpect(content().string(containsString("<option value=\"P-1\">P-1</option>")))
+			.andExpect(content().string(containsString("<option value=\"P-2\">P-2</option>")))
+			.andExpect(content().string(not(matchesPattern("(?s).*<input[^>]*name=\"patient.id\".*"))));
+	}
+
+	@Test
+	void withoutStoredPatientsTheFormLinksToThePatientForm() throws Exception {
+		when(service.patientIds()).thenReturn(List.of());
+
+		mvc.perform(get("/mtb-diagnoses/new"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("href=\"/patients/new\">enter a new patient</a>")));
 	}
 
 	@Test
@@ -671,7 +700,7 @@ class MtbDiagnosisControllerTest {
 
 		mvc.perform(get("/mtb-diagnoses/3/edit"))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("name=\"patient.id\" value=\"P-1\"")))
+			.andExpect(content().string(containsString("<option value=\"P-1\" selected=\"selected\">P-1</option>")))
 			.andExpect(content().string(containsString("href=\"/patients/9/edit\">edit patient</a>")))
 			.andExpect(content().string(not(containsString("name=\"patient.birthDate\""))));
 
@@ -1173,7 +1202,7 @@ class MtbDiagnosisControllerTest {
 
 		mvc.perform(get("/mtb-diagnoses/new").param("episode", "5"))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("value=\"P-5\"")))
+			.andExpect(content().string(containsString("<option value=\"P-5\" selected=\"selected\">P-5</option>")))
 			.andExpect(content().string(containsString("name=\"episodePk\"")))
 			.andExpect(content().string(containsString("href=\"/episodes/5/parts/vortherapie\"")))
 			.andExpect(content().string(containsString("New diagnosis</summary>")));

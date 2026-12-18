@@ -1,40 +1,83 @@
 package de.example.notes.mtbdiagnosis.dto.episode;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 /**
- * One field of a simple part form (MTB-122).
- *
- * @param key the property of the part's entity, also the form parameter {@code rows[i].values[key]}
- * @param label the model attribute, as shown in the form
- * @param kind how the field is entered and stored
- * @param maxLength the most characters the column holds (decision 0014: 4000 for free text, else 255)
+ * One field of a simple part form (MTB-122): the entity property it is stored in ({@code key}), its label, kind and
+ * maximum length. MTB-125: a coded field can have a fixed list of {@code options} from code system {@code system}
+ * (shown as a dropdown, other codes are rejected); a field can be {@code required}, required together with another
+ * field ({@code requiredWith}), and a number can be limited to {@code min}..{@code max}. These are what the FHIR
+ * profiles of the exported parts need.
  */
-public record PartField(String key, String label, PartFieldKind kind, int maxLength) {
+public record PartField(String key, String label, PartFieldKind kind, int maxLength, boolean required,
+		String requiredWith, String system, List<PartOption> options, BigDecimal min, BigDecimal max) {
 
 	static final int SHORT = 255;
 
 	static final int LONG = 4000;
 
+	public PartField {
+		options = options == null ? List.of() : List.copyOf(options);
+	}
+
+	private static PartField of(String key, String label, PartFieldKind kind, int maxLength) {
+		return new PartField(key, label, kind, maxLength, false, null, null, List.of(), null, null);
+	}
+
 	static PartField text(String key, String label) {
-		return new PartField(key, label, PartFieldKind.TEXT, SHORT);
+		return of(key, label, PartFieldKind.TEXT, SHORT);
 	}
 
 	static PartField longText(String key, String label) {
-		return new PartField(key, label, PartFieldKind.TEXT, LONG);
+		return of(key, label, PartFieldKind.TEXT, LONG);
 	}
 
 	static PartField date(String key, String label) {
-		return new PartField(key, label, PartFieldKind.DATE, SHORT);
+		return of(key, label, PartFieldKind.DATE, SHORT);
 	}
 
 	static PartField decimal(String key, String label) {
-		return new PartField(key, label, PartFieldKind.DECIMAL, SHORT);
+		return of(key, label, PartFieldKind.DECIMAL, SHORT);
 	}
 
 	static PartField count(String key, String label) {
-		return new PartField(key, label, PartFieldKind.COUNT, SHORT);
+		return of(key, label, PartFieldKind.COUNT, SHORT);
 	}
 
 	static PartField code(String key, String label) {
-		return new PartField(key, label, PartFieldKind.CODE, SHORT);
+		return of(key, label, PartFieldKind.CODE, SHORT);
+	}
+
+	/** This field, required in every entry. */
+	PartField asRequired() {
+		return new PartField(key, label, kind, maxLength, true, requiredWith, system, options, min, max);
+	}
+
+	/** This field, required when field {@code otherKey} of the same entry is filled. */
+	PartField requiredTogetherWith(String otherKey) {
+		return new PartField(key, label, kind, maxLength, required, otherKey, system, options, min, max);
+	}
+
+	/** This coded field, limited to {@code choices} of code system {@code codeSystem}. */
+	PartField withOptions(String codeSystem, PartOption... choices) {
+		return new PartField(key, label, kind, maxLength, required, requiredWith, codeSystem, List.of(choices), min,
+				max);
+	}
+
+	/** This number field, limited to {@code from}..{@code to} (inclusive). */
+	PartField withRange(String from, String to) {
+		return new PartField(key, label, kind, maxLength, required, requiredWith, system, options,
+				new BigDecimal(from), new BigDecimal(to));
+	}
+
+	/** Whether the field is entered with a dropdown. */
+	public boolean hasOptions() {
+		return !options.isEmpty();
+	}
+
+	/** The option with {@code code}, if there is one. */
+	public java.util.Optional<PartOption> option(String code) {
+		return options.stream().filter(o -> o.code().equals(code)).findFirst();
 	}
 }

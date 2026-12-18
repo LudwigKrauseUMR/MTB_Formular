@@ -111,12 +111,32 @@ class EpisodeServiceTest {
 	}
 
 	@Test
-	void codesAreStoredAsTheCodeOnly() {
+	void codesWithoutAListAreStoredAsTheCodeOnly() {
 		Long pk = episodes.create(new EpisodeForm("P-4", null));
-		episodes.saveParts(pk, EpisodePartType.EINWILLIGUNG, List.of(row(null, "status", " active ")));
+		episodes.saveParts(pk, EpisodePartType.FOLLOWUP, List.of(row(null, "followUpStatus", " active ")));
+
+		assertThat(jdbc.queryForMap("SELECT follow_up_status_code, follow_up_status_system FROM mtb_followup"))
+			.containsEntry("FOLLOW_UP_STATUS_CODE", "active").containsEntry("FOLLOW_UP_STATUS_SYSTEM", null);
+	}
+
+	/** MTB-125: a code from a dropdown is stored with its code system and display, as the FHIR profiles need. */
+	@Test
+	void codesFromAListAreStoredWithSystemAndDisplay() {
+		Long pk = episodes.create(new EpisodeForm("P-4", null));
+		episodes.saveParts(pk, EpisodePartType.EINWILLIGUNG, List.of(row(null, "status", " 373066001 ")));
+		episodes.saveParts(pk, EpisodePartType.ECOG,
+				List.of(row(null, "datum", "2026-05-04", "allgemeinerLeistungszustand", "2")));
 
 		assertThat(jdbc.queryForMap("SELECT status_code, status_system, status_display FROM mtb_einwilligung"))
-			.containsEntry("STATUS_CODE", "active").containsEntry("STATUS_SYSTEM", null).containsEntry("STATUS_DISPLAY", null);
+			.containsEntry("STATUS_CODE", "373066001")
+			.containsEntry("STATUS_SYSTEM", "http://snomed.info/sct")
+			.containsEntry("STATUS_DISPLAY", "Yes");
+		assertThat(jdbc.queryForMap("SELECT leistungszustand_code, leistungszustand_system FROM mtb_ecog"))
+			.containsEntry("LEISTUNGSZUSTAND_CODE", "2")
+			.containsEntry("LEISTUNGSZUSTAND_SYSTEM",
+					"https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/CodeSystem/mii-cs-onko-allgemeiner-leistungszustand-ecog");
+		assertThat(episodes.getParts(pk, EpisodePartType.ECOG).get(0).getValues())
+			.containsEntry("allgemeinerLeistungszustand", "2");
 	}
 
 	@Test
@@ -190,5 +210,9 @@ class EpisodeServiceTest {
 
 	private static EpisodePartRow row(Long pk, String key, String value) {
 		return new EpisodePartRow(pk, Map.of(key, value));
+	}
+
+	private static EpisodePartRow row(Long pk, String key, String value, String key2, String value2) {
+		return new EpisodePartRow(pk, Map.of(key, value, key2, value2));
 	}
 }

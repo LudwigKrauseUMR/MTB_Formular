@@ -18,6 +18,25 @@ public final class MiiMtbRelease {
 
 	public static final String SNOMED = "http://snomed.info/sct";
 
+	/** MTB-125: LOINC, for the consent and Tumorzellgehalt codes. */
+	public static final String LOINC = "http://loinc.org";
+
+	/** MTB-125: Einwilligung (MTB_Einwilligung), LOINC 105511-0 with a SNOMED yes/no value. */
+	public static final String CONSENT_GIVEN_PROFILE = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-consent-given";
+
+	/** MTB-125: ECOG, from the MII Onkologie module (2026.0.3), referenced by the MTB Behandlungsepisode. */
+	public static final String ECOG_PROFILE = "https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/StructureDefinition/mii-pr-onko-allgemeiner-leistungszustand-ecog";
+
+	public static final String ECOG_CODE_SYSTEM = "https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/CodeSystem/mii-cs-onko-allgemeiner-leistungszustand-ecog";
+
+	/** MTB-125: Probe, as the Specimen profile the MTB NGS-Bericht references (MII Onkologie). */
+	public static final String SPECIMEN_PROFILE = "https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/StructureDefinition/mii-pr-onko-specimen";
+
+	/** MTB-125: Tumorzellgehalt of a Probe, value in percent. */
+	public static final String TUMORZELLGEHALT_PROFILE = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-tumorzellgehalt";
+
+	public static final String TUMORZELLGEHALT_METHOD_CODE_SYSTEM = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-bestimmungsmethode-tumorzellgehalt";
+
 	/** NCI Thesaurus as the MTB profiles name it. */
 	public static final String NCIT = "https://nih-ncpi.github.io/ncpi-fhir-ig/CodeSystem-ncit.html";
 
