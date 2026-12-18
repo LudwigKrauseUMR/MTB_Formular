@@ -29,15 +29,14 @@ Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects
 | `/patients/{pk}`                  | GET    | Patient data and its episodes of care      |
 | `/episodes/new?patient={pk}`      | GET    | Further episode of a patient               |
 | `/search?field={key}&q={text}`    | GET    | Search over all stored fields (MTB-123)    |
-| `/episodes`                       | GET    | Episodes of care (MTB-122)                 |
+| `/episodes`                       | GET    | Molekulare Tumorboards = episodes of care (MTB-122, MTB-126) |
 | `/episodes/new`, `/episodes`      | GET, POST | New episode                             |
 | `/episodes/{pk}`                  | GET    | Episode overview with navigation tree      |
 | `/episodes/{pk}/edit`, `/episodes/{pk}` | GET, POST | Edit the episode (Anmeldedatum)   |
 | `/episodes/{pk}/parts/{part}`     | GET, POST | Simple form of a first-degree part (`action=save`, `add`, `remove:i`) |
-| `/mtb-diagnoses/new?episode={pk}` | GET    | New diagnosis for an episode               |
-| `/mtb-diagnoses`                  | GET    | Overview of all diagnoses                  |
-| `/mtb-diagnoses/new`              | GET    | Empty form                                 |
-| `/mtb-diagnoses`                  | POST   | Create (`action=save`) or add/remove a row |
+| `/mtb-diagnoses/new?episode={pk}` | GET    | New diagnosis within a Molekulares Tumorboard (the only way; without `episode`: 400) |
+| `/mtb-diagnoses`                  | GET    | Overview of all diagnoses (no menu link since MTB-126) |
+| `/mtb-diagnoses`                  | POST   | Create (`action=save`, needs `episodePk`) or add/remove a row |
 | `/mtb-diagnoses/{pk}`             | GET    | Read-only detail page                      |
 | `/mtb-diagnoses/{pk}/edit`        | GET    | Prefilled form                             |
 | `/mtb-diagnoses/{pk}`             | POST   | Update (`action=save`) or add/remove a row |
@@ -80,6 +79,13 @@ Probe (Tumorzellgehalt method and percent) have dropdowns and required fields, a
 episode's diagnoses with the MII profiles `mii-pr-mtb-consent-given`, `mii-pr-onko-allgemeiner-leistungszustand-ecog`,
 `mii-pr-onko-specimen` and `mii-pr-mtb-tumorzellgehalt`. See
 `docs/decisions/0018-patient-dropdown-and-exported-episode-parts.md`.
+
+Molekulares Tumorboard (MTB-126): the GUI calls the episode of care (MII `MTB_EpisodeOfCare`) "Molekulares
+Tumorboard"; the navigation on the left names each by its Anmeldedatum ("Molekulares Tumorboard 22.09.2026"). A
+diagnosis is created only from within a Molekulares Tumorboard ("+ New diagnosis" in the tree or on its page) and
+belongs to its patient: the diagnosis form has no patient field any more (this replaces the MTB-125 patient
+dropdown). The top banner has no "Diagnoses" link. The Tumorzellgehalt field explains its unit: percent (0–100),
+e.g. 70 for 70 % (not 0.7). See `docs/decisions/0019-diagnosis-within-molekulares-tumorboard.md`.
 
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares
