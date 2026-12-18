@@ -8,16 +8,18 @@ import org.springframework.transaction.annotation.Transactional;
 import de.example.notes.mtbdiagnosis.domain.CodedValue;
 import de.example.notes.mtbdiagnosis.domain.MtbPatient;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeSummary;
-import de.example.notes.mtbdiagnosis.dto.patient.PatientForm;
+import de.example.notes.mtbdiagnosis.dto.patient.PatientDiagnosis;
 import de.example.notes.mtbdiagnosis.dto.patient.PatientSummary;
 import de.example.notes.mtbdiagnosis.dto.patient.PatientView;
 import de.example.notes.mtbdiagnosis.repository.EpisodeOfCareRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
+import dev.pcvolkmer.mv64e.model.Patient;
 
 /**
- * MTB-123: the patient is the top level of the GUI. A patient has one or more episodes of care; its data (sex, birth
- * date, …) is still entered in the diagnosis form (decision 0006).
+ * MTB-123: the patient is the top level of the GUI. A patient has one or more episodes of care and diagnoses.
+ * MTB-124: its data (MV64e {@code Patient}: sex, birth date, …) is entered in the patient form, no longer in the
+ * diagnosis form.
  */
 @Service
 @Transactional
@@ -31,8 +33,11 @@ public class PatientService {
 
 	private final EpisodeService episodeService;
 
+	private final MtbPatientMapper patientMapper;
+
 	public PatientService(MtbPatientRepository patients, EpisodeOfCareRepository episodes,
-			MtbDiagnosisRepository diagnoses, EpisodeService episodeService) {
+			MtbDiagnosisRepository diagnoses, EpisodeService episodeService, MtbPatientMapper patientMapper) {
+		this.patientMapper = patientMapper;
 		this.patients = patients;
 		this.episodes = episodes;
 		this.diagnoses = diagnoses;
@@ -76,9 +81,38 @@ public class PatientService {
 		return patientId != null && patients.findByPatientId(patientId.strip()).isPresent();
 	}
 
-	/** Stores a new patient with only its ID and returns its key. */
-	public Long create(PatientForm form) {
-		return patients.save(new MtbPatient(form.getPatientId().strip())).getPk();
+	/** MTB-124: the stored data of the patient, as the MV64e DTO the patient form binds. */
+	@Transactional(readOnly = true)
+	public Patient getData(Long pk) {
+		return patientMapper.toDto(load(pk));
+	}
+
+	/** MTB-124: stores a new patient with its data and returns its key; the ID must not be in use yet. */
+	public Long create(Patient data) {
+		String patientId = data.getId().strip();
+		if (patients.findByPatientId(patientId).isPresent()) {
+			throw new PatientExistsException(patientId);
+		}
+		MtbPatient entity = new MtbPatient(patientId);
+		patientMapper.copyToEntity(data, entity);
+		return patients.save(entity).getPk();
+	}
+
+	/** MTB-124: replaces the data of patient {@code pk}; its ID stays (episodes and diagnoses refer to it). */
+	public void update(Long pk, Patient data) {
+		patientMapper.copyToEntity(data, load(pk));
+	}
+
+	/** MTB-124: the patient's diagnoses, oldest first, with the episode each belongs to. */
+	@Transactional(readOnly = true)
+	public List<PatientDiagnosis> diagnoses(Long pk) {
+		return diagnoses.findByPatient_IdOrderByPkAsc(load(pk).getPatientId())
+			.stream()
+			.map(d -> new PatientDiagnosis(d.getPk(),
+					d.getCode() != null && d.getCode().getCode() != null ? d.getCode().getCode() : d.getDiagnosisId(),
+					d.getRecordedOn(), d.getEpisodeOfCare() == null ? null : d.getEpisodeOfCare().getPk(),
+					d.getEpisodeOfCare() == null ? null : d.getEpisodeOfCare().getAnmeldedatum()))
+			.toList();
 	}
 
 	/** The key of the patient with this ID; 404 when there is none. */

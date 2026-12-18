@@ -22,34 +22,19 @@
 	</div>
 
 	<h2 class="part-title">Patient</h2>
-	<section class="card" id="patient" th:with="p=${patient}">
+	<section class="card" id="patient">
 		<dl class="facts">
 			<dt>Patient ID</dt>
 			<dd>
-				<code th:text="${p.id}">P-1</code>
+				<a th:if="${patientNavigation}" th:href="@{/patients/{p}(p=${patientNavigation.pk})}"><code th:text="*{patient?.id}">P-1</code></a>
+				<code th:unless="${patientNavigation}" th:text="*{patient?.id}">P-1</code>
 				<span th:text="*{patient?.display}"></span>
 				<small class="muted" th:text="*{patient?.system}"></small>
 			</dd>
-			<dt>Gender</dt>
-			<dd th:text="${p.gender?.code} ? ${genderLabels[p.gender.code.value]} : '–'">–</dd>
-			<dt>Birth date</dt>
-			<dd th:text="${p.birthDate} ? ${#dates.format(p.birthDate, 'dd.MM.yyyy')} : '–'">–</dd>
-			<dt>Vital status</dt>
-			<dd th:text="${p.vitalStatus?.code} ? ${vitalStatusLabels[p.vitalStatus.code.value]} : '–'">–</dd>
-			<dt>Date of death</dt>
-			<dd th:text="${p.dateOfDeath} ? ${#dates.format(p.dateOfDeath, 'dd.MM.yyyy')} : '–'">–</dd>
-			<dt>Age</dt>
-			<dd th:text="${p.age?.value} ? ${p.age.value} + ' ' + (${p.age.unit} ? ${ageUnitLabels[p.age.unit.value]} : '') : '–'">–</dd>
-			<dt>Health insurance</dt>
-			<dd>
-				<span th:text="${p.healthInsurance?.type?.code} ? ${insuranceTypeLabels[p.healthInsurance.type.code.value]} : '–'">–</span>
-				<code th:if="${p.healthInsurance?.reference?.id}" th:text="${p.healthInsurance.reference.id}">IK</code>
-			</dd>
-			<dt>Municipality code</dt>
-			<dd th:text="${p.address?.municipalityCode} ?: '–'">–</dd>
-			<dt>Managing site</dt>
-			<dd><span th:insert="~{fragments :: codingText(${p.managingSite})}"></span><span th:unless="${p.managingSite?.code}">–</span></dd>
 		</dl>
+		<!--/* MTB-124: the patient's data is shown and entered on the patient's page. */-->
+		<p class="muted" th:if="${patientNavigation}">Patient data: see the
+			<a th:href="@{/patients/{p}(p=${patientNavigation.pk})}">patient's page</a>.</p>
 	</section>
 
 	<h2 class="part-title">Diagnosis</h2>

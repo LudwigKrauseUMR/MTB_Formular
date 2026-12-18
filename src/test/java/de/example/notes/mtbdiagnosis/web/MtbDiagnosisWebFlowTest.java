@@ -91,36 +91,44 @@ class MtbDiagnosisWebFlowTest {
 			.andExpect(content().string(containsString("03.03.2026 · method not specified")));
 	}
 
+	/** MTB-124: patient data is entered in the patient form; diagnoses refer to the patient and keep its data. */
 	@Test
-	void enterPatientWithDiagnosisAndSeeItAgain() throws Exception {
-		var params = MtbDiagnosisControllerTest.validParams();
-		params.set("patient.id", "FLOW-PAT");
-		MtbDiagnosisControllerTest.addPatientParams(params);
-
-		String location = mvc.perform(post("/mtb-diagnoses").params(params))
-			.andExpect(status().isFound())
-			.andReturn()
-			.getResponse()
-			.getRedirectedUrl();
-
-		mvc.perform(get(location))
+	void enterPatientThenSeveralDiagnosesAndSeeItAgain() throws Exception {
+		String patient = createPatient("FLOW-PAT");
+		mvc.perform(get(patient))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("FLOW-PAT")))
 			.andExpect(content().string(containsString("17.05.1960")))
 			.andExpect(content().string(containsString("Deceased")))
 			.andExpect(content().string(containsString("60 Years")))
 			.andExpect(content().string(containsString("101575519")));
-		mvc.perform(get(location + "/edit"))
+		mvc.perform(get(patient + "/edit"))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("name=\"patient.dateOfDeath\" value=\"2026-02-01\"")))
 			.andExpect(content().string(containsString("<option value=\"GKV\" selected=\"selected\">")));
+
+		var params = MtbDiagnosisControllerTest.validParams();
+		params.set("patient.id", "FLOW-PAT");
+		String first = mvc.perform(post("/mtb-diagnoses").params(params)).andExpect(status().isFound()).andReturn()
+			.getResponse().getRedirectedUrl();
+		params.set("diagnosis.code.code", "C78.0");
+		String second = mvc.perform(post("/mtb-diagnoses").params(params)).andExpect(status().isFound()).andReturn()
+			.getResponse().getRedirectedUrl();
+
+		mvc.perform(get(first))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("href=\"" + patient + "\"><code>FLOW-PAT</code></a>")));
+		mvc.perform(get(patient))
+			.andExpect(content().string(containsString("17.05.1960")))
+			.andExpect(content().string(containsString("href=\"" + first + "\">C34.1</a>")))
+			.andExpect(content().string(containsString("href=\"" + second + "\">C78.0</a>")));
 	}
 
 	@Test
 	void exportStoredDiagnosisAsFhirXml() throws Exception {
+		createPatient("FLOW-FHIR");
 		var params = MtbDiagnosisControllerTest.validParams();
 		params.set("patient.id", "FLOW-FHIR");
-		MtbDiagnosisControllerTest.addPatientParams(params);
 		String location = mvc.perform(post("/mtb-diagnoses").params(params))
 			.andExpect(status().isFound())
 			.andReturn()
@@ -138,6 +146,18 @@ class MtbDiagnosisWebFlowTest {
 			.contains("<birthDate value=\"1960-05-17\"")
 			.contains("<code value=\"C34.1\"")
 			.contains("<recordedDate value=\"2026-03-01\"");
+	}
+
+	/** Stores a patient with every field through the patient form; returns its page's URL. */
+	private String createPatient(String patientId) throws Exception {
+		var params = new org.springframework.util.LinkedMultiValueMap<String, String>();
+		params.add("patient.id", patientId);
+		MtbDiagnosisControllerTest.addPatientParams(params);
+		return mvc.perform(post("/patients").params(params))
+			.andExpect(status().isFound())
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl();
 	}
 
 	@Test

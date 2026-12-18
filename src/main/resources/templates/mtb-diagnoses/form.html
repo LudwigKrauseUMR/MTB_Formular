@@ -7,7 +7,7 @@
 	<nav th:replace="~{navigation :: tree(${patientNavigation}, ${navigation}, 'diagnosis', ${currentDiagnosis}, true)}"></nav>
 	<div class="content">
 	<h1 th:text="${pk} ? 'Edit diagnosis' : 'New diagnosis'">New diagnosis</h1>
-	<p class="muted">Fields of the MV64e <code>Patient</code> and <code>MtbDiagnosis</code>. Only the patient ID (<span class="req">*</span>) is required.</p>
+	<p class="muted">Fields of the MV64e <code>MtbDiagnosis</code>. Only the patient ID (<span class="req">*</span>) is required; the patient data is entered in the patient form.</p>
 
 	<form th:object="${form}" method="post" novalidate
 		  th:action="${pk} ? @{/mtb-diagnoses/{pk}(pk=${pk})} : @{/mtb-diagnoses}">
@@ -23,81 +23,18 @@
 		<h2 class="part-title">Patient</h2>
 
 		<section class="card" id="patient">
-			<h2>Patient data</h2>
+			<h2>Patient</h2>
 			<div class="row">
 				<label>Patient ID<span class="req" aria-hidden="true">*</span>
 					<input type="text" th:field="*{patient.id}" th:errorclass="invalid" required>
 					<small class="error" th:if="${#fields.hasErrors('patient.id')}" th:errors="*{patient.id}"></small>
-				</label>
-				<label>Gender
-					<select th:field="*{patient.gender.code}">
-						<option value="">– not specified –</option>
-						<option th:each="g : ${genders}" th:value="${g.code}" th:text="${g.label}">Female</option>
-					</select>
-				</label>
-				<label>Birth date
-					<input type="date" th:field="*{patient.birthDate}" th:errorclass="invalid">
-					<small class="error" th:if="${#fields.hasErrors('patient.birthDate')}" th:errors="*{patient.birthDate}"></small>
+					<small class="muted">A patient that does not exist yet is created with only this ID.</small>
 				</label>
 			</div>
-			<div class="row">
-				<label>Vital status
-					<select th:field="*{patient.vitalStatus.code}">
-						<option value="">– not specified –</option>
-						<option th:each="v : ${vitalStatuses}" th:value="${v.code}" th:text="${v.label}">Alive</option>
-					</select>
-				</label>
-				<label>Date of death
-					<input type="date" th:field="*{patient.dateOfDeath}" th:errorclass="invalid">
-					<small class="error" th:if="${#fields.hasErrors('patient.dateOfDeath')}" th:errors="*{patient.dateOfDeath}"></small>
-				</label>
-				<label class="narrow">Age
-					<input type="text" inputmode="decimal" th:field="*{patient.age.value}" th:errorclass="invalid">
-					<small class="error" th:if="${#fields.hasErrors('patient.age.value')}" th:errors="*{patient.age.value}"></small>
-				</label>
-				<label class="narrow">Age unit
-					<select th:field="*{patient.age.unit}">
-						<option value="">–</option>
-						<option th:each="u : ${ageUnits}" th:value="${u.code}" th:text="${u.label}">Years</option>
-					</select>
-				</label>
-			</div>
+			<!--/* MTB-124: the patient's data is entered in the patient form, no longer here. */-->
+			<p class="muted" th:if="${patientNavigation}">Patient data (sex, date of birth, health insurance, address):
+				<a th:href="@{/patients/{p}/edit(p=${patientNavigation.pk})}">edit patient</a>.</p>
 			<div th:replace="~{fragments :: sectionSave('patient')}"></div>
-		</section>
-
-		<section class="card" id="patient-insurance">
-			<h2>Health insurance</h2>
-			<div class="row">
-				<label>Insurance type
-					<select th:field="*{patient.healthInsurance.type.code}">
-						<option value="">– not specified –</option>
-						<option th:each="t : ${insuranceTypes}" th:value="${t.code}" th:text="${t.label}">GKV</option>
-					</select>
-				</label>
-				<label>Health insurance ID (IK number)
-					<input type="text" th:field="*{patient.healthInsurance.reference.id}" th:errorclass="invalid">
-					<small class="error" th:if="${#fields.hasErrors('patient.healthInsurance.reference.id')}"
-						   th:errors="*{patient.healthInsurance.reference.id}"></small>
-				</label>
-				<input type="hidden" th:field="*{patient.healthInsurance.reference.display}">
-				<input type="hidden" th:field="*{patient.healthInsurance.reference.system}">
-				<input type="hidden" th:field="*{patient.healthInsurance.reference.type}">
-			</div>
-			<div th:replace="~{fragments :: sectionSave('patient-insurance')}"></div>
-		</section>
-
-		<section class="card" id="patient-address">
-			<h2>Address &amp; managing site</h2>
-			<div class="row">
-				<label>Municipality code (AGS)
-					<input type="text" th:field="*{patient.address.municipalityCode}" th:errorclass="invalid">
-					<small class="error" th:if="${#fields.hasErrors('patient.address.municipalityCode')}"
-						   th:errors="*{patient.address.municipalityCode}"></small>
-				</label>
-			</div>
-			<h3>Managing site</h3>
-			<div th:replace="~{fragments :: coding('patient.managingSite', null, null, null)}"></div>
-			<div th:replace="~{fragments :: sectionSave('patient-address')}"></div>
 		</section>
 
 		<h2 class="part-title">Diagnosis</h2>

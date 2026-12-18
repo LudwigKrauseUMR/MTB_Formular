@@ -19,7 +19,7 @@ final class FormSections {
 	private static final String SAVE_SECTION_PREFIX = SAVE + ":";
 
 	/** Ids of the form's sections ({@code <section id>}) that have a save button, in page order. */
-	static final List<String> IDS = List.of("patient", "patient-insurance", "patient-address", "diagnosis",
+	static final List<String> IDS = List.of("patient", "diagnosis",
 			"diagnosis-code", "topography", "type-history", "grading", "staging", "tumorausbreitung", "who-grad-zns",
 			"germline", "histology", "notes");
 

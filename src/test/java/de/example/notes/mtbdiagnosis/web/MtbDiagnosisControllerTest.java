@@ -3,6 +3,7 @@ package de.example.notes.mtbdiagnosis.web;
 import static org.mockito.Mockito.verifyNoInteractions;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeNavigation;
+import de.example.notes.mtbdiagnosis.dto.patient.PatientNavigation;
 import de.example.notes.mtbdiagnosis.service.EpisodeService;
 import de.example.notes.mtbdiagnosis.service.FhirValidationService;
 import de.example.notes.mtbdiagnosis.dto.FhirValidationResult;
@@ -586,25 +587,22 @@ class MtbDiagnosisControllerTest {
 	}
 
 	@Test
-	void newFormShowsPatientAboveDiagnosis() throws Exception {
+	void newFormHasOnlyThePatientIdAboveTheDiagnosis() throws Exception {
 		String html = mvc.perform(get("/mtb-diagnoses/new"))
 			.andExpect(status().isOk())
 			.andReturn()
 			.getResponse()
 			.getContentAsString();
 
-		for (String name : List.of("patient.id", "patient.gender.code", "patient.birthDate", "patient.vitalStatus.code",
+		assertThat(html).contains("name=\"patient.id\"");
+		for (String name : List.of("patient.gender.code", "patient.birthDate", "patient.vitalStatus.code",
 				"patient.dateOfDeath", "patient.age.value", "patient.age.unit", "patient.healthInsurance.type.code",
 				"patient.healthInsurance.reference.id", "patient.address.municipalityCode",
 				"patient.managingSite.code")) {
-			assertThat(html).as(name).contains("name=\"" + name + "\"");
+			assertThat(html).as("MTB-124: in the patient form now: " + name).doesNotContain("name=\"" + name + "\"");
 		}
-		assertThat(html).contains("<option value=\"female\">Female</option>")
-			.contains("<option value=\"GKV\">GKV – statutory health insurance</option>")
-			.contains("<option value=\"Years\">Years</option>");
 		assertThat(html.indexOf("id=\"patient\"")).as("patient section first").isPositive()
 			.isLessThan(html.indexOf("id=\"diagnosis\""));
-		assertThat(html.indexOf("name=\"patient.id\"")).isLessThan(html.indexOf("name=\"diagnosis.recordedOn\""));
 		assertThat(html).as("the diagnosis' patient ID is no input of its own")
 			.doesNotContain("name=\"diagnosis.patient.id\"");
 	}
@@ -632,89 +630,72 @@ class MtbDiagnosisControllerTest {
 	}
 
 	@Test
-	void createSavesPatientFields() throws Exception {
+	void createKeepsTheStoredPatientDataAndIgnoresPostedPatientFields() throws Exception {
 		when(service.create(any(), any(), any(), any(), any())).thenReturn(8L);
+		Patient stored = TestData.fullPatient("P-1").gender(new dev.pcvolkmer.mv64e.model.GenderCoding()
+			.code(dev.pcvolkmer.mv64e.model.GenderCoding.CodeEnum.MALE));
+		when(service.getPatient("P-1")).thenReturn(stored);
 		MultiValueMap<String, String> params = validParams();
 		addPatientParams(params);
+		params.set("patient.birthDate", LocalDate.now().plusDays(1).toString());
+		params.set("patient.age.value", "sixty");
 
 		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(status().isFound());
 
 		Patient patient = createdPatient();
-		assertThat(patient.getId()).isEqualTo("P-1");
-		assertThat(patient.getGender().getCode()).isEqualTo(dev.pcvolkmer.mv64e.model.GenderCoding.CodeEnum.FEMALE);
-		assertThat(patient.getBirthDate()).isEqualTo(TestData.date(1960, 5, 17));
-		assertThat(patient.getVitalStatus().getCode()).isEqualTo(dev.pcvolkmer.mv64e.model.VitalStatusCoding.CodeEnum.DECEASED);
-		assertThat(patient.getDateOfDeath()).isEqualTo(TestData.date(2026, 2, 1));
-		assertThat(patient.getAge().getValue()).isEqualByComparingTo("60");
-		assertThat(patient.getAge().getUnit()).isEqualTo(dev.pcvolkmer.mv64e.model.Age.UnitEnum.YEARS);
-		assertThat(patient.getHealthInsurance().getType().getCode())
-			.isEqualTo(dev.pcvolkmer.mv64e.model.HealthInsuranceTypeCoding.CodeEnum.GKV);
-		assertThat(patient.getHealthInsurance().getReference().getId()).isEqualTo("101575519");
-		assertThat(patient.getAddress().getMunicipalityCode()).isEqualTo("13003000");
-		assertThat(patient.getManagingSite().getCode()).isEqualTo("UKR");
+		assertThat(patient).as("the stored patient, unchanged").isSameAs(stored);
+		assertThat(patient.getGender().getCode()).isEqualTo(dev.pcvolkmer.mv64e.model.GenderCoding.CodeEnum.MALE);
 	}
 
 	@Test
-	void invalidPatientValuesReturn400() throws Exception {
+	void newPatientIdCreatesAPatientWithOnlyItsId() throws Exception {
+		when(service.create(any(), any(), any(), any(), any())).thenReturn(8L);
+		when(service.getPatient("P-NEW")).thenReturn(new Patient().id("P-NEW"));
 		MultiValueMap<String, String> params = validParams();
-		params.add("patient.birthDate", LocalDate.now().plusDays(1).toString());
-		params.add("patient.age.value", "-1");
-		params.add("patient.address.municipalityCode", "x".repeat(256));
+		params.set("patient.id", " P-NEW ");
 
-		mvc.perform(postForm("/mtb-diagnoses", params))
-			.andExpect(status().isBadRequest())
-			.andExpect(model().attributeHasFieldErrors("form", "patient.birthDate", "patient.age.value",
-					"patient.address.municipalityCode"))
-			.andExpect(content().string(containsString("Birth date must not be in the future")))
-			.andExpect(content().string(containsString("Age must not be negative")));
-		verify(service, never()).create(any(), any(), any(), any(), any());
+		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(status().isFound());
+
+		assertThat(createdPatient().getId()).isEqualTo("P-NEW");
+		assertThat(createdPatient().getGender()).isNull();
 	}
 
 	@Test
-	void nonNumericAgeReturns400() throws Exception {
-		MultiValueMap<String, String> params = validParams();
-		params.add("patient.age.value", "sixty");
-
-		mvc.perform(postForm("/mtb-diagnoses", params))
-			.andExpect(status().isBadRequest())
-			.andExpect(model().attributeHasFieldErrorCode("form", "patient.age.value", "typeMismatch"));
-		verify(service, never()).create(any(), any(), any(), any(), any());
-	}
-
-	@Test
-	void editFormAndDetailShowStoredPatient() throws Exception {
+	void editFormAndDetailShowOnlyThePatientIdWithLinksToThePatient() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
 		when(service.getPatient("P-1")).thenReturn(TestData.fullPatient("P-1"));
+		EpisodeNavigation navigation = new EpisodeNavigation(5L, "P-1", null,
+				List.of(new EpisodeNavigation.DiagnosisLink(3L, "C34.1")), Map.of());
+		when(episodes.navigationForDiagnosis(3L)).thenReturn(navigation);
+		when(episodes.patientNavigation("P-1")).thenReturn(new PatientNavigation(9L, "P-1", List.of(navigation)));
 
 		mvc.perform(get("/mtb-diagnoses/3/edit"))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("name=\"patient.id\" value=\"P-1\"")))
-			.andExpect(content().string(containsString("<option value=\"female\" selected=\"selected\">")))
-			.andExpect(content().string(containsString("name=\"patient.birthDate\" value=\"1960-05-17\"")))
-			.andExpect(content().string(containsString("name=\"patient.address.municipalityCode\" value=\"13003000\"")));
+			.andExpect(content().string(containsString("href=\"/patients/9/edit\">edit patient</a>")))
+			.andExpect(content().string(not(containsString("name=\"patient.birthDate\""))));
 
 		mvc.perform(get("/mtb-diagnoses/3"))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("Female")))
-			.andExpect(content().string(containsString("17.05.1960")))
-			.andExpect(content().string(containsString("GKV – statutory health insurance")))
-			.andExpect(content().string(containsString("101575519")))
-			.andExpect(content().string(containsString("13003000")));
+			.andExpect(content().string(containsString("href=\"/patients/9\"><code>P-1</code></a>")))
+			.andExpect(content().string(not(containsString("17.05.1960"))));
 	}
 
 	@Test
-	void updatePassesPatientToService() throws Exception {
+	void updateMovesTheDiagnosisToTheEnteredPatientIdWithItsStoredData() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+		Patient stored = TestData.fullPatient("P-NEW");
+		when(service.getPatient("P-NEW")).thenReturn(stored);
 		MultiValueMap<String, String> params = validParams();
 		params.set("patient.id", "P-NEW");
 		addPatientParams(params);
+		params.set("patient.id", "P-NEW");
 
 		mvc.perform(postForm("/mtb-diagnoses/3", params)).andExpect(status().isFound());
 
 		ArgumentCaptor<Patient> patient = ArgumentCaptor.forClass(Patient.class);
 		verify(service).update(eq(3L), patient.capture(), any(MtbDiagnosis.class), any(), any());
-		assertThat(patient.getValue().getId()).isEqualTo("P-NEW");
-		assertThat(patient.getValue().getAddress().getMunicipalityCode()).isEqualTo("13003000");
+		assertThat(patient.getValue()).isSameAs(stored);
 	}
 
 	// --- MTB-109: FHIR XML export --------------------------------------------------------------------
