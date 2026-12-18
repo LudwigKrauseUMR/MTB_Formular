@@ -1219,7 +1219,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(not(containsString("name=\"patient.id\""))))
 			.andExpect(content().string(containsString("name=\"episodePk\"")))
-			.andExpect(content().string(containsString("href=\"/episodes/5/parts/vortherapie\"")))
+			.andExpect(content().string(containsString("href=\"/episodes/5/allgemein#vortherapie\"")))
 			.andExpect(content().string(containsString("New diagnosis</summary>")));
 	}
 

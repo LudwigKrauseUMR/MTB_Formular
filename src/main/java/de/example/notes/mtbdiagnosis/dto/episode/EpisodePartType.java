@@ -151,4 +151,15 @@ public enum EpisodePartType {
 			default -> null;
 		};
 	}
+
+	/**
+	 * MTB-127: the parts shown on the Allgemein page of a Molekulares Tumorboard and listed under "Allgemein" in the
+	 * navigation (with Diagnose), in the model's order.
+	 */
+	public static final List<EpisodePartType> ALLGEMEIN = List.of(EINWILLIGUNG, VORTHERAPIE, ECOG, PROBE);
+
+	/** MTB-127: whether this part is on the Allgemein page. */
+	public boolean isAllgemein() {
+		return ALLGEMEIN.contains(this);
+	}
 }

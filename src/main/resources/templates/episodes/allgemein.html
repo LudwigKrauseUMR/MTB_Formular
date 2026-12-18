@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Allgemein · Molekulares Tumorboard ' + ${navigation.patientId})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<!--/* MTB-127: one scrollable page with all contents of the parts under "Allgemein" in the navigation: the
+	 Molekulares Tumorboard's own fields, Einwilligung, Diagnose, Vortherapie, ECOG and Probe, all open, one below the
+	 other. The navigation entries under Allgemein jump to their section here. */-->
+<main class="with-toc">
+	<nav th:replace="~{navigation :: tree(${patientNavigation}, ${navigation}, 'allgemein', null, false)}"></nav>
+	<div class="content allgemein">
+	<div th:replace="~{fragments :: flash}"></div>
+	<h1>Allgemein <small class="muted">Molekulares Tumorboard <span th:text="${navigation.patientId}">P-1</span>
+		<span th:if="${navigation.anmeldedatum}" th:text="${#temporals.format(navigation.anmeldedatum, 'dd.MM.yyyy')}">22.09.2026</span></small></h1>
+
+	<h2 class="part-title" id="tumorboard">Molekulares Tumorboard</h2>
+	<form th:object="${form}" method="post" novalidate th:action="@{/episodes/{pk}(pk=${pk})} + '#tumorboard'">
+		<input type="hidden" name="back" value="allgemein">
+		<section class="card">
+			<div class="row">
+				<label>Patient ID
+					<input type="text" th:field="*{patientId}" readonly>
+				</label>
+				<label>Anmeldedatum
+					<input type="date" th:field="*{anmeldedatum}" th:classappend="${#fields.hasErrors('anmeldedatum')} ? 'invalid'">
+					<span class="error" th:if="${#fields.hasErrors('anmeldedatum')}">Enter a date.</span>
+				</label>
+			</div>
+			<div class="form-actions"><button type="submit">Save</button></div>
+		</section>
+	</form>
+
+	<th:block th:each="type, it : ${allgemeinTypes}">
+		<!--/* Diagnose comes after Einwilligung, as in the model and the navigation. */-->
+		<th:block th:if="${it.index == 1}">
+			<h2 class="part-title" id="diagnose">Diagnose <span class="count" th:text="${#lists.size(allgemeinDiagnoses)}">1</span></h2>
+			<p th:if="${#lists.isEmpty(allgemeinDiagnoses)}" class="empty">No diagnosis yet.</p>
+			<article th:each="d : ${allgemeinDiagnoses}" class="allgemein-diagnosis" th:id="'diagnosis-' + ${d.pk}">
+				<div class="title-row">
+					<h3>Diagnose <a th:href="@{/mtb-diagnoses/{p}(p=${d.pk})}" th:text="${d.label}">C34.1</a></h3>
+					<a class="button" th:href="@{/mtb-diagnoses/{p}/edit(p=${d.pk})}">Edit</a>
+				</div>
+				<th:block th:replace="~{mtb-diagnoses/detail :: content(${d.diagnosis}, ${d.tumorausbreitung}, ${d.whoGradZns}, 'diagnosis-' + ${d.pk} + '-')}"></th:block>
+			</article>
+			<p><a class="button secondary" th:href="@{/mtb-diagnoses/new(episode=${pk})}">+ New diagnosis</a></p>
+		</th:block>
+
+		<h2 class="part-title" th:id="${type.slug}" th:with="n=${__${'parts_' + type.name().toLowerCase()}__.rows.size()}">
+			<span th:text="${type.label}">Vortherapie</span> <span class="count" th:text="${n}">0</span></h2>
+		<p class="muted" th:if="${type.exported}">MII <code th:text="${type.modelClass}">ECOG</code>, FHIR profile
+			<code th:text="${type.fhirProfile}">mii-pr-onko-allgemeiner-leistungszustand-ecog</code>.</p>
+		<form th:replace="~{episodes/parts :: partForm(${type}, ${'parts_' + type.name().toLowerCase()}, 'allgemein')}"></form>
+	</th:block>
+	</div>
+</main>
+</body>
+</html>

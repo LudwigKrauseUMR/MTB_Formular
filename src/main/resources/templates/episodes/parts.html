@@ -13,15 +13,22 @@
 			<code th:text="${partType.fhirProfile}">mii-pr-onko-allgemeiner-leistungszustand-ecog</code>).</th:block>
 		<th:block th:unless="${partType.exported}">Codes are entered as the code only. Not part of the FHIR export or validation yet.</th:block></p>
 
-	<form th:object="${parts}" method="post" novalidate
-		  th:action="@{/episodes/{pk}/parts/{slug}(pk=${pk},slug=${partType.slug})}">
+	<form th:replace="~{episodes/parts :: partForm(${partType}, 'parts', null)}"></form>
+	</div>
+</main>
+<th:block th:if="false">
+<!--/* MTB-127: the entries of one part as a form; formName is the model attribute holding its rows, back is
+	 'allgemein' on the Allgemein page (actions return there) or null on the part's own page. */-->
+<th:block th:fragment="partForm(partType, formName, back)">
+	<form th:object="${__${formName}__}" method="post" novalidate
+		  th:action="@{/episodes/{pk}/parts/{slug}(pk=${pk},slug=${partType.slug})} + (${back} ? '#' + ${partType.slug} : '')">
 		<!--/* Default button: pressing Enter in a field saves. */-->
 		<button type="submit" name="action" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">Save</button>
 		<div class="alert" th:if="${#fields.hasErrors('*')}" role="alert">Please correct the highlighted fields.</div>
 
-		<p th:if="${#lists.isEmpty(parts.rows)}" class="empty">No entries yet.</p>
+		<p th:if="*{#lists.isEmpty(rows)}" class="empty">No entries yet.</p>
 
-		<section class="card part-entry" th:each="row, s : *{rows}" th:id="'entry-' + ${s.index}">
+		<section class="card part-entry" th:each="row, s : *{rows}" th:id="${back} ? ${partType.slug + '-entry-' + s.index} : ${'entry-' + s.index}">
 			<div class="title-row">
 				<h2 th:text="${partType.label} + ' ' + ${s.count}">Vortherapie 1</h2>
 				<button type="submit" name="action" th:value="'remove:' + ${s.index}" class="link danger"
@@ -50,12 +57,14 @@
 		</section>
 
 		<p><button type="submit" name="action" value="add" class="secondary">+ Add <span th:text="${partType.label}">Vortherapie</span></button></p>
-		<div class="form-actions" id="save">
+		<!--/* MTB-127: on the Allgemein page, every action returns there. */-->
+		<input type="hidden" name="back" th:if="${back}" th:value="${back}">
+		<div class="form-actions" th:id="${back} ? ${partType.slug + '-save'} : 'save'">
 			<button type="submit" name="action" value="save">Save</button>
-			<a th:href="@{/episodes/{pk}(pk=${pk})}">Back to Molekulares Tumorboard</a>
+			<a th:unless="${back}" th:href="@{/episodes/{pk}(pk=${pk})}">Back to Molekulares Tumorboard</a>
 		</div>
 	</form>
-	</div>
-</main>
+</th:block>
+</th:block>
 </body>
 </html>

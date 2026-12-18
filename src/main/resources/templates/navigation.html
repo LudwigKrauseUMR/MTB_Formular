@@ -47,30 +47,41 @@
 		<summary><a th:href="@{/episodes/{pk}(pk=${ep})}" th:classappend="${here == 'episode-detail'} ? 'current'"
 					th:text="'Molekulares Tumorboard ' + (${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '(ohne Datum) #' + ${ep})">Molekulares Tumorboard 22.09.2026</a></summary>
 		<ul>
-			<li><a th:href="@{/episodes/{pk}/edit(pk=${ep})}" th:classappend="${here == 'episode'} ? 'current'">General</a></li>
-			<li th:replace="~{navigation :: partNode(${e.partTypes()[0]}, ${e}, ${here})}"></li>
-			<li>
-				<details th:open="${open and (currentDiagnosis != null or current == 'diagnosis')}">
-					<summary>Diagnose <span class="count" th:text="${#lists.size(e.diagnoses)}">0</span></summary>
+			<!--/* MTB-127: Einwilligung, Diagnose, Vortherapie, ECOG and Probe are under "Allgemein": one scrollable page
+				 with all their contents; the entries jump to their section there. */-->
+			<li th:with="allgemein=@{/episodes/{pk}/allgemein(pk=${ep})}">
+				<details class="allgemein-node" th:open="${open}">
+					<summary><a th:href="${allgemein}" th:classappend="${here == 'allgemein' or here == 'episode'} ? 'current'">Allgemein</a></summary>
 					<ul>
-						<li th:each="d : ${e.diagnoses}">
-							<details th:open="${d.pk == currentDiagnosis}">
-								<summary><a th:href="@{/mtb-diagnoses/{pk}(pk=${d.pk})}" th:text="${d.label}"
-											th:classappend="${d.pk == currentDiagnosis} ? 'current'">C34.1</a></summary>
-								<ul th:replace="~{navigation :: diagnosisSections(${(d.pk == currentDiagnosis and sectionsHere) ? '' : '/mtb-diagnoses/' + d.pk + '/edit'})}"></ul>
+						<li th:replace="~{navigation :: allgemeinLink(${e.partTypes()[0]}, ${e}, ${allgemein}, ${here})}"></li>
+						<li>
+							<details th:open="${open and (currentDiagnosis != null or current == 'diagnosis' or current == 'allgemein')}">
+								<summary><a th:href="${allgemein} + '#diagnose'">Diagnose</a> <span class="count" th:text="${#lists.size(e.diagnoses)}">0</span></summary>
+								<ul>
+									<li th:each="d : ${e.diagnoses}">
+										<details th:open="${d.pk == currentDiagnosis}">
+											<summary><a th:href="@{/mtb-diagnoses/{pk}(pk=${d.pk})}" th:text="${d.label}"
+														th:classappend="${d.pk == currentDiagnosis} ? 'current'">C34.1</a></summary>
+											<ul th:replace="~{navigation :: diagnosisSections(${(d.pk == currentDiagnosis and sectionsHere) ? '' : '/mtb-diagnoses/' + d.pk + '/edit'})}"></ul>
+										</details>
+									</li>
+									<li th:if="${open and currentDiagnosis == null and current == 'diagnosis'}">
+										<details open>
+											<summary class="current">New diagnosis</summary>
+											<ul th:replace="~{navigation :: diagnosisSections('')}"></ul>
+										</details>
+									</li>
+									<li><a class="add-link" th:href="@{/mtb-diagnoses/new(episode=${ep})}">+ New diagnosis</a></li>
+								</ul>
 							</details>
 						</li>
-						<li th:if="${open and currentDiagnosis == null and current == 'diagnosis'}">
-							<details open>
-								<summary class="current">New diagnosis</summary>
-								<ul th:replace="~{navigation :: diagnosisSections('')}"></ul>
-							</details>
-						</li>
-						<li><a class="add-link" th:href="@{/mtb-diagnoses/new(episode=${ep})}">+ New diagnosis</a></li>
+						<th:block th:each="type : ${e.partTypes()}" th:if="${type.allgemein and type.name() != 'EINWILLIGUNG'}">
+							<li th:replace="~{navigation :: allgemeinLink(${type}, ${e}, ${allgemein}, ${here})}"></li>
+						</th:block>
 					</ul>
 				</details>
 			</li>
-			<th:block th:each="type : ${e.partTypes()}" th:unless="${type.name() == 'EINWILLIGUNG'}">
+			<th:block th:each="type : ${e.partTypes()}" th:unless="${type.allgemein}">
 				<li th:replace="~{navigation :: partNode(${type}, ${e}, ${here})}"></li>
 			</th:block>
 		</ul>
@@ -89,6 +100,12 @@
 			<span th:text="${type.label}">NGS-Bericht</span> <span class="count" th:text="${navigation.count(type)}">0</span></a></summary>
 		<ul th:replace="~{navigation :: modelNodes(${type.subTypes})}"></ul>
 	</details>
+</li>
+
+<!--/* MTB-127: a part under Allgemein: jumps to its section on the Allgemein page, with its entry count. */-->
+<li th:fragment="allgemeinLink(type, navigation, allgemein, current)">
+	<a th:href="${allgemein} + '#' + ${type.slug}" th:classappend="${current == 'part:' + type.slug} ? 'current'">
+		<span th:text="${type.label}">ECOG</span> <span class="count" th:text="${navigation.count(type)}">0</span></a>
 </li>
 
 <!--/* Model classes below a part (recursive); no form yet. */-->

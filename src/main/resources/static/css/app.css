@@ -201,3 +201,8 @@ main.with-toc { grid-template-columns: 250px minmax(0, 1fr); }
 .button.secondary:hover { background: #eef4fa; }
 .toc.tree .episode-node > details > summary > a { font-weight: 600; }
 .search-form select, .search-form input[type=search] { min-width: 18rem; }
+
+/* MTB-127: the Allgemein page: all parts one below the other; anchors keep a little space above. */
+.allgemein [id] { scroll-margin-top: 1rem; }
+.allgemein-diagnosis { border-left: 3px solid var(--accent); padding-left: .75rem; margin-bottom: 1.5rem; }
+.allgemein-diagnosis h3 { margin: 0; }

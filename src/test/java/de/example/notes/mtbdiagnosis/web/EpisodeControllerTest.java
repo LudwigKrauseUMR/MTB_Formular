@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.time.LocalDate;
 import java.util.EnumMap;
@@ -132,12 +133,15 @@ class EpisodeControllerTest {
 		int start = html.indexOf("<nav class=\"toc tree\"");
 		String tree = html.substring(start, html.indexOf("</nav>", start));
 		for (EpisodePartType type : EpisodePartType.values()) {
-			assertThat(tree).as(type.name()).contains("href=\"/episodes/5/parts/" + type.getSlug() + "\"");
+			// MTB-127: the parts under Allgemein jump to their section on the Allgemein page.
+			String link = type.isAllgemein() ? "/episodes/5/allgemein#" : "/episodes/5/parts/";
+			assertThat(tree).as(type.name()).contains("href=\"" + link + type.getSlug() + "\"");
 		}
-		assertThat(tree).contains("href=\"/episodes/5/edit\"", "href=\"/mtb-diagnoses/11\"",
+		assertThat(tree).contains("href=\"/episodes/5/allgemein\"", "href=\"/mtb-diagnoses/11\"",
 				"href=\"/mtb-diagnoses/11/edit#grading\"", "href=\"/mtb-diagnoses/new?episode=5\"");
 		assertThat(tree).as("model order: Einwilligung, Diagnose, Vortherapie")
-			.containsSubsequence("parts/einwilligung", "Diagnose", "parts/vortherapie", "parts/followup");
+			.containsSubsequence(">Allgemein<", "allgemein#einwilligung", "allgemein#diagnose", "allgemein#vortherapie",
+					"allgemein#ecog", "allgemein#probe", "parts/molekular-pathologie-befund", "parts/followup");
 		assertThat(tree).as("deeper classes, no form yet").contains("class=\"no-form\"", "IHC_Befund", "MSI_MMR_Ergebnis",
 				"Copy_Number_Variante", "Response_Befund");
 		assertThat(tree).as("counts").contains("Vortherapie</span> <span class=\"count\">2</span>");
@@ -300,5 +304,92 @@ class EpisodeControllerTest {
 		assertThat(input).contains("aria-describedby=\"help-0-tumorzellgehaltWert\"");
 		assertThat(html).contains("Einheit: Prozent (%)", "70 % Tumorzellen → 70 eingeben (nicht 0.7)", "35.5");
 		assertThat(html).as("only the Tumorzellgehalt has a hint").containsOnlyOnce("class=\"muted field-help\"");
+	}
+
+	// --- MTB-127: Allgemein page --------------------------------------------------------------------
+
+	private void stubDiagnosis11() {
+		when(service.get(11L)).thenReturn(de.example.notes.mtbdiagnosis.TestData.fullDiagnosis("D-11"));
+		when(service.getTumorausbreitung(11L)).thenReturn(new de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung());
+		when(service.getWhoGradZns(11L)).thenReturn(new de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns());
+	}
+
+	/** MTB-127: one page with the Tumorboard's fields, Einwilligung, Diagnose, Vortherapie, ECOG and Probe, all open. */
+	@Test
+	void allgemeinShowsAllContentsOnOnePage() throws Exception {
+		stubDiagnosis11();
+		when(episodes.getParts(5L, EpisodePartType.ECOG)).thenReturn(
+				List.of(new EpisodePartRow(1L, Map.of("datum", "2026-01-02", "allgemeinerLeistungszustand", "2"))));
+		when(episodes.getParts(5L, EpisodePartType.VORTHERAPIE)).thenReturn(
+				List.of(new EpisodePartRow(31L, Map.of("wirkstoffe", "Temozolomid"))));
+
+		String html = mvc.perform(get("/episodes/5/allgemein")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+		String content = html.substring(html.indexOf("<div class=\"content allgemein\">"));
+
+		assertThat(content).containsSubsequence("id=\"tumorboard\"", "name=\"anmeldedatum\"", "id=\"einwilligung\"",
+				"id=\"diagnose\"", "id=\"diagnosis-11\"", "id=\"vortherapie\"", "value=\"Temozolomid\"", "id=\"ecog\"",
+				"<option value=\"2\" selected=\"selected\">", "id=\"probe\"");
+		assertThat(content).as("the diagnosis' content is open, with unique section ids")
+			.contains("id=\"diagnosis-11-grading\"", "id=\"diagnosis-11-notes\"", "C34.1", "href=\"/mtb-diagnoses/11/edit\"")
+			.doesNotContain("<details");
+		assertThat(content).as("each part form returns to its section")
+			.contains("action=\"/episodes/5/parts/ecog#ecog\"", "action=\"/episodes/5/parts/probe#probe\"",
+					"action=\"/episodes/5#tumorboard\"", "name=\"back\" value=\"allgemein\"")
+			.doesNotContain("action=\"/episodes/5/parts/followup");
+		String tree = html.substring(html.indexOf("<nav class=\"toc tree\""), html.indexOf("</nav>", html.indexOf("<nav class=\"toc tree\"")));
+		assertThat(tree).contains("href=\"/episodes/5/allgemein\" class=\"current\">Allgemein</a>");
+	}
+
+	@Test
+	void allgemeinOfUnknownEpisodeIs404() throws Exception {
+		mvc.perform(get("/episodes/99/allgemein")).andExpect(status().isNotFound());
+	}
+
+	/** MTB-127: saving a part on the Allgemein page goes back there, at the part's section. */
+	@Test
+	void partSavedOnTheAllgemeinPageReturnsThere() throws Exception {
+		mvc.perform(post("/episodes/5/parts/ecog").param("action", "save").param("back", "allgemein")
+			.param("rows[0].values[datum]", "2026-01-02").param("rows[0].values[allgemeinerLeistungszustand]", "1"))
+			.andExpect(redirectedUrl("/episodes/5/allgemein#ecog"))
+			.andExpect(flash().attribute("message", "ECOG saved."));
+		verify(episodes).saveParts(eq(5L), eq(EpisodePartType.ECOG), any());
+	}
+
+	/** MTB-127: add, remove and errors on the Allgemein page show the Allgemein page again with the posted rows. */
+	@Test
+	void addAndErrorsOnTheAllgemeinPageStayThere() throws Exception {
+		stubDiagnosis11();
+		mvc.perform(post("/episodes/5/parts/probe").param("action", "add").param("back", "allgemein")
+			.param("rows[0].values[tumorzellgehaltWert]", "12"))
+			.andExpect(status().isOk())
+			.andExpect(view().name("episodes/allgemein"))
+			.andExpect(content().string(containsString("name=\"rows[1].values[tumorzellgehaltWert]\"")))
+			.andExpect(content().string(containsString("value=\"12\"")));
+
+		mvc.perform(post("/episodes/5/parts/probe").param("action", "save").param("back", "allgemein")
+			.param("rows[0].values[tumorzellgehaltMethode]", "histologic").param("rows[0].values[tumorzellgehaltWert]", "120"))
+			.andExpect(status().isBadRequest())
+			.andExpect(view().name("episodes/allgemein"))
+			.andExpect(content().string(containsString("Tumorzellgehalt (%): enter a number from 0 to 100.")))
+			.andExpect(content().string(containsString("id=\"einwilligung\"")));
+		verify(episodes, never()).saveParts(any(), any(), any());
+	}
+
+	/** MTB-127: only the parts on the Allgemein page can return there. */
+	@Test
+	void unknownReturnPageIs400() throws Exception {
+		mvc.perform(post("/episodes/5/parts/followup").param("action", "add").param("back", "allgemein"))
+			.andExpect(status().isBadRequest());
+		mvc.perform(post("/episodes/5/parts/ecog").param("action", "add").param("back", "elsewhere"))
+			.andExpect(status().isBadRequest());
+	}
+
+	/** MTB-127: the Tumorboard's fields are saved on the Allgemein page and return there. */
+	@Test
+	void tumorboardFieldsSavedOnTheAllgemeinPageReturnThere() throws Exception {
+		mvc.perform(post("/episodes/5").param("anmeldedatum", "2026-09-23").param("back", "allgemein"))
+			.andExpect(redirectedUrl("/episodes/5/allgemein#tumorboard"));
+		verify(episodes).update(eq(5L), any());
 	}
 }

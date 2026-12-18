@@ -119,7 +119,7 @@ class PatientControllerTest {
 		int start = html.indexOf("<nav class=\"toc tree\"");
 		String tree = html.substring(start, html.indexOf("</nav>", start));
 		assertThat(tree).contains("Patient <span>P-1</span>", "Molekulares Tumorboard 10.01.2025", "Molekulares Tumorboard 22.09.2026",
-				"href=\"/episodes/5/parts/vortherapie\"", "href=\"/episodes/6/parts/vortherapie\"", "+ New Molekulares Tumorboard");
+				"href=\"/episodes/5/allgemein#vortherapie\"", "href=\"/episodes/6/allgemein#vortherapie\"", "+ New Molekulares Tumorboard");
 		assertThat(tree).as("patient is current").contains("href=\"/patients/1\" class=\"current\"");
 		assertThat(tree).as("no episode opened").doesNotContain("<details open=\"open\">");
 	}
