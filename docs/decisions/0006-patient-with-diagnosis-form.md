@@ -1,6 +1,7 @@
 # 0006 Patient entered with the diagnosis, stored once per patient ID
 
-Status: accepted (2026-12-08, MTB-108)
+Status: accepted (2026-12-08, MTB-108); the patient form part is superseded by 0017 (MTB-124): the patient is entered
+in its own form at the patient level, the diagnosis form keeps only the patient ID.
 
 (Number 0006 was also used by the FHIR export record of MTB-107, which was reverted on `main`.)
 
