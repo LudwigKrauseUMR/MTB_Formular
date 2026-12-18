@@ -9,8 +9,18 @@
 	<h1 th:text="${pk} ? 'Edit diagnosis' : 'New diagnosis'">New diagnosis</h1>
 	<p class="muted">Fields of the MV64e <code>MtbDiagnosis</code>. Nothing is required; the patient is the patient of the Molekulares Tumorboard the diagnosis belongs to.</p>
 
-	<form th:object="${form}" method="post" novalidate
+	<form th:replace="~{mtb-diagnoses/form :: diagnosisForm('form', ${pk}, '', null)}"></form>
+	</div>
+</main>
+<th:block th:if="false">
+<!--/* MTB-128: the diagnosis form; formName is the model attribute with its PatientDiagnosisForm, pk the diagnosis'
+	 key (null for a new one), idPrefix keeps section ids unique when several forms are on one page, back is
+	 'allgemein' on the Allgemein page (every action returns there) or null on the form's own page. */-->
+<th:block th:fragment="diagnosisForm(formName, pk, idPrefix, back)">
+	<form th:object="${__${formName}__}" method="post" novalidate
 		  th:action="${pk} ? @{/mtb-diagnoses/{pk}(pk=${pk})} : @{/mtb-diagnoses}">
+		<!--/* MTB-128: on the Allgemein page, every action returns there. */-->
+		<input type="hidden" name="back" th:if="${back}" th:value="${back}">
 		<!--/* Default button: pressing Enter in a field saves instead of triggering the first row button. */-->
 		<button type="submit" name="action" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">Save</button>
 		<!--/* MTB-122: the episode of care this diagnosis is entered for (new diagnoses from an episode). */-->
@@ -21,13 +31,13 @@
 		</div>
 
 		<!--/* MTB-126: no patient section: the diagnosis belongs to the patient of its Molekulares Tumorboard. */-->
-		<p class="muted" th:if="${patientNavigation}">Patient
+		<p class="muted" th:if="${patientNavigation != null and back == null}">Patient
 			<a th:href="@{/patients/{p}(p=${patientNavigation.pk})}"><code th:text="${patientNavigation.patientId}">P-1</code></a>
 			(from the Molekulares Tumorboard).</p>
 
-		<h2 class="part-title">Diagnosis</h2>
+		<h2 class="part-title" th:unless="${back}">Diagnosis</h2>
 
-		<section class="card" id="diagnosis">
+		<section class="card" th:id="${idPrefix} + 'diagnosis'">
 			<h2>Diagnosis</h2>
 			<div class="row">
 				<div class="readonly-field">
@@ -53,19 +63,19 @@
 			<div th:replace="~{fragments :: sectionSave('diagnosis')}"></div>
 		</section>
 
-		<section class="card" id="diagnosis-code">
+		<section class="card" th:id="${idPrefix} + 'diagnosis-code'">
 			<h2>Diagnosis code</h2>
 			<div th:replace="~{fragments :: coding('diagnosis.code', ${systemHints.icd10}, null, null)}"></div>
 			<div th:replace="~{fragments :: sectionSave('diagnosis-code')}"></div>
 		</section>
 
-		<section class="card" id="topography">
+		<section class="card" th:id="${idPrefix} + 'topography'">
 			<h2>Topography</h2>
 			<div th:replace="~{fragments :: coding('diagnosis.topography', ${systemHints.icdo3}, null, null)}"></div>
 			<div th:replace="~{fragments :: sectionSave('topography')}"></div>
 		</section>
 
-		<section class="card" id="type-history">
+		<section class="card" th:id="${idPrefix} + 'type-history'">
 			<h2>Diagnosis type history</h2>
 			<div class="row" th:each="t, st : *{diagnosis.type.history}">
 				<label>Type
@@ -87,7 +97,7 @@
 			<div th:replace="~{fragments :: sectionSave('type-history')}"></div>
 		</section>
 
-		<section class="card" id="grading">
+		<section class="card" th:id="${idPrefix} + 'grading'">
 			<h2>Grading history</h2>
 			<fieldset class="entry" th:each="g, gs : *{diagnosis.grading.history}">
 				<legend th:text="'Grading ' + ${gs.count}">Grading 1</legend>
@@ -110,7 +120,7 @@
 			<div th:replace="~{fragments :: sectionSave('grading')}"></div>
 		</section>
 
-		<section class="card" id="staging">
+		<section class="card" th:id="${idPrefix} + 'staging'">
 			<h2>Staging history</h2>
 			<fieldset class="entry" th:each="s, ss : *{diagnosis.staging.history}">
 				<legend th:text="'Staging ' + ${ss.count}">Staging 1</legend>
@@ -148,12 +158,12 @@
 			<div th:replace="~{fragments :: sectionSave('staging')}"></div>
 		</section>
 
-		<section class="card" id="tumorausbreitung">
+		<section class="card" th:id="${idPrefix} + 'tumorausbreitung'">
 			<h2>Tumorausbreitung</h2>
 			<p class="muted">MII Kerndatensatz Molekulares Tumorboard 2026.0.1 (profile <code>mii-pr-mtb-tumorausbreitung</code>),
 				not part of MV64e. Enter date and value together, or leave both empty. The value is a SNOMED CT code;
 				the MII value set is suggested, any code is accepted.</p>
-			<fieldset class="entry" th:each="t : ${ {'erstdiagnose', 'molekularesTumorboard'} }" th:id="'tumorausbreitung-' + ${t}">
+			<fieldset class="entry" th:each="t : ${ {'erstdiagnose', 'molekularesTumorboard'} }" th:id="${idPrefix} + 'tumorausbreitung-' + ${t}">
 				<legend th:text="${t == 'erstdiagnose'} ? 'Tumorausbreitung Erstdiagnose' : 'Tumorausbreitung MTB'">Tumorausbreitung Erstdiagnose</legend>
 				<div class="row">
 					<label>Date
@@ -177,7 +187,7 @@
 			<div th:replace="~{fragments :: sectionSave('tumorausbreitung')}"></div>
 		</section>
 
-		<section class="card" id="who-grad-zns">
+		<section class="card" th:id="${idPrefix} + 'who-grad-zns'">
 			<h2>WHO grade ZNS</h2>
 			<p class="muted">Grade of a central nervous system tumor by WHO classification. MII Kerndatensatz Molekulares
 				Tumorboard 2026.0.1 (profile <code>mii-pr-mtb-who-grad-tumor-zns</code>), not part of MV64e.</p>
@@ -194,7 +204,7 @@
 			<div th:replace="~{fragments :: sectionSave('who-grad-zns')}"></div>
 		</section>
 
-		<section class="card" id="germline">
+		<section class="card" th:id="${idPrefix} + 'germline'">
 			<h2>Germline codes</h2>
 			<p class="muted">Identical entries are merged: the MV64e model keeps germline codes as a set.</p>
 			<th:block th:each="c, cs : *{diagnosis.germlineCodes}">
@@ -204,7 +214,7 @@
 			<div th:replace="~{fragments :: sectionSave('germline')}"></div>
 		</section>
 
-		<section class="card" id="histology">
+		<section class="card" th:id="${idPrefix} + 'histology'">
 			<h2>Histology (report references)</h2>
 			<th:block th:each="h, hs : *{diagnosis.histology}">
 				<div th:replace="~{fragments :: reference('diagnosis.histology[' + ${hs.index} + ']', false, 'remove-histology:' + ${hs.index})}"></div>
@@ -213,7 +223,7 @@
 			<div th:replace="~{fragments :: sectionSave('histology')}"></div>
 		</section>
 
-		<section class="card" id="notes">
+		<section class="card" th:id="${idPrefix} + 'notes'">
 			<h2>Notes</h2>
 			<div class="row" th:each="n, ns : *{diagnosis.notes}">
 				<label class="wide">Note <span th:text="${ns.count}">1</span>
@@ -226,13 +236,14 @@
 			<div th:replace="~{fragments :: sectionSave('notes')}"></div>
 		</section>
 
-		<div class="form-actions" id="save">
-			<button type="submit" name="action" value="save" class="primary">Save patient and diagnosis</button>
-			<a th:href="${pk} ? @{/mtb-diagnoses/{pk}(pk=${pk})} : @{/mtb-diagnoses}">Cancel</a>
+		<div class="form-actions" th:id="${idPrefix} + 'save'">
+			<button type="submit" name="action" value="save" class="primary">Save diagnosis</button>
+			<a th:unless="${back}" th:href="${pk} ? @{/mtb-diagnoses/{pk}(pk=${pk})} : @{/mtb-diagnoses}">Cancel</a>
 		</div>
-		<div th:replace="~{fragments :: datalists}"></div>
+		<!--/* The Allgemein page has the value lists once for all its forms. */-->
+		<th:block th:unless="${back}"><div th:replace="~{fragments :: datalists}"></div></th:block>
 	</form>
-	</div>
-</main>
+</th:block>
+</th:block>
 </body>
 </html>

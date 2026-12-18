@@ -1,12 +1,14 @@
 package de.example.notes.mtbdiagnosis.web;
 
+import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
+import de.example.notes.mtbdiagnosis.service.FhirXmlExport;
+import de.example.notes.mtbdiagnosis.service.FhirValidationService;
+import de.example.notes.mtbdiagnosis.dto.FhirValidationResult;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ContentDisposition;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
-import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
-import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
-import de.example.notes.mtbdiagnosis.domain.StagingMethodCode;
-import de.example.notes.mtbdiagnosis.domain.GuidelineTreatmentStatusCode;
-import de.example.notes.mtbdiagnosis.domain.DiagnosisTypeCode;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
@@ -52,22 +54,28 @@ public class EpisodeController {
 
 	private static final String LIST_VIEW = "episodes/list";
 	private static final String FORM_VIEW = "episodes/form";
-	private static final String DETAIL_VIEW = "episodes/detail";
 	private static final String PARTS_VIEW = "episodes/parts";
 
-	/** MTB-127: one scrollable page with the Tumorboard's fields, Einwilligung, Vortherapie, ECOG, Probe and Diagnosen. */
-	private static final String ALLGEMEIN_VIEW = "episodes/allgemein";
+	private static final String VALIDATION_VIEW = "mtb-diagnoses/validation";
 
-	/** MTB-127: value of the {@code back} parameter of forms on the Allgemein page. */
-	static final String BACK_ALLGEMEIN = "allgemein";
+	private static final java.time.format.DateTimeFormatter DAY = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
+	private static final MediaType FHIR_XML = MediaType.parseMediaType("application/fhir+xml");
 
 	private final EpisodeService service;
 
 	private final MtbDiagnosisService diagnoses;
 
-	public EpisodeController(EpisodeService service, MtbDiagnosisService diagnoses) {
+	private final MtbFhirExportService fhirExport;
+
+	private final FhirValidationService fhirValidation;
+
+	public EpisodeController(EpisodeService service, MtbDiagnosisService diagnoses, MtbFhirExportService fhirExport,
+			FhirValidationService fhirValidation) {
 		this.service = service;
 		this.diagnoses = diagnoses;
+		this.fhirExport = fhirExport;
+		this.fhirValidation = fhirValidation;
 	}
 
 	@InitBinder({ FORM_ATTRIBUTE, PARTS_ATTRIBUTE })
@@ -105,16 +113,14 @@ public class EpisodeController {
 		}
 		Long pk = service.create(form);
 		redirect.addFlashAttribute("message", "Molekulares Tumorboard saved.");
-		return "redirect:/episodes/" + pk;
+		return "redirect:" + AllgemeinPage.url(pk, null);
 	}
 
+	/** MTB-128: the Molekulares Tumorboard opens on its Allgemein page (no contents overview any more); 404 if unknown. */
 	@GetMapping("/{pk}")
-	String show(@PathVariable Long pk, Model model) {
-		model.addAttribute("pk", pk);
-		model.addAttribute("episode", service.get(pk));
-		addEpisode(model, pk);
-		model.addAttribute("partTypes", EpisodePartType.values());
-		return DETAIL_VIEW;
+	String show(@PathVariable Long pk) {
+		service.get(pk);
+		return "redirect:" + AllgemeinPage.url(pk, null);
 	}
 
 	/**
@@ -124,9 +130,42 @@ public class EpisodeController {
 	 */
 	@GetMapping("/{pk}/allgemein")
 	String allgemein(@PathVariable Long pk, Model model) {
-		model.addAttribute(FORM_ATTRIBUTE, service.get(pk));
-		addAllgemeinPage(model, pk, null, null, null);
-		return ALLGEMEIN_VIEW;
+		AllgemeinPage.fill(model, pk, service, diagnoses);
+		return AllgemeinPage.VIEW;
+	}
+
+	/**
+	 * MTB-128: the FHIR export of the Molekulares Tumorboard: the contents under Allgemein that have a FHIR mapping
+	 * (patient, diagnoses with Tumorausbreitung and WHO grade, Einwilligung, ECOG, Probe).
+	 */
+	@GetMapping("/{pk}/fhir.xml")
+	ResponseEntity<byte[]> exportFhirXml(@PathVariable Long pk) {
+		FhirXmlExport export = fhirExport.exportEpisodeXml(pk);
+		return ResponseEntity.ok()
+			.contentType(FHIR_XML)
+			.header(HttpHeaders.CONTENT_DISPOSITION,
+					ContentDisposition.attachment().filename(export.fileName()).build().toString())
+			.body(export.content());
+	}
+
+	/** MTB-128: the Tumorboard's FHIR export, checked by the MII FHIR validator; 502 when it is not reachable. */
+	@GetMapping("/{pk}/validation")
+	String validateFhir(@PathVariable Long pk, Model model, HttpServletResponse response) {
+		EpisodeNavigation navigation = service.navigation(pk);
+		FhirValidationResult result = fhirValidation.validateEpisode(pk);
+		if (!result.isAvailable()) {
+			response.setStatus(HttpStatus.BAD_GATEWAY.value());
+		}
+		String label = "Molekulares Tumorboard " + navigation.patientId()
+				+ (navigation.anmeldedatum() == null ? "" : " " + navigation.anmeldedatum().format(DAY));
+		model.addAttribute("subject", label);
+		model.addAttribute("subjectText", "this Molekulares Tumorboard (patient, diagnoses, Einwilligung, ECOG, Probe)");
+		model.addAttribute("backUrl", AllgemeinPage.url(pk, null));
+		model.addAttribute("backLabel", "Back to Allgemein");
+		model.addAttribute("againUrl", "/episodes/" + pk + "/validation");
+		model.addAttribute("exportUrl", "/episodes/" + pk + "/fhir.xml");
+		model.addAttribute("result", result);
+		return VALIDATION_VIEW;
 	}
 
 	@GetMapping("/{pk}/edit")
@@ -143,19 +182,20 @@ public class EpisodeController {
 			RedirectAttributes redirect) {
 		form.setPatientId(service.get(pk).getPatientId());
 		// MTB-127: the Tumorboard's fields are also edited on the Allgemein page.
-		boolean allgemein = isAllgemein(back, EpisodePartType.EINWILLIGUNG);
+		boolean allgemein = AllgemeinPage.isBack(back);
 		if (result.hasErrors()) {
 			response.setStatus(HttpStatus.BAD_REQUEST.value());
 			if (allgemein) {
-				addAllgemeinPage(model, pk, null, null, null);
-				return ALLGEMEIN_VIEW;
+				AllgemeinPage.keep(model, AllgemeinPage.TUMORBOARD_FORM, form, result);
+				AllgemeinPage.fill(model, pk, service, diagnoses);
+				return AllgemeinPage.VIEW;
 			}
 			addEpisode(model, pk);
 			return FORM_VIEW;
 		}
 		service.update(pk, form);
 		redirect.addFlashAttribute("message", "Molekulares Tumorboard updated.");
-		return allgemein ? "redirect:/episodes/" + pk + "/allgemein#tumorboard" : "redirect:/episodes/" + pk;
+		return "redirect:" + AllgemeinPage.url(pk, allgemein ? "tumorboard" : null);
 	}
 
 	/** The simple form of one part type, e.g. {@code /episodes/3/parts/vortherapie}; 404 for an unknown type. */
@@ -180,10 +220,10 @@ public class EpisodeController {
 		EpisodePartType type = partType(slug);
 		// MTB-127: forms on the Allgemein page come back to it (at their section).
 		boolean allgemein = isAllgemein(back, type);
-		String view = allgemein ? ALLGEMEIN_VIEW : PARTS_VIEW;
+		String view = allgemein ? AllgemeinPage.VIEW : PARTS_VIEW;
 		if (allgemein) {
-			model.addAttribute(FORM_ATTRIBUTE, service.get(pk));
-			addAllgemeinPage(model, pk, type, form, result);
+			AllgemeinPage.keep(model, AllgemeinPage.partsAttribute(type), form, result);
+			AllgemeinPage.fill(model, pk, service, diagnoses);
 		}
 		else {
 			addPartsPage(model, pk, type);
@@ -207,58 +247,16 @@ public class EpisodeController {
 		}
 		service.saveParts(pk, type, rows);
 		redirect.addFlashAttribute("message", type.getLabel() + " saved.");
-		return allgemein ? "redirect:/episodes/" + pk + "/allgemein#" + slug : "redirect:/episodes/" + pk + "/parts/" + slug;
+		return allgemein ? "redirect:" + AllgemeinPage.url(pk, slug) : "redirect:/episodes/" + pk + "/parts/" + slug;
 	}
 
-	/** MTB-127: whether a part form was sent from the Allgemein page (only for its parts). */
+	/** MTB-127: whether a part form was sent from the Allgemein page (only for its parts; 400 otherwise). */
 	private static boolean isAllgemein(String back, EpisodePartType type) {
-		if (back == null || back.isBlank()) {
-			return false;
+		boolean allgemein = AllgemeinPage.isBack(back);
+		if (allgemein && !type.isAllgemein()) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, type.getLabel() + " is not on the Allgemein page");
 		}
-		if (!BACK_ALLGEMEIN.equals(back) || !type.isAllgemein()) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown return page '" + back + "'");
-		}
-		return true;
-	}
-
-	/**
-	 * MTB-127: the model of the Allgemein page. Each part's rows are in attribute {@code parts_<slug>}; the part
-	 * {@code posted} (with its {@code postedForm} and {@code postedResult}, from a part form on this page) shows the
-	 * posted rows and errors instead of the stored ones. Diagnoses are shown read-only with their content.
-	 */
-	private void addAllgemeinPage(Model model, Long pk, EpisodePartType posted, EpisodePartsForm postedForm,
-			BindingResult postedResult) {
-		addEpisode(model, pk);
-		model.addAttribute("allgemeinTypes", EpisodePartType.ALLGEMEIN);
-		for (EpisodePartType type : EpisodePartType.ALLGEMEIN) {
-			String name = partsAttribute(type);
-			if (type == posted) {
-				model.addAttribute(name, postedForm);
-				model.addAttribute(BindingResult.MODEL_KEY_PREFIX + name, postedResult);
-			}
-			else {
-				model.addAttribute(name, new EpisodePartsForm(service.getParts(pk, type)));
-			}
-		}
-		List<AllgemeinDiagnosis> shown = new ArrayList<>();
-		for (EpisodeNavigation.DiagnosisLink link : ((EpisodeNavigation) model.getAttribute("navigation")).diagnoses()) {
-			shown.add(new AllgemeinDiagnosis(link.pk(), link.label(), diagnoses.get(link.pk()),
-					diagnoses.getTumorausbreitung(link.pk()), diagnoses.getWhoGradZns(link.pk())));
-		}
-		model.addAttribute("allgemeinDiagnoses", shown);
-		model.addAttribute("typeLabels", PatientBinding.labels(DiagnosisTypeCode.values()));
-		model.addAttribute("guidelineLabels", PatientBinding.labels(GuidelineTreatmentStatusCode.values()));
-		model.addAttribute("stagingLabels", PatientBinding.labels(StagingMethodCode.values()));
-	}
-
-	/** MTB-127: the model attribute of a part's rows on the Allgemein page. */
-	static String partsAttribute(EpisodePartType type) {
-		return "parts_" + type.name().toLowerCase(java.util.Locale.ROOT);
-	}
-
-	/** MTB-127: a diagnosis shown on the Allgemein page with its MII parts. */
-	public record AllgemeinDiagnosis(Long pk, String label, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis,
-			MiiDiagnoseTumorausbreitung tumorausbreitung, MiiWhoGradTumorZns whoGradZns) {
+		return allgemein;
 	}
 
 	/**
