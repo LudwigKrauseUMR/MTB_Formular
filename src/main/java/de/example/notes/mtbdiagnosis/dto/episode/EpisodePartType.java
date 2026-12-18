@@ -1,0 +1,110 @@
+package de.example.notes.mtbdiagnosis.dto.episode;
+
+import static de.example.notes.mtbdiagnosis.dto.episode.ModelNode.of;
+import static de.example.notes.mtbdiagnosis.dto.episode.PartField.code;
+import static de.example.notes.mtbdiagnosis.dto.episode.PartField.count;
+import static de.example.notes.mtbdiagnosis.dto.episode.PartField.date;
+import static de.example.notes.mtbdiagnosis.dto.episode.PartField.decimal;
+import static de.example.notes.mtbdiagnosis.dto.episode.PartField.longText;
+import static de.example.notes.mtbdiagnosis.dto.episode.PartField.text;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * The first-degree parts of {@code MTB_EpisodeOfCare} in the MII MTB logical model (MII_MTB_LM_wo_cardinalities.svg)
+ * that get a simple form (MTB-122), in the model's order. {@code Diagnose} is not listed: it has its own, full form.
+ * {@code MTB_Followup} has no owner in the model and belongs to the episode (decision 0014).
+ */
+public enum EpisodePartType {
+
+	EINWILLIGUNG("einwilligung", "Einwilligung", "MTB_Einwilligung", List.of(code("status", "Status")), List.of()),
+
+	VORTHERAPIE("vortherapie", "Vortherapie", "Vortherapie",
+			List.of(code("zulassungsstatus", "Zulassungsstatus"), count("therapielinie", "Therapielinie"),
+					date("startdatum", "Startdatum"), date("enddatum", "Enddatum"), text("wirkstoffe", "Wirkstoffe"),
+					code("systemischeTherapieEndeGrund", "Systemische Therapie Ende Grund"),
+					text("typKategorie", "Typ / Kategorie")),
+			List.of()),
+
+	ECOG("ecog", "ECOG", "ECOG", List.of(date("datum", "Datum")), List.of()),
+
+	PROBE("probe", "Probe", "Probe",
+			List.of(code("tumorzellgehaltMethode", "Tumorzellgehalt Methode"),
+					decimal("tumorzellgehaltWert", "Tumorzellgehalt Wert")),
+			List.of()),
+
+	MOLEKULAR_PATHOLOGIE_BEFUND("molekular-pathologie-befund", "Molekular-Pathologie-Befund",
+			"Molekular_Pathologie_Befund", List.of(code("artDiagnostik", "Art der Diagnostik")),
+			List.of(of("IHC_Befund", of("Protein_Befunde", of("IHC_Ergebnis", of("MSI_MMR_Ergebnis")))),
+					of("ISH_Befund", of("ISH_Ergebnis")))),
+
+	NGS_BERICHT("ngs-bericht", "NGS-Bericht", "NGS_Bericht", List.of(date("erstellungsdatum", "Erstellungsdatum")),
+			List.of(of("NGS_QC"),
+					of("NGS_Metadaten", of("Sequenzierkit"), of("Library_Praeperationskit"), of("Sequenziergeraet")),
+					of("TMB"), of("HRD_Score"), of("BRCAness"), of("MSI"),
+					of("Einfache_Variante", of("Gen_Kodierung"), of("Positionsbereich")), of("RNA_Seq"),
+					of("RNA_Fusion", of("RNA_Fusion_Partner")), of("DNA_Fusion", of("DNA_Fusion_Partner")),
+					of("Ploidie"), of("Copy_Number_Variante", of("Gen_Kodierung"), of("Positionsbereich")))),
+
+	BESCHLUSS_THERAPIEPLAN("beschluss-therapieplan", "MTB-Beschluss / Therapieplan", "MTB_Beschluss_Therapieplan",
+			List.of(date("erstellungsdatum", "Erstellungsdatum"), longText("protokollauszug", "Protokollauszug"),
+					longText("statusBegruendung", "Status Begründung")),
+			List.of(of("Therapie_Empfehlung", of("Evidenz_Level", of("Publikation")),
+					of("Studien_Einschluss_Empfehlung")), of("Rebiopsie_Auftrag"),
+					of("Humangenetische_Beratung_Auftrag"), of("Histologie_Reevaluation_Auftrag"))),
+
+	FOLLOWUP("followup", "Follow-up", "MTB_Followup",
+			List.of(date("erfassungsdatum", "Erfassungsdatum"), code("followUpStatus", "Follow-up Status"),
+					code("grundNichtUmsetzung", "Grund Nicht-Umsetzung"),
+					code("systemischeTherapie", "Systemische Therapie")),
+			List.of(of("MTB_Systemische_Therapie", of("Response_Befund")), of("MTB_Antrag_Kostenuebernahme"),
+					of("MTB_Antwort_Kostenuebernahme")));
+
+	private final String slug;
+
+	private final String label;
+
+	private final String modelClass;
+
+	private final List<PartField> fields;
+
+	private final List<ModelNode> subTypes;
+
+	EpisodePartType(String slug, String label, String modelClass, List<PartField> fields, List<ModelNode> subTypes) {
+		this.slug = slug;
+		this.label = label;
+		this.modelClass = modelClass;
+		this.fields = fields;
+		this.subTypes = subTypes;
+	}
+
+	/** The part type with this URL segment, e.g. {@code ngs-bericht}. */
+	public static Optional<EpisodePartType> fromSlug(String slug) {
+		return Arrays.stream(values()).filter(type -> type.slug.equals(slug)).findFirst();
+	}
+
+	/** URL segment: {@code /episodes/{pk}/parts/{slug}}. */
+	public String getSlug() {
+		return slug;
+	}
+
+	public String getLabel() {
+		return label;
+	}
+
+	/** The class name in the MII MTB logical model. */
+	public String getModelClass() {
+		return modelClass;
+	}
+
+	public List<PartField> getFields() {
+		return fields;
+	}
+
+	/** The model's classes below this part; they have no form yet. */
+	public List<ModelNode> getSubTypes() {
+		return subTypes;
+	}
+}

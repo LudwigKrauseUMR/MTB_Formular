@@ -7,14 +7,17 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
@@ -44,15 +47,19 @@ import dev.pcvolkmer.mv64e.model.VitalStatusCoding;
 
 /**
  * A few realistic, fictitious MTB cases (MTB-119), stored at application start when
- * {@code mtb.sample-data.enabled} is true (the default). A case is skipped when a patient with its ID
- * ({@value #ID_PREFIX}...) already exists, so restarts and edited samples are left alone, and deleting a
- * sample patient brings it back at the next start.
+ * {@code mtb.sample-data.enabled} is true (the default). A case is skipped when its patient
+ * ({@value #ID_PREFIX}...) already has a diagnosis, so restarts and edited samples are left alone, and deleting a
+ * sample diagnosis brings it back at the next start.
+ *
+ * <p>MTB-122: each sample case belongs to an episode of care; an episode that is still empty (no Anmeldedatum, no
+ * entries) gets the example data of {@link SampleEpisodes}. Runs after {@link EpisodeLinking}.
  *
  * <p>The codes follow what the forms suggest and the MII FHIR validator accepts (decision 0012): ICD-10-GM 2026
  * with version, ICD-O-3 topography version 2019, UICC TNM (edition 8) and the MII grading codes. Displays are the
  * official ones of ICD-10-GM 2026 and ICD-O-3 (the validator checks them).
  */
 @Component
+@Order(1)
 public class SampleData implements ApplicationRunner {
 
 	private static final Logger log = LoggerFactory.getLogger(SampleData.class);
@@ -69,10 +76,14 @@ public class SampleData implements ApplicationRunner {
 
 	private final MtbDiagnosisService service;
 
+	private final EpisodeService episodes;
+
 	private final boolean enabled;
 
-	public SampleData(MtbDiagnosisService service, @Value("${mtb.sample-data.enabled:true}") boolean enabled) {
+	public SampleData(MtbDiagnosisService service, EpisodeService episodes,
+			@Value("${mtb.sample-data.enabled:true}") boolean enabled) {
 		this.service = service;
+		this.episodes = episodes;
 		this.enabled = enabled;
 	}
 
@@ -83,19 +94,44 @@ public class SampleData implements ApplicationRunner {
 			if (created > 0) {
 				log.info("Stored {} sample case(s) ({}...)", created, ID_PREFIX);
 			}
+			int filled = loadMissingEpisodeData();
+			if (filled > 0) {
+				log.info("Stored example episode data for {} sample case(s)", filled);
+			}
 		}
 	}
 
-	/** Stores every sample case whose patient does not exist yet; returns how many were stored. */
+	/** Stores every sample case whose patient has no diagnosis yet; returns how many were stored. */
 	public int loadMissing() {
 		int created = 0;
 		for (SampleCase c : cases()) {
-			if (!service.hasPatient(c.patient().getId())) {
+			if (!service.hasDiagnosis(c.patient().getId())) {
 				service.create(c.patient(), c.diagnosis(), c.tumorausbreitung(), c.whoGradZns());
 				created++;
 			}
 		}
 		return created;
+	}
+
+	/**
+	 * MTB-122: fills the episode of every sample patient that has a diagnosis and an empty episode with the example
+	 * data of {@link SampleEpisodes}; returns how many episodes were filled. Edited episodes are left alone.
+	 */
+	public int loadMissingEpisodeData() {
+		int filled = 0;
+		for (Map.Entry<String, SampleEpisodes.SampleEpisode> sample : SampleEpisodes.byPatientId().entrySet()) {
+			if (!service.hasDiagnosis(sample.getKey())) {
+				continue;
+			}
+			Long episode = episodes.episodeOfPatient(sample.getKey());
+			if (episodes.isEmpty(episode)) {
+				episodes.update(episode,
+						new EpisodeForm(sample.getKey(), sample.getValue().anmeldedatum()));
+				sample.getValue().parts().forEach((type, rows) -> episodes.saveParts(episode, type, rows));
+				filled++;
+			}
+		}
+		return filled;
 	}
 
 	/** The sample cases, built fresh on every call (the DTOs are mutable). */

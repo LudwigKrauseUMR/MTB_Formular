@@ -23,6 +23,12 @@ Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects
 
 | URL                               | Method | Purpose                                    |
 |-----------------------------------|--------|--------------------------------------------|
+| `/episodes`                       | GET    | Episodes of care (start page, MTB-122)     |
+| `/episodes/new`, `/episodes`      | GET, POST | New episode                             |
+| `/episodes/{pk}`                  | GET    | Episode overview with navigation tree      |
+| `/episodes/{pk}/edit`, `/episodes/{pk}` | GET, POST | Edit the episode (Anmeldedatum)   |
+| `/episodes/{pk}/parts/{part}`     | GET, POST | Simple form of a first-degree part (`action=save`, `add`, `remove:i`) |
+| `/mtb-diagnoses/new?episode={pk}` | GET    | New diagnosis for an episode               |
 | `/mtb-diagnoses`                  | GET    | Overview of all diagnoses                  |
 | `/mtb-diagnoses/new`              | GET    | Empty form                                 |
 | `/mtb-diagnoses`                  | POST   | Create (`action=save`) or add/remove a row |
@@ -47,6 +53,12 @@ MII MTB data model (MTB-121): the database has one table per class of the MII MT
 (`MII_MTB_LM_wo_cardinalities.svg`, 45 tables such as `mtb_episode_of_care`, `mtb_ngs_bericht`,
 `mtb_beschluss_therapieplan`). They are empty and not used by the forms yet; existing data is kept. Tables,
 columns and links: `docs/data-model/mii-mtb-tables.md`, rules: `docs/decisions/0014-tables-for-mii-mtb-logical-model.md`.
+
+Episode of care (MTB-122): the start page `/episodes` lists MTB episodes of care (MII `MTB_EpisodeOfCare`), the
+main input. The left navigation is a collapsible tree: the episode, its diagnoses (with the sections of the diagnosis
+form) and the first-degree parts (Einwilligung, Vortherapie, ECOG, Probe, Molekular-Pathologie-Befund, NGS-Bericht,
+MTB-Beschluss, Follow-up) with simple string forms; deeper model classes are listed without form. Diagnoses stored
+before are linked to an episode of their patient at start-up. See `docs/decisions/0015-episode-of-care-main-input.md`.
 
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares

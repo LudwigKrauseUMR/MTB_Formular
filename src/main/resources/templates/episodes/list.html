@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Episodes')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+	<div th:replace="~{fragments :: flash}"></div>
+	<div class="title-row">
+		<h1>MTB episodes of care</h1>
+		<a class="button" th:href="@{/episodes/new}">New episode</a>
+	</div>
+	<p class="muted">The episode of care (MII <code>MTB_EpisodeOfCare</code>) holds all data of one MTB case:
+		diagnoses, Vortherapien, samples, reports, the MTB decision and the follow-up.</p>
+
+	<p th:if="${#lists.isEmpty(episodes)}" class="empty">No episodes recorded yet.</p>
+
+	<table th:unless="${#lists.isEmpty(episodes)}" class="table">
+		<thead>
+		<tr>
+			<th>Patient</th>
+			<th>Anmeldedatum</th>
+			<th>Diagnoses</th>
+			<th>Other entries</th>
+			<th></th>
+		</tr>
+		</thead>
+		<tbody>
+		<tr th:each="e : ${episodes}">
+			<td><a th:href="@{/episodes/{pk}(pk=${e.pk})}" th:text="${e.patientId}">P-1</a></td>
+			<td th:text="${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '–'">–</td>
+			<td th:text="${e.diagnoses}">1</td>
+			<td th:text="${e.parts}">0</td>
+			<td class="actions"><a th:href="@{/episodes/{pk}/edit(pk=${e.pk})}">Edit</a></td>
+		</tr>
+		</tbody>
+	</table>
+</main>
+</body>
+</html>

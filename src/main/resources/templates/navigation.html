@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/* MTB-122: left navigation tree. The MTB episode of care is the root; below it, in the order of the MII MTB
+	 logical model, its first-degree parts. Every node down to the level that has a form is a link; the model's
+	 deeper classes (no form yet) are listed without link. Diagnoses open to the sections of their form.
+	 Parameters: navigation (EpisodeNavigation, null when there is no episode yet), current (what the page shows:
+	 'episode', 'part:<slug>' or 'diagnosis'), currentDiagnosis (key of the diagnosis shown, or null),
+	 sectionsHere (true on the diagnosis form itself: its sections are anchors on this page). */-->
+<nav th:fragment="tree(navigation, current, currentDiagnosis, sectionsHere)" class="toc tree"
+	 aria-label="Episode navigation">
+	<th:block th:if="${navigation != null}" th:with="ep=${navigation.pk}">
+		<p class="toc-title">MTB episode</p>
+		<details open>
+			<summary><a th:href="@{/episodes/{pk}(pk=${ep})}" th:classappend="${current == 'episode-detail'} ? 'current'">
+				Episode <span th:text="${navigation.patientId}">P-1</span></a></summary>
+			<ul>
+				<li><a th:href="@{/episodes/{pk}/edit(pk=${ep})}" th:classappend="${current == 'episode'} ? 'current'">General</a></li>
+				<li th:replace="~{navigation :: partNode(${navigation.partTypes()[0]}, ${navigation}, ${current})}"></li>
+				<li>
+					<details th:open="${currentDiagnosis != null or current == 'diagnosis'}">
+						<summary>Diagnose <span class="count" th:text="${#lists.size(navigation.diagnoses)}">0</span></summary>
+						<ul>
+							<li th:each="d : ${navigation.diagnoses}">
+								<details th:open="${d.pk == currentDiagnosis}">
+									<summary><a th:href="@{/mtb-diagnoses/{pk}(pk=${d.pk})}" th:text="${d.label}"
+												th:classappend="${d.pk == currentDiagnosis} ? 'current'">C34.1</a></summary>
+									<ul th:replace="~{navigation :: diagnosisSections(${(d.pk == currentDiagnosis and sectionsHere) ? '' : '/mtb-diagnoses/' + d.pk + '/edit'})}"></ul>
+								</details>
+							</li>
+							<li th:if="${currentDiagnosis == null and current == 'diagnosis'}">
+								<details open>
+									<summary class="current">New diagnosis</summary>
+									<ul th:replace="~{navigation :: diagnosisSections('')}"></ul>
+								</details>
+							</li>
+							<li><a class="add-link" th:href="@{/mtb-diagnoses/new(episode=${ep})}">+ New diagnosis</a></li>
+						</ul>
+					</details>
+				</li>
+				<th:block th:each="type : ${navigation.partTypes()}"
+						  th:unless="${type.name() == 'EINWILLIGUNG'}">
+					<li th:replace="~{navigation :: partNode(${type}, ${navigation}, ${current})}"></li>
+				</th:block>
+			</ul>
+		</details>
+	</th:block>
+	<th:block th:if="${navigation == null}">
+		<p class="toc-title">Diagnosis</p>
+		<ul th:replace="~{navigation :: diagnosisSections(${sectionsHere or currentDiagnosis == null} ? '' : '/mtb-diagnoses/' + ${currentDiagnosis} + '/edit')}"></ul>
+	</th:block>
+	<p class="toc-save" th:if="${sectionsHere}"><a href="#save">Save ↓</a></p>
+</nav>
+
+<!--/* A first-degree part: link to its simple form, with its entry count; parts with deeper model classes open to
+	 them (listed without link: no form yet). */-->
+<li th:fragment="partNode(type, navigation, current)">
+	<a th:if="${type.subTypes.isEmpty()}" th:href="@{/episodes/{pk}/parts/{slug}(pk=${navigation.pk},slug=${type.slug})}"
+	   th:classappend="${current == 'part:' + type.slug} ? 'current'">
+		<span th:text="${type.label}">Vortherapie</span> <span class="count" th:text="${navigation.count(type)}">0</span></a>
+	<details th:unless="${type.subTypes.isEmpty()}">
+		<summary><a th:href="@{/episodes/{pk}/parts/{slug}(pk=${navigation.pk},slug=${type.slug})}"
+					th:classappend="${current == 'part:' + type.slug} ? 'current'">
+			<span th:text="${type.label}">NGS-Bericht</span> <span class="count" th:text="${navigation.count(type)}">0</span></a></summary>
+		<ul th:replace="~{navigation :: modelNodes(${type.subTypes})}"></ul>
+	</details>
+</li>
+
+<!--/* Model classes below a part (recursive); no form yet. */-->
+<ul th:fragment="modelNodes(nodes)" class="model-nodes">
+	<li th:each="node : ${nodes}">
+		<span th:if="${node.children.isEmpty()}" class="no-form" title="No form yet" th:text="${node.name}">TMB</span>
+		<details th:unless="${node.children.isEmpty()}">
+			<summary class="no-form" title="No form yet" th:text="${node.name}">NGS_Metadaten</summary>
+			<ul th:replace="~{navigation :: modelNodes(${node.children})}"></ul>
+		</details>
+	</li>
+</ul>
+
+<!--/* The sections of the diagnosis form; base is '' on the form itself, else the form's URL. */-->
+<ul th:fragment="diagnosisSections(base)" class="sections">
+	<li class="group">Patient</li>
+	<li><a th:href="${base} + '#patient'">Patient data</a></li>
+	<li><a th:href="${base} + '#patient-insurance'">Health insurance</a></li>
+	<li><a th:href="${base} + '#patient-address'">Address &amp; managing site</a></li>
+	<li class="group">Diagnosis</li>
+	<li><a th:href="${base} + '#diagnosis'">General</a></li>
+	<li><a th:href="${base} + '#diagnosis-code'">Diagnosis code</a></li>
+	<li><a th:href="${base} + '#topography'">Topography</a></li>
+	<li><a th:href="${base} + '#type-history'">Type history</a></li>
+	<li><a th:href="${base} + '#grading'">Grading</a></li>
+	<li><a th:href="${base} + '#staging'">Staging</a></li>
+	<li><a th:href="${base} + '#tumorausbreitung'">Tumorausbreitung</a></li>
+	<li><a th:href="${base} + '#who-grad-zns'">WHO grade ZNS</a></li>
+	<li><a th:href="${base} + '#germline'">Germline codes</a></li>
+	<li><a th:href="${base} + '#histology'">Histology</a></li>
+	<li><a th:href="${base} + '#notes'">Notes</a></li>
+</ul>
+
+</body>
+</html>

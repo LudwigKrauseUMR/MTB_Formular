@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Episode ' + ${episode.patientId})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="with-toc">
+	<nav th:replace="~{navigation :: tree(${navigation}, 'episode-detail', null, false)}"></nav>
+	<div class="content">
+	<div th:replace="~{fragments :: flash}"></div>
+	<div class="title-row">
+		<h1>Episode <span th:text="${episode.patientId}">P-1</span></h1>
+		<div class="actions">
+			<a class="button" th:href="@{/episodes/{pk}/edit(pk=${pk})}">Edit</a>
+			<a class="button" th:href="@{/mtb-diagnoses/new(episode=${pk})}">New diagnosis</a>
+		</div>
+	</div>
+
+	<section class="card" id="episode">
+		<h2>General</h2>
+		<dl class="facts">
+			<dt>Patient ID</dt>
+			<dd><code th:text="${episode.patientId}">P-1</code></dd>
+			<dt>Anmeldedatum</dt>
+			<dd th:text="${episode.anmeldedatum} ? ${#temporals.format(episode.anmeldedatum, 'dd.MM.yyyy')} : '–'">–</dd>
+		</dl>
+	</section>
+
+	<section class="card" id="contents">
+		<h2>Contents</h2>
+		<table class="table">
+			<thead><tr><th>Part (MII model class)</th><th>Entries</th></tr></thead>
+			<tbody>
+			<tr>
+				<td>Diagnose</td>
+				<td>
+					<span th:if="${#lists.isEmpty(navigation.diagnoses)}">0</span>
+					<th:block th:each="d, s : ${navigation.diagnoses}"><a th:href="@{/mtb-diagnoses/{pk}(pk=${d.pk})}" th:text="${d.label}">C34.1</a><span th:unless="${s.last}">, </span></th:block>
+				</td>
+			</tr>
+			<tr th:each="type : ${partTypes}">
+				<td><a th:href="@{/episodes/{pk}/parts/{slug}(pk=${pk},slug=${type.slug})}" th:text="${type.label}">Vortherapie</a>
+					<small class="muted" th:text="'(' + ${type.modelClass} + ')'">(Vortherapie)</small></td>
+				<td th:text="${navigation.count(type)}">0</td>
+			</tr>
+			</tbody>
+		</table>
+	</section>
+	</div>
+</main>
+</body>
+</html>

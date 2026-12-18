@@ -18,6 +18,7 @@ import ca.uhn.fhir.context.FhirContext;
 import de.example.notes.mtbdiagnosis.TestData;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
+import de.example.notes.mtbdiagnosis.repository.EpisodeOfCareRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
@@ -45,9 +46,13 @@ class MtbFhirExportServiceTest {
 	@Autowired
 	MtbPatientRepository patients;
 
+	@Autowired
+	EpisodeOfCareRepository episodeRepository;
+
 	@BeforeEach
 	void clean() {
 		repository.deleteAll();
+		episodeRepository.deleteAll();
 		patients.deleteAll();
 	}
 
