@@ -10,6 +10,7 @@
 	<div class="title-row">
 		<h1>Patient <span th:text="${patient.patientId}">P-1</span></h1>
 		<div class="actions">
+			<a class="button" th:href="@{/patients/{pk}/edit(pk=${patient.pk})}">Edit patient</a>
 			<a class="button" th:href="@{/episodes/new(patient=${patient.pk})}">New episode</a>
 		</div>
 	</div>
@@ -28,7 +29,7 @@
 			<dt>Municipality code (AGS)</dt><dd th:text="${patient.municipalityCode} ?: '–'">–</dd>
 			<dt>Managing site</dt><dd th:text="${patient.managingSite} ?: '–'">–</dd>
 		</dl>
-		<p class="muted">Patient data is entered with the patient's diagnoses (diagnosis form, section Patient).</p>
+		<p><a class="button secondary" th:href="@{/patients/{pk}/edit(pk=${patient.pk})}">Edit patient data</a></p>
 	</section>
 
 	<section class="card" id="episodes">
@@ -46,6 +47,26 @@
 			</tbody>
 		</table>
 		<p><a class="button secondary" th:href="@{/episodes/new(patient=${patient.pk})}">+ New episode</a></p>
+	</section>
+
+	<!--/* MTB-124: a patient can have several diagnoses, each in one of its episodes. */-->
+	<section class="card" id="diagnoses">
+		<h2>Diagnoses</h2>
+		<p th:if="${#lists.isEmpty(diagnoses)}" class="empty">No diagnosis yet.</p>
+		<table th:unless="${#lists.isEmpty(diagnoses)}" class="table">
+			<thead><tr><th>Diagnosis</th><th>Recorded on</th><th>Episode</th><th></th></tr></thead>
+			<tbody>
+			<tr th:each="d : ${diagnoses}">
+				<td><a th:href="@{/mtb-diagnoses/{pk}(pk=${d.pk})}" th:text="${d.label}">C71.1</a></td>
+				<td th:text="${d.recordedOn} ? ${#temporals.format(d.recordedOn, 'dd.MM.yyyy')} : '–'">–</td>
+				<td><a th:if="${d.episodePk}" th:href="@{/episodes/{pk}(pk=${d.episodePk})}"
+					   th:text="'Episode ' + (${d.anmeldedatum} ? ${#temporals.format(d.anmeldedatum, 'dd.MM.yyyy')} : '#' + ${d.episodePk})">Episode 22.09.2026</a>
+					<span th:unless="${d.episodePk}">–</span></td>
+				<td class="actions"><a th:href="@{/mtb-diagnoses/{pk}/edit(pk=${d.pk})}">Edit</a></td>
+			</tr>
+			</tbody>
+		</table>
+		<p class="muted" th:unless="${#lists.isEmpty(episodes)}">New diagnoses are added to an episode (tree on the left: "+ New diagnosis").</p>
 	</section>
 	</div>
 </main>

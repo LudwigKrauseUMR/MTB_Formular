@@ -24,7 +24,8 @@ Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects
 | URL                               | Method | Purpose                                    |
 |-----------------------------------|--------|--------------------------------------------|
 | `/patients`                       | GET    | Patients (start page, MTB-123)             |
-| `/patients/new`, `/patients`      | GET, POST | New patient (ID only)                   |
+| `/patients/new`, `/patients`      | GET, POST | New patient with its data (MTB-124)     |
+| `/patients/{pk}/edit`, `/patients/{pk}` | GET, POST | Edit the patient's data (MTB-124) |
 | `/patients/{pk}`                  | GET    | Patient data and its episodes of care      |
 | `/episodes/new?patient={pk}`      | GET    | Further episode of a patient               |
 | `/search?field={key}&q={text}`    | GET    | Search over all stored fields (MTB-123)    |
@@ -68,6 +69,10 @@ before are linked to an episode of their patient at start-up. See `docs/decision
 Patients and search (MTB-123): the start page `/patients` lists patients, the top level of the GUI; a patient can
 have several episodes of care, and the navigation tree starts at the patient. `/search` finds a value in any stored
 field, picked from a dropdown (or all fields). See `docs/decisions/0016-patient-top-level-and-search.md`.
+
+Patient form (MTB-124): the patient's data (MV64e `Patient`) is entered at the patient level (`/patients/new`,
+`/patients/{pk}/edit`); the diagnosis form keeps only the patient ID. The patient page lists all diagnoses and episodes
+of the patient. See `docs/decisions/0017-patient-form-at-patient-level.md`.
 
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares

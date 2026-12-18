@@ -15,11 +15,11 @@ import de.example.notes.mtbdiagnosis.TestData;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
-import de.example.notes.mtbdiagnosis.dto.patient.PatientForm;
 import de.example.notes.mtbdiagnosis.dto.patient.PatientNavigation;
 import de.example.notes.mtbdiagnosis.repository.EpisodeOfCareRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
+import dev.pcvolkmer.mv64e.model.Patient;
 
 /** MTB-123: patients as top level, with several episodes. */
 @SpringBootTest
@@ -53,7 +53,7 @@ class PatientServiceTest {
 
 	@Test
 	void patientWithTwoEpisodesAndItsNavigation() {
-		Long pk = service.create(new PatientForm(" P-1 "));
+		Long pk = service.create(new Patient().id(" P-1 "));
 		assertThat(service.exists("P-1")).isTrue();
 		Long first = episodes.create(new EpisodeForm("P-1", LocalDate.of(2025, 1, 10)));
 		Long second = episodes.create(new EpisodeForm("P-1", LocalDate.of(2026, 9, 22)));
