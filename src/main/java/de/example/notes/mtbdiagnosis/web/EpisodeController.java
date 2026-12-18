@@ -1,5 +1,12 @@
 package de.example.notes.mtbdiagnosis.web;
 
+import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
+import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
+import de.example.notes.mtbdiagnosis.domain.StagingMethodCode;
+import de.example.notes.mtbdiagnosis.domain.GuidelineTreatmentStatusCode;
+import de.example.notes.mtbdiagnosis.domain.DiagnosisTypeCode;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
@@ -48,10 +55,19 @@ public class EpisodeController {
 	private static final String DETAIL_VIEW = "episodes/detail";
 	private static final String PARTS_VIEW = "episodes/parts";
 
+	/** MTB-127: one scrollable page with the Tumorboard's fields, Einwilligung, Vortherapie, ECOG, Probe and Diagnosen. */
+	private static final String ALLGEMEIN_VIEW = "episodes/allgemein";
+
+	/** MTB-127: value of the {@code back} parameter of forms on the Allgemein page. */
+	static final String BACK_ALLGEMEIN = "allgemein";
+
 	private final EpisodeService service;
 
-	public EpisodeController(EpisodeService service) {
+	private final MtbDiagnosisService diagnoses;
+
+	public EpisodeController(EpisodeService service, MtbDiagnosisService diagnoses) {
 		this.service = service;
+		this.diagnoses = diagnoses;
 	}
 
 	@InitBinder({ FORM_ATTRIBUTE, PARTS_ATTRIBUTE })
@@ -101,6 +117,18 @@ public class EpisodeController {
 		return DETAIL_VIEW;
 	}
 
+	/**
+	 * MTB-127: the Allgemein page: the Molekulares Tumorboard's own fields and every entry of Einwilligung,
+	 * Vortherapie, ECOG and Probe (as forms) and of every diagnosis (read-only, with links to edit), one below the
+	 * other.
+	 */
+	@GetMapping("/{pk}/allgemein")
+	String allgemein(@PathVariable Long pk, Model model) {
+		model.addAttribute(FORM_ATTRIBUTE, service.get(pk));
+		addAllgemeinPage(model, pk, null, null, null);
+		return ALLGEMEIN_VIEW;
+	}
+
 	@GetMapping("/{pk}/edit")
 	String editForm(@PathVariable Long pk, Model model) {
 		model.addAttribute(FORM_ATTRIBUTE, service.get(pk));
@@ -111,16 +139,23 @@ public class EpisodeController {
 	/** Saves the episode's own fields; its patient cannot be changed (diagnoses and parts belong to it). */
 	@PostMapping("/{pk}")
 	String update(@PathVariable Long pk, @ModelAttribute(FORM_ATTRIBUTE) EpisodeForm form, BindingResult result,
-			Model model, HttpServletResponse response, RedirectAttributes redirect) {
+			@RequestParam(required = false) String back, Model model, HttpServletResponse response,
+			RedirectAttributes redirect) {
 		form.setPatientId(service.get(pk).getPatientId());
+		// MTB-127: the Tumorboard's fields are also edited on the Allgemein page.
+		boolean allgemein = isAllgemein(back, EpisodePartType.EINWILLIGUNG);
 		if (result.hasErrors()) {
-			addEpisode(model, pk);
 			response.setStatus(HttpStatus.BAD_REQUEST.value());
+			if (allgemein) {
+				addAllgemeinPage(model, pk, null, null, null);
+				return ALLGEMEIN_VIEW;
+			}
+			addEpisode(model, pk);
 			return FORM_VIEW;
 		}
 		service.update(pk, form);
 		redirect.addFlashAttribute("message", "Molekulares Tumorboard updated.");
-		return "redirect:/episodes/" + pk;
+		return allgemein ? "redirect:/episodes/" + pk + "/allgemein#tumorboard" : "redirect:/episodes/" + pk;
 	}
 
 	/** The simple form of one part type, e.g. {@code /episodes/3/parts/vortherapie}; 404 for an unknown type. */
@@ -140,18 +175,27 @@ public class EpisodeController {
 	@PostMapping("/{pk}/parts/{slug}")
 	String saveParts(@PathVariable Long pk, @PathVariable String slug,
 			@ModelAttribute(PARTS_ATTRIBUTE) EpisodePartsForm form, BindingResult result,
-			@RequestParam(defaultValue = "save") String action, Model model, HttpServletResponse response,
-			RedirectAttributes redirect) {
+			@RequestParam(defaultValue = "save") String action, @RequestParam(required = false) String back,
+			Model model, HttpServletResponse response, RedirectAttributes redirect) {
 		EpisodePartType type = partType(slug);
-		addPartsPage(model, pk, type);
+		// MTB-127: forms on the Allgemein page come back to it (at their section).
+		boolean allgemein = isAllgemein(back, type);
+		String view = allgemein ? ALLGEMEIN_VIEW : PARTS_VIEW;
+		if (allgemein) {
+			model.addAttribute(FORM_ATTRIBUTE, service.get(pk));
+			addAllgemeinPage(model, pk, type, form, result);
+		}
+		else {
+			addPartsPage(model, pk, type);
+		}
 		List<EpisodePartRow> rows = form.getRows();
 		if ("add".equals(action)) {
 			rows.add(new EpisodePartRow());
-			return PARTS_VIEW;
+			return view;
 		}
 		if (action.startsWith("remove:")) {
 			rows.remove(rowIndex(rows, action.substring("remove:".length())));
-			return PARTS_VIEW;
+			return view;
 		}
 		if (!"save".equals(action)) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown form action '" + action + "'");
@@ -159,11 +203,62 @@ public class EpisodeController {
 		validate(type, rows, result);
 		if (result.hasErrors()) {
 			response.setStatus(HttpStatus.BAD_REQUEST.value());
-			return PARTS_VIEW;
+			return view;
 		}
 		service.saveParts(pk, type, rows);
 		redirect.addFlashAttribute("message", type.getLabel() + " saved.");
-		return "redirect:/episodes/" + pk + "/parts/" + slug;
+		return allgemein ? "redirect:/episodes/" + pk + "/allgemein#" + slug : "redirect:/episodes/" + pk + "/parts/" + slug;
+	}
+
+	/** MTB-127: whether a part form was sent from the Allgemein page (only for its parts). */
+	private static boolean isAllgemein(String back, EpisodePartType type) {
+		if (back == null || back.isBlank()) {
+			return false;
+		}
+		if (!BACK_ALLGEMEIN.equals(back) || !type.isAllgemein()) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown return page '" + back + "'");
+		}
+		return true;
+	}
+
+	/**
+	 * MTB-127: the model of the Allgemein page. Each part's rows are in attribute {@code parts_<slug>}; the part
+	 * {@code posted} (with its {@code postedForm} and {@code postedResult}, from a part form on this page) shows the
+	 * posted rows and errors instead of the stored ones. Diagnoses are shown read-only with their content.
+	 */
+	private void addAllgemeinPage(Model model, Long pk, EpisodePartType posted, EpisodePartsForm postedForm,
+			BindingResult postedResult) {
+		addEpisode(model, pk);
+		model.addAttribute("allgemeinTypes", EpisodePartType.ALLGEMEIN);
+		for (EpisodePartType type : EpisodePartType.ALLGEMEIN) {
+			String name = partsAttribute(type);
+			if (type == posted) {
+				model.addAttribute(name, postedForm);
+				model.addAttribute(BindingResult.MODEL_KEY_PREFIX + name, postedResult);
+			}
+			else {
+				model.addAttribute(name, new EpisodePartsForm(service.getParts(pk, type)));
+			}
+		}
+		List<AllgemeinDiagnosis> shown = new ArrayList<>();
+		for (EpisodeNavigation.DiagnosisLink link : ((EpisodeNavigation) model.getAttribute("navigation")).diagnoses()) {
+			shown.add(new AllgemeinDiagnosis(link.pk(), link.label(), diagnoses.get(link.pk()),
+					diagnoses.getTumorausbreitung(link.pk()), diagnoses.getWhoGradZns(link.pk())));
+		}
+		model.addAttribute("allgemeinDiagnoses", shown);
+		model.addAttribute("typeLabels", PatientBinding.labels(DiagnosisTypeCode.values()));
+		model.addAttribute("guidelineLabels", PatientBinding.labels(GuidelineTreatmentStatusCode.values()));
+		model.addAttribute("stagingLabels", PatientBinding.labels(StagingMethodCode.values()));
+	}
+
+	/** MTB-127: the model attribute of a part's rows on the Allgemein page. */
+	static String partsAttribute(EpisodePartType type) {
+		return "parts_" + type.name().toLowerCase(java.util.Locale.ROOT);
+	}
+
+	/** MTB-127: a diagnosis shown on the Allgemein page with its MII parts. */
+	public record AllgemeinDiagnosis(Long pk, String label, dev.pcvolkmer.mv64e.model.MtbDiagnosis diagnosis,
+			MiiDiagnoseTumorausbreitung tumorausbreitung, MiiWhoGradTumorZns whoGradZns) {
 	}
 
 	/**

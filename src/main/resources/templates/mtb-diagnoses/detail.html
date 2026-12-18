@@ -38,7 +38,16 @@
 	</section>
 
 	<h2 class="part-title">Diagnosis</h2>
-	<section class="card" id="diagnosis">
+	<th:block th:replace="~{mtb-diagnoses/detail :: content(${diagnosis}, ${tumorausbreitung}, ${whoGradZns}, '')}"></th:block>
+
+	<p><a th:href="@{/mtb-diagnoses}">← Back to overview</a></p>
+	</div>
+</main>
+<th:block th:if="false">
+	<!--/* MTB-127: the diagnosis' content, also shown on the Allgemein page of its Molekulares Tumorboard; idPrefix
+		 keeps the section ids unique when several diagnoses are on one page. */-->
+	<th:block th:fragment="content(diagnosis, tumorausbreitung, whoGradZns, idPrefix)" th:object="${diagnosis}">
+	<section class="card" th:id="${idPrefix} + 'diagnosis'">
 		<dl class="facts">
 			<dt>Recorded on</dt>
 			<dd th:text="*{recordedOn} ? *{#dates.format(recordedOn, 'dd.MM.yyyy')} : '–'">01.01.2026</dd>
@@ -51,7 +60,7 @@
 		</dl>
 	</section>
 
-	<section class="card" id="type-history">
+	<section class="card" th:id="${idPrefix} + 'type-history'">
 		<h2>Diagnosis type history</h2>
 		<ul>
 			<li th:each="t : *{type?.history}">
@@ -61,7 +70,7 @@
 		</ul>
 	</section>
 
-	<section class="card" id="grading">
+	<section class="card" th:id="${idPrefix} + 'grading'">
 		<h2>Grading history</h2>
 		<p th:if="*{grading == null or #lists.isEmpty(grading.history)}" class="muted">–</p>
 		<div th:each="g : *{grading?.history}" class="entry-view">
@@ -70,7 +79,7 @@
 		</div>
 	</section>
 
-	<section class="card" id="staging">
+	<section class="card" th:id="${idPrefix} + 'staging'">
 		<h2>Staging history</h2>
 		<p th:if="*{staging == null or #lists.isEmpty(staging.history)}" class="muted">–</p>
 		<div th:each="s : *{staging?.history}" class="entry-view">
@@ -86,7 +95,7 @@
 		</div>
 	</section>
 
-	<section class="card" id="tumorausbreitung">
+	<section class="card" th:id="${idPrefix} + 'tumorausbreitung'">
 		<h2>Tumorausbreitung</h2>
 		<p class="muted">MII Kerndatensatz Molekulares Tumorboard 2026.0.1, not part of MV64e.</p>
 		<dl class="facts">
@@ -100,7 +109,7 @@
 		</dl>
 	</section>
 
-	<section class="card" id="who-grad-zns">
+	<section class="card" th:id="${idPrefix} + 'who-grad-zns'">
 		<h2>WHO grade ZNS</h2>
 		<p class="muted">MII Kerndatensatz Molekulares Tumorboard 2026.0.1, not part of MV64e.</p>
 		<p th:if="${whoGradZns.empty}" class="muted">–</p>
@@ -108,13 +117,13 @@
 				+ '(SNOMED ' + ${whoGradZns.grad} + ')'">WHO grade II</p>
 	</section>
 
-	<section class="card" id="germline">
+	<section class="card" th:id="${idPrefix} + 'germline'">
 		<h2>Germline codes</h2>
 		<p th:if="*{#sets.isEmpty(germlineCodes)}" class="muted">–</p>
 		<ul><li th:each="c : *{germlineCodes}" th:insert="~{fragments :: codingText(${c})}"></li></ul>
 	</section>
 
-	<section class="card" id="histology">
+	<section class="card" th:id="${idPrefix} + 'histology'">
 		<h2>Histology</h2>
 		<p th:if="*{#lists.isEmpty(histology)}" class="muted">–</p>
 		<ul>
@@ -125,14 +134,13 @@
 		</ul>
 	</section>
 
-	<section class="card" id="notes">
+	<section class="card" th:id="${idPrefix} + 'notes'">
 		<h2>Notes</h2>
 		<p th:if="*{#lists.isEmpty(notes)}" class="muted">–</p>
 		<p th:each="n : *{notes}" class="note" th:text="${n}"></p>
 	</section>
 
-	<p><a th:href="@{/mtb-diagnoses}">← Back to overview</a></p>
-	</div>
-</main>
+	</th:block>
+</th:block>
 </body>
 </html>

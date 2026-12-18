@@ -32,14 +32,15 @@
 			<thead><tr><th>Part (MII model class)</th><th>Entries</th></tr></thead>
 			<tbody>
 			<tr>
-				<td>Diagnose</td>
+				<td><a th:href="@{/episodes/{pk}/allgemein(pk=${pk})} + '#diagnose'">Diagnose</a></td>
 				<td>
 					<span th:if="${#lists.isEmpty(navigation.diagnoses)}">0</span>
 					<th:block th:each="d, s : ${navigation.diagnoses}"><a th:href="@{/mtb-diagnoses/{pk}(pk=${d.pk})}" th:text="${d.label}">C34.1</a><span th:unless="${s.last}">, </span></th:block>
 				</td>
 			</tr>
 			<tr th:each="type : ${partTypes}">
-				<td><a th:href="@{/episodes/{pk}/parts/{slug}(pk=${pk},slug=${type.slug})}" th:text="${type.label}">Vortherapie</a>
+				<!--/* MTB-127: parts under Allgemein link to their section on the Allgemein page. */-->
+				<td><a th:href="${type.allgemein} ? @{/episodes/{pk}/allgemein(pk=${pk})} + '#' + ${type.slug} : @{/episodes/{pk}/parts/{slug}(pk=${pk},slug=${type.slug})}" th:text="${type.label}">Vortherapie</a>
 					<small class="muted" th:text="'(' + ${type.modelClass} + ')'">(Vortherapie)</small></td>
 				<td th:text="${navigation.count(type)}">0</td>
 			</tr>
