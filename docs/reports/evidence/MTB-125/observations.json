@@ -1,0 +1,237 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-125",
+  "initiative": "MTB-125",
+  "issueNumber": 49,
+  "specification": {
+    "digest": "4991f8078d4c2587a97f3009f80277ae0846e129fa469bb45f64845f9d86a128",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "d566e989d96c62ac4d27c7cfcee0138ab349ce88"
+  },
+  "candidate": {
+    "commit": "ae67af833cff18eeb59a0a74fd48cf4fb5f7c295",
+    "tree": "0c06a6d26e6c77b678094f4371c83ef07ea9f104"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "README.md",
+        "change": "modified",
+        "additions": 7,
+        "deletions": 0
+      },
+      {
+        "path": "docs/decisions/0017-patient-form-at-patient-level.md",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 1
+      },
+      {
+        "path": "docs/decisions/0018-patient-dropdown-and-exported-episode-parts.md",
+        "change": "added",
+        "additions": 50,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-125-fhir-export.xml",
+        "change": "added",
+        "additions": 551,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-125-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/Ecog.java",
+        "change": "modified",
+        "additions": 24,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/EpisodePartType.java",
+        "change": "modified",
+        "additions": 47,
+        "deletions": 4
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/PartField.java",
+        "change": "modified",
+        "additions": 56,
+        "deletions": 13
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/PartOption.java",
+        "change": "added",
+        "additions": 8,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiMtbRelease.java",
+        "change": "modified",
+        "additions": 19,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/EpisodePartsFhirMapper.java",
+        "change": "added",
+        "additions": 161,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/EpisodeService.java",
+        "change": "modified",
+        "additions": 1,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbDiagnosisService.java",
+        "change": "modified",
+        "additions": 8,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/MtbFhirExportService.java",
+        "change": "modified",
+        "additions": 18,
+        "deletions": 2
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/PartValues.java",
+        "change": "modified",
+        "additions": 68,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/SampleData.java",
+        "change": "modified",
+        "additions": 34,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/SampleEpisodes.java",
+        "change": "modified",
+        "additions": 18,
+        "deletions": 14
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/EpisodeController.java",
+        "change": "modified",
+        "additions": 7,
+        "deletions": 10
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisController.java",
+        "change": "modified",
+        "additions": 7,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/episodes/parts.html",
+        "change": "modified",
+        "additions": 13,
+        "deletions": 4
+      },
+      {
+        "path": "src/main/resources/templates/mtb-diagnoses/form.html",
+        "change": "modified",
+        "additions": 7,
+        "deletions": 2
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/EpisodeServiceTest.java",
+        "change": "modified",
+        "additions": 27,
+        "deletions": 3
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MtbFhirExportServiceTest.java",
+        "change": "modified",
+        "additions": 65,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/SampleDataTest.java",
+        "change": "modified",
+        "additions": 46,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/EpisodeControllerTest.java",
+        "change": "modified",
+        "additions": 49,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 38,
+        "deletions": 9
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisWebFlowTest.java",
+        "change": "modified",
+        "additions": 10,
+        "deletions": 3
+      }
+    ],
+    "count": 27,
+    "additions": 1342,
+    "deletions": 66,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-18T09:17:00.474Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 255671
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10296
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 2274
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
