@@ -33,6 +33,7 @@ Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects
 | `/episodes/new`, `/episodes`      | GET, POST | New episode                             |
 | `/episodes/{pk}`                  | GET    | Episode overview with navigation tree      |
 | `/episodes/{pk}/edit`, `/episodes/{pk}` | GET, POST | Edit the episode (Anmeldedatum)   |
+| `/episodes/{pk}/allgemein`        | GET    | Allgemein: Tumorboard fields, Einwilligung, Diagnosen, Vortherapie, ECOG, Probe on one page (MTB-127) |
 | `/episodes/{pk}/parts/{part}`     | GET, POST | Simple form of a first-degree part (`action=save`, `add`, `remove:i`) |
 | `/mtb-diagnoses/new?episode={pk}` | GET    | New diagnosis within a Molekulares Tumorboard (the only way; without `episode`: 400) |
 | `/mtb-diagnoses`                  | GET    | Overview of all diagnoses (no menu link since MTB-126) |
@@ -86,6 +87,13 @@ diagnosis is created only from within a Molekulares Tumorboard ("+ New diagnosis
 belongs to its patient: the diagnosis form has no patient field any more (this replaces the MTB-125 patient
 dropdown). The top banner has no "Diagnoses" link. The Tumorzellgehalt field explains its unit: percent (0–100),
 e.g. 70 for 70 % (not 0.7). See `docs/decisions/0019-diagnosis-within-molekulares-tumorboard.md`.
+
+Allgemein (MTB-127): in the navigation, Einwilligung, Diagnose, Vortherapie, ECOG and Probe are under "Allgemein"
+of each Molekulares Tumorboard. "Allgemein" (`/episodes/{pk}/allgemein`) is one scrollable page with all their
+contents open, one below the other: the Tumorboard's own fields, the entries of Einwilligung, Vortherapie, ECOG and
+Probe (editable, each with its own Save; actions return to the section), and every diagnosis read-only with an Edit
+link. The entries under Allgemein jump to their section. See
+`docs/decisions/0020-allgemein-page.md`.
 
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares
