@@ -7,7 +7,7 @@
 	 has a form is a link; the model's deeper classes (no form yet) are listed without link. Diagnoses open to the
 	 sections of their form. Only the episode shown on the page is open.
 	 Parameters: patient (PatientNavigation, null when there is none), navigation (EpisodeNavigation of the episode
-	 shown, or null), current (what the page shows: 'patient', 'patient-edit' (MTB-124), 'episode-new', 'episode-detail', 'episode',
+	 shown, or null), current (what the page shows: 'patient', 'patient-edit' (MTB-124), 'episode-new', 'episode', 'allgemein' (MTB-127),
 	 'part:<slug>' or 'diagnosis'), currentDiagnosis (key of the diagnosis shown, or null), sectionsHere (true on the
 	 diagnosis form itself: its sections are anchors on this page). */-->
 <nav th:fragment="tree(patient, navigation, current, currentDiagnosis, sectionsHere)" class="toc tree"
@@ -44,7 +44,8 @@
 <li th:fragment="episodeNode(e, open, current, currentDiagnosis, sectionsHere)" class="episode-node"
 	th:with="ep=${e.pk}, here=${open ? current : ''}">
 	<details th:open="${open}">
-		<summary><a th:href="@{/episodes/{pk}(pk=${ep})}" th:classappend="${here == 'episode-detail'} ? 'current'"
+		<!--/* MTB-128: the Molekulares Tumorboard opens on its Allgemein page (no contents overview any more). */-->
+		<summary><a th:href="@{/episodes/{pk}/allgemein(pk=${ep})}"
 					th:text="'Molekulares Tumorboard ' + (${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '(ohne Datum) #' + ${ep})">Molekulares Tumorboard 22.09.2026</a></summary>
 		<ul>
 			<!--/* MTB-127: Einwilligung, Diagnose, Vortherapie, ECOG and Probe are under "Allgemein": one scrollable page

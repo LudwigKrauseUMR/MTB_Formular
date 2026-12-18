@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments :: head('FHIR validation ' + ${diagnosis.id})}"></head>
+<head th:replace="~{fragments :: head('FHIR validation ' + ${subject})}"></head>
 <body>
 <header th:replace="~{fragments :: header}"></header>
 <main>
 	<div class="title-row">
-		<h1>FHIR validation <span th:text="${diagnosis.id}">D-1</span></h1>
+		<h1>FHIR validation <span th:text="${subject}">Diagnosis D-1</span></h1>
 		<div class="actions">
-			<a class="button" th:href="@{/mtb-diagnoses/{pk}(pk=${pk})}">Back to the diagnosis</a>
-			<a class="button" th:href="@{/mtb-diagnoses/{pk}/validation(pk=${pk})}">Validate again</a>
-			<a class="button" th:href="@{/mtb-diagnoses/{pk}/fhir.xml(pk=${pk})}" download>Export FHIR XML</a>
+			<!--/* MTB-128: shared by the diagnosis and the Molekulares Tumorboard validation. */-->
+			<a class="button" th:href="@{${backUrl}}" th:text="${backLabel}">Back to the diagnosis</a>
+			<a class="button" th:href="@{${againUrl}}">Validate again</a>
+			<a class="button" th:href="@{${exportUrl}}" download>Export FHIR XML</a>
 		</div>
 	</div>
-	<p class="muted">The FHIR XML export of this diagnosis, checked by the MII FHIR validator at
+	<p class="muted">The FHIR XML export of <span th:text="${subjectText}">this diagnosis</span>, checked by the MII FHIR validator at
 		<code th:text="${result.validatorUrl}">http://localhost:8083/validateResource</code>.</p>
 
 	<div th:unless="${result.available}" class="alert" role="alert" th:text="${result.problem}">

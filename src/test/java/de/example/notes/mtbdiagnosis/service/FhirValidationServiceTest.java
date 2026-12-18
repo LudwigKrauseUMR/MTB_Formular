@@ -127,4 +127,20 @@ class FhirValidationServiceTest {
 		assertThatThrownBy(() -> validation.validate(9L)).isInstanceOf(MtbDiagnosisNotFoundException.class);
 		server.verify();
 	}
+
+	/** MTB-128: the Molekulares Tumorboard's export is sent the same way. */
+	@Test
+	void validatesTheTumorboardExport() {
+		when(export.exportEpisodeXml(5L)).thenReturn(new FhirXmlExport("t.xml", EXPORT.getBytes(StandardCharsets.UTF_8)));
+		server.expect(requestTo(URL))
+			.andExpect(method(HttpMethod.POST))
+			.andExpect(content().string(EXPORT))
+			.andRespond(withSuccess(outcome(issue("warning", "Bundle.entry[1]", "Warn")), FHIR_XML));
+
+		FhirValidationResult result = validation.validateEpisode(5L);
+
+		server.verify();
+		assertThat(result.isValid()).isTrue();
+		assertThat(result.issues()).extracting(i -> i.message()).containsExactly("Warn");
+	}
 }

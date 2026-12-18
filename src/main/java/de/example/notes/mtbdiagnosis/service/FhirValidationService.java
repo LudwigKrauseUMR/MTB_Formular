@@ -61,7 +61,18 @@ public class FhirValidationService {
 	 * a result with a {@link FhirValidationResult#problem()}.
 	 */
 	public FhirValidationResult validate(Long pk) {
-		byte[] xml = export.exportXml(pk).content();
+		return validateXml(export.exportXml(pk).content());
+	}
+
+	/**
+	 * MTB-128: validates the export of the whole Molekulares Tumorboard (episode of care) {@code episodePk}; throws
+	 * {@link EpisodeNotFoundException} for an unknown one.
+	 */
+	public FhirValidationResult validateEpisode(Long episodePk) {
+		return validateXml(export.exportEpisodeXml(episodePk).content());
+	}
+
+	private FhirValidationResult validateXml(byte[] xml) {
 		String body;
 		try {
 			body = restClient.post()

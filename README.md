@@ -31,9 +31,11 @@ Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects
 | `/search?field={key}&q={text}`    | GET    | Search over all stored fields (MTB-123)    |
 | `/episodes`                       | GET    | Molekulare Tumorboards = episodes of care (MTB-122, MTB-126) |
 | `/episodes/new`, `/episodes`      | GET, POST | New episode                             |
-| `/episodes/{pk}`                  | GET    | Episode overview with navigation tree      |
+| `/episodes/{pk}`                  | GET    | Redirects to its Allgemein page (MTB-128; no contents overview) |
 | `/episodes/{pk}/edit`, `/episodes/{pk}` | GET, POST | Edit the episode (Anmeldedatum)   |
-| `/episodes/{pk}/allgemein`        | GET    | Allgemein: Tumorboard fields, Einwilligung, Diagnosen, Vortherapie, ECOG, Probe on one page (MTB-127) |
+| `/episodes/{pk}/allgemein`        | GET    | Allgemein: Tumorboard fields, Einwilligung, Diagnosen, Vortherapie, ECOG, Probe on one page (MTB-127); diagnoses editable (MTB-128) |
+| `/episodes/{pk}/fhir.xml`         | GET    | Download the Tumorboard's contents under Allgemein as FHIR R4 XML (MTB-128) |
+| `/episodes/{pk}/validation`       | GET    | That export checked by the MII FHIR validator (MTB-128; 502 if not reachable) |
 | `/episodes/{pk}/parts/{part}`     | GET, POST | Simple form of a first-degree part (`action=save`, `add`, `remove:i`) |
 | `/mtb-diagnoses/new?episode={pk}` | GET    | New diagnosis within a Molekulares Tumorboard (the only way; without `episode`: 400) |
 | `/mtb-diagnoses`                  | GET    | Overview of all diagnoses (no menu link since MTB-126) |
@@ -94,6 +96,13 @@ contents open, one below the other: the Tumorboard's own fields, the entries of 
 Probe (editable, each with its own Save; actions return to the section), and every diagnosis read-only with an Edit
 link. The entries under Allgemein jump to their section. See
 `docs/decisions/0020-allgemein-page.md`.
+
+Allgemein, MTB-128: every diagnosis is open for editing on the Allgemein page (its full form; Save, section saves and
+add/remove return to it there). Clicking the Molekulares Tumorboard in the navigation opens Allgemein; the contents
+overview is gone. "Export FHIR XML" and "Validate FHIR (MII)" on the Allgemein page export or validate the
+Tumorboard's contents under Allgemein that have a FHIR mapping: patient, diagnoses (with Tumorausbreitung and WHO
+grade), Einwilligung, ECOG and Probe. Vortherapie has no FHIR mapping yet. See
+`docs/decisions/0021-allgemein-editable-diagnoses-and-tumorboard-export.md`.
 
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares
