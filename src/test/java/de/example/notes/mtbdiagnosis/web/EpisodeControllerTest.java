@@ -39,9 +39,12 @@ import de.example.notes.mtbdiagnosis.service.EpisodeService;
 import de.example.notes.mtbdiagnosis.service.FhirValidationService;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
 import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
+import de.example.notes.mtbdiagnosis.service.PatientService;
+import de.example.notes.mtbdiagnosis.service.SearchService;
 
 /** MTB-122: episode pages, the navigation tree and the simple part forms. Same configuration as MtbDiagnosisControllerTest. */
-@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class })
+@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class, PatientController.class,
+		SearchController.class })
 @Import(MtbDiagnosisFormValidator.class)
 class EpisodeControllerTest {
 
@@ -59,6 +62,12 @@ class EpisodeControllerTest {
 
 	@MockitoBean
 	EpisodeService episodes;
+
+	@MockitoBean
+	PatientService patients;
+
+	@MockitoBean
+	SearchService search;
 
 	@BeforeEach
 	void stubs() {

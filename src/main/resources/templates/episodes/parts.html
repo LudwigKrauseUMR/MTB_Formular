@@ -4,7 +4,7 @@
 <body>
 <header th:replace="~{fragments :: header}"></header>
 <main class="with-toc">
-	<nav th:replace="~{navigation :: tree(${navigation}, 'part:' + ${partType.slug}, null, false)}"></nav>
+	<nav th:replace="~{navigation :: tree(${patientNavigation}, ${navigation}, 'part:' + ${partType.slug}, null, false)}"></nav>
 	<div class="content">
 	<div th:replace="~{fragments :: flash}"></div>
 	<h1><span th:text="${partType.label}">Vortherapie</span> <small class="muted">Episode <span th:text="${navigation.patientId}">P-1</span></small></h1>

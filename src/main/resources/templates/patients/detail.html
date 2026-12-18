@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Patient ' + ${patient.patientId})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="with-toc">
+	<nav th:replace="~{navigation :: tree(${patientNavigation}, null, 'patient', null, false)}"></nav>
+	<div class="content">
+	<div th:replace="~{fragments :: flash}"></div>
+	<div class="title-row">
+		<h1>Patient <span th:text="${patient.patientId}">P-1</span></h1>
+		<div class="actions">
+			<a class="button" th:href="@{/episodes/new(patient=${patient.pk})}">New episode</a>
+		</div>
+	</div>
+
+	<section class="card" id="patient">
+		<h2>Patient data</h2>
+		<dl class="facts">
+			<dt>Patient ID</dt><dd><code th:text="${patient.patientId}">P-1</code></dd>
+			<dt>Sex</dt><dd th:text="${patient.gender} ?: '–'">–</dd>
+			<dt>Date of birth</dt><dd th:text="${patient.birthDate} ? ${#temporals.format(patient.birthDate, 'dd.MM.yyyy')} : '–'">–</dd>
+			<dt>Vital status</dt><dd th:text="${patient.vitalStatus} ?: '–'">–</dd>
+			<dt>Date of death</dt><dd th:text="${patient.dateOfDeath} ? ${#temporals.format(patient.dateOfDeath, 'dd.MM.yyyy')} : '–'">–</dd>
+			<dt>Age</dt><dd th:text="${patient.age} ?: '–'">–</dd>
+			<dt>Health insurance</dt><dd th:text="${patient.healthInsuranceType} ?: '–'">–</dd>
+			<dt>Health insurance ID (IK)</dt><dd th:text="${patient.healthInsuranceId} ?: '–'">–</dd>
+			<dt>Municipality code (AGS)</dt><dd th:text="${patient.municipalityCode} ?: '–'">–</dd>
+			<dt>Managing site</dt><dd th:text="${patient.managingSite} ?: '–'">–</dd>
+		</dl>
+		<p class="muted">Patient data is entered with the patient's diagnoses (diagnosis form, section Patient).</p>
+	</section>
+
+	<section class="card" id="episodes">
+		<h2>Episodes of care</h2>
+		<p th:if="${#lists.isEmpty(episodes)}" class="empty">No episode yet.</p>
+		<table th:unless="${#lists.isEmpty(episodes)}" class="table">
+			<thead><tr><th>Episode</th><th>Anmeldedatum</th><th>Diagnoses</th><th>Other entries</th></tr></thead>
+			<tbody>
+			<tr th:each="e : ${episodes}">
+				<td><a th:href="@{/episodes/{pk}(pk=${e.pk})}" th:text="'Episode #' + ${e.pk}">Episode #1</a></td>
+				<td th:text="${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '–'">–</td>
+				<td th:text="${e.diagnoses}">1</td>
+				<td th:text="${e.parts}">0</td>
+			</tr>
+			</tbody>
+		</table>
+		<p><a class="button secondary" th:href="@{/episodes/new(patient=${patient.pk})}">+ New episode</a></p>
+	</section>
+	</div>
+</main>
+</body>
+</html>

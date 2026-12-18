@@ -12,11 +12,13 @@
 <body>
 
 <header th:fragment="header" class="site-header">
-	<a th:href="@{/episodes}" class="brand">MTB Formular</a>
+	<a th:href="@{/patients}" class="brand">MTB Formular</a>
 	<nav>
+		<a th:href="@{/patients}">Patients</a>
+		<a th:href="@{/patients/new}">New patient</a>
 		<a th:href="@{/episodes}">Episodes</a>
-		<a th:href="@{/episodes/new}">New episode</a>
 		<a th:href="@{/mtb-diagnoses}">Diagnoses</a>
+		<a th:href="@{/search}">Search</a>
 	</nav>
 </header>
 

@@ -3,8 +3,8 @@
 <head th:replace="~{fragments :: head(${pk} ? 'Edit episode' : 'New episode')}"></head>
 <body>
 <header th:replace="~{fragments :: header}"></header>
-<main th:class="${pk} ? 'with-toc'">
-	<nav th:if="${pk}" th:replace="~{navigation :: tree(${navigation}, 'episode', null, false)}"></nav>
+<main th:class="${pk != null or forPatient != null} ? 'with-toc'">
+	<nav th:if="${pk != null or forPatient != null}" th:replace="~{navigation :: tree(${patientNavigation}, ${navigation}, ${pk} ? 'episode' : 'episode-new', null, false)}"></nav>
 	<div class="content">
 	<h1 th:text="${pk} ? 'Edit episode' : 'New episode'">New episode</h1>
 	<p class="muted">MII <code>MTB_EpisodeOfCare</code>: the episode's own fields. Its diagnoses and other parts are
@@ -16,10 +16,11 @@
 			<h2>General</h2>
 			<div class="row">
 				<label>Patient ID <span class="req" th:unless="${pk}">*</span>
-					<input type="text" th:field="*{patientId}" th:readonly="${pk}" maxlength="255"
+					<input type="text" th:field="*{patientId}" th:readonly="${pk != null or forPatient != null}" maxlength="255"
 						   th:classappend="${#fields.hasErrors('patientId')} ? 'invalid'">
 					<small class="muted" th:if="${pk}">The patient of an episode cannot be changed.</small>
-					<small class="muted" th:unless="${pk}">An existing patient, or a new one with only this ID (its data is entered in the diagnosis form).</small>
+					<small class="muted" th:if="${forPatient != null and pk == null}">A further episode of care of this patient.</small>
+					<small class="muted" th:unless="${pk != null or forPatient != null}">An existing patient, or a new one with only this ID (its data is entered in the diagnosis form).</small>
 					<span class="error" th:if="${#fields.hasErrors('patientId')}" th:errors="*{patientId}"></span>
 				</label>
 				<label>Anmeldedatum
@@ -31,7 +32,7 @@
 		</section>
 		<div class="form-actions" id="save">
 			<button type="submit">Save</button>
-			<a th:href="${pk} ? @{/episodes/{pk}(pk=${pk})} : @{/episodes}">Cancel</a>
+			<a th:href="${pk} ? @{/episodes/{pk}(pk=${pk})} : (${forPatient} ? @{/patients/{p}(p=${forPatient})} : @{/patients})">Cancel</a>
 		</div>
 	</form>
 	</div>

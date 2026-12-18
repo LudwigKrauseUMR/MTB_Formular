@@ -29,6 +29,7 @@ import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeSummary;
 import de.example.notes.mtbdiagnosis.dto.episode.PartField;
+import de.example.notes.mtbdiagnosis.dto.patient.PatientNavigation;
 import de.example.notes.mtbdiagnosis.repository.EpisodeOfCareRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
@@ -104,6 +105,34 @@ public class EpisodeService {
 			.map(diagnosis -> new EpisodeNavigation.DiagnosisLink(diagnosis.getPk(), label(diagnosis)))
 			.toList();
 		return new EpisodeNavigation(pk, patientId(episode), episode.getAnmeldedatum(), links, counts);
+	}
+
+	/**
+	 * MTB-123: the root of the navigation tree, the patient with all its episodes (each with its own subtree); null
+	 * when {@code patientId} is null.
+	 */
+	@Transactional(readOnly = true)
+	public PatientNavigation patientNavigation(String patientId) {
+		if (patientId == null) {
+			return null;
+		}
+		MtbPatient patient = patients.findByPatientId(patientId).orElse(null);
+		if (patient == null) {
+			return null;
+		}
+		List<EpisodeNavigation> list = episodes.findByPatient_PatientIdOrderByPkAsc(patientId)
+			.stream()
+			.map(episode -> navigation(episode.getPk()))
+			.toList();
+		return new PatientNavigation(patient.getPk(), patientId, list);
+	}
+
+	/** MTB-123: the navigation root of the patient with key {@code patientPk}. */
+	@Transactional(readOnly = true)
+	public PatientNavigation patientNavigation(Long patientPk) {
+		return patientNavigation(patients.findById(patientPk)
+			.orElseThrow(() -> new PatientNotFoundException(patientPk))
+			.getPatientId());
 	}
 
 	/** The navigation of the episode diagnosis {@code diagnosisPk} belongs to; null when it has none. */
@@ -234,7 +263,7 @@ public class EpisodeService {
 	}
 
 	@SuppressWarnings("unchecked")
-	private static List<Object> parts(EpisodeOfCare episode, EpisodePartType type) {
+	static List<Object> parts(EpisodeOfCare episode, EpisodePartType type) {
 		List<?> parts = switch (type) {
 			case EINWILLIGUNG -> episode.getEinwilligungen();
 			case VORTHERAPIE -> episode.getVortherapien();

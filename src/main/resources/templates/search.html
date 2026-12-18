@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Search')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+	<h1>Search</h1>
+	<p class="muted">Searches every stored field of patients, episodes of care, their parts and diagnoses. Pick a field
+		from the list or search all fields. A value is found when it contains the text (upper and lower case alike);
+		dates can be entered as <code>22.09.2026</code> or <code>2026-09-22</code>, coded values by code or name. With a
+		field and no text, every stored value of the field is listed.</p>
+
+	<form method="get" th:action="@{/search}" class="card search-form" role="search">
+		<div class="row">
+			<label>Field
+				<select name="field" id="field">
+					<option value="" th:selected="${field == null}">All fields</option>
+					<optgroup th:each="g : ${fieldGroups}" th:label="${g.key}">
+						<option th:each="f : ${g.value}" th:value="${f.key}" th:text="${f.label}"
+								th:selected="${f.key == field}">Sex</option>
+					</optgroup>
+				</select>
+			</label>
+			<label>Text
+				<input type="search" name="q" id="q" th:value="${q}" maxlength="255" placeholder="e.g. C71, female, 1968">
+			</label>
+		</div>
+		<div class="form-actions">
+			<button type="submit">Search</button>
+		</div>
+	</form>
+
+	<th:block th:if="${searched}">
+		<p class="muted" th:if="${#lists.isEmpty(result.hits)}" id="no-hits">Nothing found.</p>
+		<th:block th:unless="${#lists.isEmpty(result.hits)}">
+			<p id="hit-count"><span th:text="${#lists.size(result.hits)}">3</span> value(s) found<span
+					th:if="${result.truncated}" th:text="' (only the first ' + ${result.limit} + ' shown)'"></span>.</p>
+			<table class="table" id="hits">
+				<thead><tr><th>Patient</th><th>Found in</th><th>Field</th><th>Value</th></tr></thead>
+				<tbody>
+				<tr th:each="h : ${result.hits}">
+					<td><a th:href="@{/patients/{pk}(pk=${h.patientPk})}" th:text="${h.patientId}">P-1</a></td>
+					<td><a th:href="@{${h.link}}" th:text="${h.location}">Diagnosis C71.1</a></td>
+					<td th:text="${h.field}">Diagnosis code</td>
+					<td th:text="${h.value}">C71.1</td>
+				</tr>
+				</tbody>
+			</table>
+		</th:block>
+	</th:block>
+	<p class="muted" th:unless="${searched}">Enter a text or pick a field.</p>
+</main>
+</body>
+</html>

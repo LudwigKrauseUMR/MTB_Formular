@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Patients')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+	<div th:replace="~{fragments :: flash}"></div>
+	<div class="title-row">
+		<h1>Patients</h1>
+		<div class="actions">
+			<a class="button secondary" th:href="@{/search}">Search</a>
+			<a class="button" th:href="@{/patients/new}">New patient</a>
+		</div>
+	</div>
+	<p class="muted">The top level: each patient has one or more MTB episodes of care, which hold the diagnoses and
+		all other MTB data.</p>
+
+	<p th:if="${#lists.isEmpty(patients)}" class="empty">No patients recorded yet.</p>
+
+	<table th:unless="${#lists.isEmpty(patients)}" class="table">
+		<thead>
+		<tr>
+			<th>Patient ID</th>
+			<th>Sex</th>
+			<th>Date of birth</th>
+			<th>Episodes</th>
+			<th>Diagnoses</th>
+		</tr>
+		</thead>
+		<tbody>
+		<tr th:each="p : ${patients}">
+			<td><a th:href="@{/patients/{pk}(pk=${p.pk})}" th:text="${p.patientId}">P-1</a></td>
+			<td th:text="${p.gender} ?: '–'">Female</td>
+			<td th:text="${p.birthDate} ? ${#temporals.format(p.birthDate, 'dd.MM.yyyy')} : '–'">–</td>
+			<td th:text="${p.episodes}">1</td>
+			<td th:text="${p.diagnoses}">1</td>
+		</tr>
+		</tbody>
+	</table>
+</main>
+</body>
+</html>

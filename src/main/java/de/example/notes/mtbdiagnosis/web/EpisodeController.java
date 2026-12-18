@@ -20,10 +20,12 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodeNavigation;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartsForm;
 import de.example.notes.mtbdiagnosis.dto.episode.PartField;
+import de.example.notes.mtbdiagnosis.dto.patient.PatientNavigation;
 import de.example.notes.mtbdiagnosis.service.EpisodeService;
 import de.example.notes.mtbdiagnosis.service.PartValues;
 import jakarta.servlet.http.HttpServletResponse;
@@ -64,9 +66,17 @@ public class EpisodeController {
 		return LIST_VIEW;
 	}
 
+	/** New episode; {@code ?patient=<key>} (MTB-123) enters it for that patient, whose ID is then fixed. */
 	@GetMapping("/new")
-	String newForm(Model model) {
-		model.addAttribute(FORM_ATTRIBUTE, new EpisodeForm());
+	String newForm(@RequestParam(name = "patient", required = false) Long patientPk, Model model) {
+		EpisodeForm form = new EpisodeForm();
+		if (patientPk != null) {
+			PatientNavigation patient = service.patientNavigation(patientPk);
+			form.setPatientId(patient.patientId());
+			model.addAttribute("patientNavigation", patient);
+			model.addAttribute("forPatient", patientPk);
+		}
+		model.addAttribute(FORM_ATTRIBUTE, form);
 		return FORM_VIEW;
 	}
 
@@ -86,7 +96,7 @@ public class EpisodeController {
 	String show(@PathVariable Long pk, Model model) {
 		model.addAttribute("pk", pk);
 		model.addAttribute("episode", service.get(pk));
-		model.addAttribute("navigation", service.navigation(pk));
+		addEpisode(model, pk);
 		model.addAttribute("partTypes", EpisodePartType.values());
 		return DETAIL_VIEW;
 	}
@@ -194,7 +204,10 @@ public class EpisodeController {
 
 	private void addEpisode(Model model, Long pk) {
 		model.addAttribute("pk", pk);
-		model.addAttribute("navigation", service.navigation(pk));
+		EpisodeNavigation navigation = service.navigation(pk);
+		model.addAttribute("navigation", navigation);
+		// MTB-123: the tree's root is the patient with all its episodes.
+		model.addAttribute("patientNavigation", service.patientNavigation(navigation.patientId()));
 	}
 
 	private void addPartsPage(Model model, Long pk, EpisodePartType type) {
