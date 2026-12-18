@@ -1,0 +1,551 @@
+<Bundle xmlns="http://hl7.org/fhir">
+   <type value="collection"></type>
+   <timestamp value="2026-12-18T10:05:23.539+00:00"></timestamp>
+   <entry>
+      <fullUrl value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></fullUrl>
+      <resource>
+         <Patient xmlns="http://hl7.org/fhir">
+            <id value="170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient"></profile>
+            </meta>
+            <identifier>
+               <type>
+                  <coding>
+                     <system value="http://terminology.hl7.org/CodeSystem/v2-0203"></system>
+                     <code value="MR"></code>
+                  </coding>
+               </type>
+               <system value="urn:mtb-formular:patient-id"></system>
+               <value value="FHIR-EXAMPLE-1"></value>
+            </identifier>
+            <gender value="unknown"></gender>
+            <birthDate value="1970-05-12"></birthDate>
+            <deceasedDateTime value="2026-11-30"></deceasedDateTime>
+            <address>
+               <city>
+                  <extension url="http://fhir.de/StructureDefinition/destatis/ags">
+                     <valueCoding>
+                        <system value="http://fhir.de/sid/destatis/ags"></system>
+                        <code value="13003000"></code>
+                     </valueCoding>
+                  </extension>
+               </city>
+            </address>
+            <managingOrganization>
+               <type value="Organization"></type>
+               <identifier>
+                  <value value="260130010"></value>
+               </identifier>
+            </managingOrganization>
+         </Patient>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:a057ec6f-c875-4940-9866-37c0de5cecd6"></fullUrl>
+      <resource>
+         <Condition xmlns="http://hl7.org/fhir">
+            <id value="a057ec6f-c875-4940-9866-37c0de5cecd6"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-diagnose-primaertumor"></profile>
+            </meta>
+            <extension url="http://hl7.org/fhir/StructureDefinition/condition-assertedDate">
+               <valueDateTime value="2026-03-02"></valueDateTime>
+            </extension>
+            <identifier>
+               <system value="urn:mtb-formular:diagnosis-id"></system>
+               <value value="a057ec6f-c875-4940-9866-37c0de5cecd6"></value>
+            </identifier>
+            <category>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="55342001"></code>
+                  <display value="Neoplastic disease"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://fhir.de/CodeSystem/bfarm/icd-10-gm"></system>
+                  <version value="2026"></version>
+                  <code value="C71.1"></code>
+               </coding>
+            </code>
+            <bodySite>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/icd-o-3"></system>
+                  <version value="2019"></version>
+                  <code value="C71.0"></code>
+               </coding>
+            </bodySite>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+            <recordedDate value="2026-03-02"></recordedDate>
+            <stage>
+               <summary>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="T2"></code>
+                  </coding>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="N0"></code>
+                  </coding>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="M0"></code>
+                  </coding>
+                  <text value="Staging (pathologic) 2026-02-25: T2 N0 M0 (version 8)"></text>
+               </summary>
+               <type>
+                  <text value="TNM pathologic"></text>
+               </type>
+            </stage>
+            <stage>
+               <summary>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="T3"></code>
+                  </coding>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="N1"></code>
+                  </coding>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="M1"></code>
+                  </coding>
+                  <text value="Staging (clinical) 2026-06-20: T3 N1 M1 (version 8)"></text>
+               </summary>
+               <type>
+                  <text value="TNM clinical"></text>
+               </type>
+            </stage>
+            <stage>
+               <summary>
+                  <coding>
+                     <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/CodeSystem/mii-cs-onko-grading"></system>
+                     <code value="3"></code>
+                  </coding>
+                  <text value="Grading 2026-02-25 (version 2021)"></text>
+               </summary>
+               <type>
+                  <text value="Grading"></text>
+               </type>
+            </stage>
+            <stage>
+               <summary>
+                  <coding>
+                     <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/CodeSystem/mii-cs-onko-grading"></system>
+                     <code value="4"></code>
+                  </coding>
+                  <text value="Grading 2026-06-20 (version 2021)"></text>
+               </summary>
+               <type>
+                  <text value="Grading"></text>
+               </type>
+            </stage>
+            <stage>
+               <assessment>
+                  <reference value="urn:uuid:870235e5-1503-3ba3-9311-e08d67bc2f66"></reference>
+               </assessment>
+               <type>
+                  <coding>
+                     <system value="https://nih-ncpi.github.io/ncpi-fhir-ig/CodeSystem-ncit.html"></system>
+                     <code value="C19251"></code>
+                     <display value="Stage at Diagnosis"></display>
+                  </coding>
+                  <text value="Tumorausbreitung Erstdiagnose"></text>
+               </type>
+            </stage>
+            <stage>
+               <assessment>
+                  <reference value="urn:uuid:455dce4f-5151-3162-a00e-d57508ad1b52"></reference>
+               </assessment>
+               <type>
+                  <coding>
+                     <system value="http://snomed.info/sct"></system>
+                     <code value="93771000119109"></code>
+                     <display value="Diagnosis deferred"></display>
+                  </coding>
+                  <text value="Tumorausbreitung MTB"></text>
+               </type>
+            </stage>
+            <stage>
+               <assessment>
+                  <reference value="urn:uuid:dda57d54-9c86-3c70-8b7e-b0a9f898f856"></reference>
+               </assessment>
+               <type>
+                  <coding>
+                     <system value="http://snomed.info/sct"></system>
+                     <code value="396920006"></code>
+                     <display value="WHO grade for central nervous system tumor"></display>
+                  </coding>
+                  <text value="WHO grade ZNS"></text>
+               </type>
+            </stage>
+            <evidence>
+               <detail>
+                  <type value="DiagnosticReport"></type>
+                  <identifier>
+                     <value value="HIST-2026-0001"></value>
+                  </identifier>
+               </detail>
+               <detail>
+                  <type value="DiagnosticReport"></type>
+                  <identifier>
+                     <value value="HIST-2026-0002"></value>
+                  </identifier>
+               </detail>
+            </evidence>
+            <note>
+               <text value="Erstdiagnose im Februar 2026."></text>
+            </note>
+            <note>
+               <text value="Progress im Juni 2026."></text>
+            </note>
+         </Condition>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:870235e5-1503-3ba3-9311-e08d67bc2f66"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="870235e5-1503-3ba3-9311-e08d67bc2f66"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-tumorausbreitung"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="473302008"></code>
+                  <display value="Aware of diagnosis"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="371508000"></code>
+                  <display value="Tumor stage"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+            <effectiveDateTime value="2026-02-20"></effectiveDateTime>
+            <valueCodeableConcept>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="58899004"></code>
+                  <display value="No evidence of tumor"></display>
+               </coding>
+            </valueCodeableConcept>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:455dce4f-5151-3162-a00e-d57508ad1b52"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="455dce4f-5151-3162-a00e-d57508ad1b52"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-tumorausbreitung"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="93771000119109"></code>
+                  <display value="Diagnosis deferred"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="371508000"></code>
+                  <display value="Tumor stage"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+            <effectiveDateTime value="2026-04-02"></effectiveDateTime>
+            <valueCodeableConcept>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="255127006"></code>
+                  <display value="Local tumor spread"></display>
+               </coding>
+            </valueCodeableConcept>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:dda57d54-9c86-3c70-8b7e-b0a9f898f856"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="dda57d54-9c86-3c70-8b7e-b0a9f898f856"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-who-grad-tumor-zns"></profile>
+            </meta>
+            <status value="final"></status>
+            <code>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="396921005"></code>
+                  <display value="WHO grade finding for central nervous system tumor"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+            <valueCodeableConcept>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="396922003"></code>
+                  <display value="World Health Organization grade I central nervous system tumor (finding)"></display>
+               </coding>
+            </valueCodeableConcept>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:a4105dff-8590-3e34-86da-da2f245ffe00"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="a4105dff-8590-3e34-86da-da2f245ffe00"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-consent-given"></profile>
+            </meta>
+            <status value="final"></status>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="105511-0"></code>
+                  <display value="Was consent given"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+            <valueCodeableConcept>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="373067005"></code>
+                  <display value="No"></display>
+               </coding>
+            </valueCodeableConcept>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:496b709d-6210-38f3-b8f7-f166e12193e0"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="496b709d-6210-38f3-b8f7-f166e12193e0"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-consent-given"></profile>
+            </meta>
+            <status value="final"></status>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="105511-0"></code>
+                  <display value="Was consent given"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+            <valueCodeableConcept>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="373066001"></code>
+                  <display value="Yes"></display>
+               </coding>
+            </valueCodeableConcept>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:141e7cdb-2691-34c3-87a3-ce2a9f8ad441"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="141e7cdb-2691-34c3-87a3-ce2a9f8ad441"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/StructureDefinition/mii-pr-onko-allgemeiner-leistungszustand-ecog"></profile>
+            </meta>
+            <status value="final"></status>
+            <code>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="423740007"></code>
+               </coding>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="89262-0"></code>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+            <effectiveDateTime value="2026-03-01"></effectiveDateTime>
+            <valueCodeableConcept>
+               <coding>
+                  <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/CodeSystem/mii-cs-onko-allgemeiner-leistungszustand-ecog"></system>
+                  <code value="U"></code>
+               </coding>
+            </valueCodeableConcept>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:c64fff8d-6299-3cd4-9192-5c86afad450b"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="c64fff8d-6299-3cd4-9192-5c86afad450b"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/StructureDefinition/mii-pr-onko-allgemeiner-leistungszustand-ecog"></profile>
+            </meta>
+            <status value="final"></status>
+            <code>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="423740007"></code>
+               </coding>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="89262-0"></code>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+            <effectiveDateTime value="2026-06-18"></effectiveDateTime>
+            <valueCodeableConcept>
+               <coding>
+                  <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/CodeSystem/mii-cs-onko-allgemeiner-leistungszustand-ecog"></system>
+                  <code value="0"></code>
+               </coding>
+            </valueCodeableConcept>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:7cb65650-2353-340c-8570-8acf87c2edae"></fullUrl>
+      <resource>
+         <Specimen xmlns="http://hl7.org/fhir">
+            <id value="7cb65650-2353-340c-8570-8acf87c2edae"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/StructureDefinition/mii-pr-onko-specimen"></profile>
+            </meta>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+         </Specimen>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:308a71cd-e49d-3868-998e-f5b760d1eec4"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="308a71cd-e49d-3868-998e-f5b760d1eec4"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-tumorzellgehalt"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="93356-4"></code>
+                  <display value="Cells with cytogenetic abnormality [#] in Blood or Tissue by Molecular genetics method"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+            <valueQuantity>
+               <value value="70.000000"></value>
+               <unit value="percent"></unit>
+               <system value="http://unitsofmeasure.org"></system>
+               <code value="%"></code>
+            </valueQuantity>
+            <method>
+               <coding>
+                  <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-bestimmungsmethode-tumorzellgehalt"></system>
+                  <code value="bioinformatic"></code>
+               </coding>
+            </method>
+            <specimen>
+               <reference value="urn:uuid:7cb65650-2353-340c-8570-8acf87c2edae"></reference>
+            </specimen>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:cd612c33-8fd7-3e37-b280-32c0db770c4e"></fullUrl>
+      <resource>
+         <Specimen xmlns="http://hl7.org/fhir">
+            <id value="cd612c33-8fd7-3e37-b280-32c0db770c4e"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/StructureDefinition/mii-pr-onko-specimen"></profile>
+            </meta>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+         </Specimen>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:b29bfbe9-2d3f-3172-b62d-28f245413039"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="b29bfbe9-2d3f-3172-b62d-28f245413039"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-tumorzellgehalt"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="93356-4"></code>
+                  <display value="Cells with cytogenetic abnormality [#] in Blood or Tissue by Molecular genetics method"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:170e0a5b-db0c-3f0f-8d8a-a892d36ffe84"></reference>
+            </subject>
+            <valueQuantity>
+               <value value="35.500000"></value>
+               <unit value="percent"></unit>
+               <system value="http://unitsofmeasure.org"></system>
+               <code value="%"></code>
+            </valueQuantity>
+            <method>
+               <coding>
+                  <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-bestimmungsmethode-tumorzellgehalt"></system>
+                  <code value="histologic"></code>
+               </coding>
+            </method>
+            <specimen>
+               <reference value="urn:uuid:cd612c33-8fd7-3e37-b280-32c0db770c4e"></reference>
+            </specimen>
+         </Observation>
+      </resource>
+   </entry>
+</Bundle>
