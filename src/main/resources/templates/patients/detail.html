@@ -38,7 +38,7 @@
 			<thead><tr><th>Episode</th><th>Anmeldedatum</th><th>Diagnoses</th><th>Other entries</th></tr></thead>
 			<tbody>
 			<tr th:each="e : ${episodes}">
-				<td><a th:href="@{/episodes/{pk}(pk=${e.pk})}" th:text="'Episode #' + ${e.pk}">Episode #1</a></td>
+				<td><a th:href="@{/episodes/{pk}(pk=${e.pk})}" th:text="'Episode ' + (${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '#' + ${e.pk})">Episode 22.09.2026</a></td>
 				<td th:text="${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '–'">–</td>
 				<td th:text="${e.diagnoses}">1</td>
 				<td th:text="${e.parts}">0</td>

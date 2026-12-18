@@ -111,7 +111,8 @@ class PatientControllerTest {
 		String html = mvc.perform(get("/patients/1")).andExpect(status().isOk()).andReturn().getResponse()
 			.getContentAsString();
 
-		assertThat(html).contains("Female", "14.09.1968", "109519005", "href=\"/episodes/new?patient=1\"");
+		assertThat(html).contains("Female", "14.09.1968", "109519005", "href=\"/episodes/new?patient=1\"",
+				">Episode 22.09.2026</a></td>");
 		int start = html.indexOf("<nav class=\"toc tree\"");
 		String tree = html.substring(start, html.indexOf("</nav>", start));
 		assertThat(tree).contains("Patient <span>P-1</span>", "Episode 10.01.2025", "Episode 22.09.2026",
