@@ -1,6 +1,7 @@
 # 0017 The patient form at the patient level, not in the diagnosis form
 
-Status: accepted (2026-12-18, MTB-124). Changes decision 0006 (patient entered with the diagnosis).
+Status: accepted (2026-12-18, MTB-124). Changes decision 0006 (patient entered with the diagnosis). Partly superseded
+by 0018 (MTB-125): the diagnosis form picks a stored patient; a new ID no longer creates a patient.
 
 ## Context
 

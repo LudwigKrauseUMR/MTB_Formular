@@ -74,6 +74,13 @@ Patient form (MTB-124): the patient's data (MV64e `Patient`) is entered at the p
 `/patients/{pk}/edit`); the diagnosis form keeps only the patient ID. The patient page lists all diagnoses and episodes
 of the patient. See `docs/decisions/0017-patient-form-at-patient-level.md`.
 
+Patient dropdown and exported episode parts (MTB-125): in the diagnosis form the patient is picked from the stored
+patients (new patients are entered under Patients). Einwilligung (SNOMED yes/no), ECOG (with the score 0–4, U) and
+Probe (Tumorzellgehalt method and percent) have dropdowns and required fields, and are part of the FHIR export of the
+episode's diagnoses with the MII profiles `mii-pr-mtb-consent-given`, `mii-pr-onko-allgemeiner-leistungszustand-ecog`,
+`mii-pr-onko-specimen` and `mii-pr-mtb-tumorzellgehalt`. See
+`docs/decisions/0018-patient-dropdown-and-exported-episode-parts.md`.
+
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares
 Tumorboard **2026.0.1** (profile `mii-pr-mtb-tumorausbreitung`). These DTOs are our own, in
