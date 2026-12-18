@@ -195,3 +195,9 @@ section[id], .form-actions[id] { scroll-margin-top: 1rem; }
 .toc.tree .add-link { color: var(--accent); font-size: .85rem; }
 main.with-toc { grid-template-columns: 250px minmax(0, 1fr); }
 .part-entry .title-row h2 { margin: 0; }
+
+/* MTB-123: patient pages and search */
+.button.secondary { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+.button.secondary:hover { background: #eef4fa; }
+.toc.tree .episode-node > details > summary > a { font-weight: 600; }
+.search-form select, .search-form input[type=search] { min-width: 18rem; }

@@ -23,7 +23,12 @@ Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects
 
 | URL                               | Method | Purpose                                    |
 |-----------------------------------|--------|--------------------------------------------|
-| `/episodes`                       | GET    | Episodes of care (start page, MTB-122)     |
+| `/patients`                       | GET    | Patients (start page, MTB-123)             |
+| `/patients/new`, `/patients`      | GET, POST | New patient (ID only)                   |
+| `/patients/{pk}`                  | GET    | Patient data and its episodes of care      |
+| `/episodes/new?patient={pk}`      | GET    | Further episode of a patient               |
+| `/search?field={key}&q={text}`    | GET    | Search over all stored fields (MTB-123)    |
+| `/episodes`                       | GET    | Episodes of care (MTB-122)                 |
 | `/episodes/new`, `/episodes`      | GET, POST | New episode                             |
 | `/episodes/{pk}`                  | GET    | Episode overview with navigation tree      |
 | `/episodes/{pk}/edit`, `/episodes/{pk}` | GET, POST | Edit the episode (Anmeldedatum)   |
@@ -59,6 +64,10 @@ main input. The left navigation is a collapsible tree: the episode, its diagnose
 form) and the first-degree parts (Einwilligung, Vortherapie, ECOG, Probe, Molekular-Pathologie-Befund, NGS-Bericht,
 MTB-Beschluss, Follow-up) with simple string forms; deeper model classes are listed without form. Diagnoses stored
 before are linked to an episode of their patient at start-up. See `docs/decisions/0015-episode-of-care-main-input.md`.
+
+Patients and search (MTB-123): the start page `/patients` lists patients, the top level of the GUI; a patient can
+have several episodes of care, and the navigation tree starts at the patient. `/search` finds a value in any stored
+field, picked from a dropdown (or all fields). See `docs/decisions/0016-patient-top-level-and-search.md`.
 
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares

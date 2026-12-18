@@ -4,7 +4,7 @@
 <body>
 <header th:replace="~{fragments :: header}"></header>
 <main class="with-toc">
-	<nav th:replace="~{navigation :: tree(${navigation}, 'diagnosis', ${currentDiagnosis}, true)}"></nav>
+	<nav th:replace="~{navigation :: tree(${patientNavigation}, ${navigation}, 'diagnosis', ${currentDiagnosis}, true)}"></nav>
 	<div class="content">
 	<h1 th:text="${pk} ? 'Edit diagnosis' : 'New diagnosis'">New diagnosis</h1>
 	<p class="muted">Fields of the MV64e <code>Patient</code> and <code>MtbDiagnosis</code>. Only the patient ID (<span class="req">*</span>) is required.</p>

@@ -4,7 +4,7 @@
 <body>
 <header th:replace="~{fragments :: header}"></header>
 <main class="with-toc">
-	<nav th:replace="~{navigation :: tree(${navigation}, 'episode-detail', null, false)}"></nav>
+	<nav th:replace="~{navigation :: tree(${patientNavigation}, ${navigation}, 'episode-detail', null, false)}"></nav>
 	<div class="content">
 	<div th:replace="~{fragments :: flash}"></div>
 	<div class="title-row">
@@ -19,7 +19,8 @@
 		<h2>General</h2>
 		<dl class="facts">
 			<dt>Patient ID</dt>
-			<dd><code th:text="${episode.patientId}">P-1</code></dd>
+			<dd><a th:if="${patientNavigation}" th:href="@{/patients/{p}(p=${patientNavigation.pk})}"><code th:text="${episode.patientId}">P-1</code></a>
+				<code th:unless="${patientNavigation}" th:text="${episode.patientId}">P-1</code></dd>
 			<dt>Anmeldedatum</dt>
 			<dd th:text="${episode.anmeldedatum} ? ${#temporals.format(episode.anmeldedatum, 'dd.MM.yyyy')} : '–'">–</dd>
 		</dl>

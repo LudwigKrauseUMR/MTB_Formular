@@ -59,6 +59,8 @@ import de.example.notes.mtbdiagnosis.service.MtbDiagnosisNotFoundException;
 import de.example.notes.mtbdiagnosis.service.FhirXmlExport;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
 import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
+import de.example.notes.mtbdiagnosis.service.PatientService;
+import de.example.notes.mtbdiagnosis.service.SearchService;
 import dev.pcvolkmer.mv64e.model.Coding;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosisGuidelineTreatmentStatusCoding;
@@ -67,7 +69,8 @@ import dev.pcvolkmer.mv64e.model.Patient;
 import dev.pcvolkmer.mv64e.model.TumorStaging;
 import dev.pcvolkmer.mv64e.model.TumorStagingMethodCoding;
 
-@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class })
+@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class, PatientController.class,
+		SearchController.class })
 @Import(MtbDiagnosisFormValidator.class)
 class MtbDiagnosisControllerTest {
 
@@ -85,6 +88,12 @@ class MtbDiagnosisControllerTest {
 
 	@MockitoBean
 	EpisodeService episodes;
+
+	@MockitoBean
+	PatientService patients;
+
+	@MockitoBean
+	SearchService search;
 
 	/** Form parameters of a complete, valid submission. */
 	static MultiValueMap<String, String> validParams() {
@@ -138,8 +147,8 @@ class MtbDiagnosisControllerTest {
 	}
 
 	@Test
-	void rootRedirectsToTheEpisodeList() throws Exception {
-		mvc.perform(get("/")).andExpect(status().isFound()).andExpect(redirectedUrl("/episodes"));
+	void rootRedirectsToThePatientList() throws Exception {
+		mvc.perform(get("/")).andExpect(status().isFound()).andExpect(redirectedUrl("/patients"));
 	}
 
 	@Test
@@ -1210,7 +1219,7 @@ class MtbDiagnosisControllerTest {
 		String html = mvc.perform(get("/mtb-diagnoses/3/edit")).andExpect(status().isOk()).andReturn().getResponse()
 			.getContentAsString();
 
-		assertThat(html).contains("href=\"/episodes/5\"", "<details open>", "href=\"#grading\"",
+		assertThat(html).contains("href=\"/episodes/5\"", "<details open", "href=\"#grading\"",
 				"href=\"/mtb-diagnoses/4/edit#grading\"");
 		String detail = mvc.perform(get("/mtb-diagnoses/3")).andReturn().getResponse().getContentAsString();
 		assertThat(detail).as("detail page links to the form's sections").contains("href=\"/mtb-diagnoses/3/edit#grading\"")

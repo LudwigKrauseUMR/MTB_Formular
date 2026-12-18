@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('New patient')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+	<h1>New patient</h1>
+	<p class="muted">Only the patient ID; the further patient data (sex, date of birth, …) is entered in the diagnosis
+		form. Episodes of care are added on the patient's page.</p>
+
+	<form th:object="${form}" method="post" novalidate th:action="@{/patients}">
+		<div class="alert" th:if="${#fields.hasErrors('*')}" role="alert">Please correct the highlighted fields.</div>
+		<section class="card" id="patient">
+			<h2>Patient</h2>
+			<div class="row">
+				<label>Patient ID <span class="req">*</span>
+					<input type="text" th:field="*{patientId}" maxlength="255" required
+						   th:classappend="${#fields.hasErrors('patientId')} ? 'invalid'">
+					<span class="error" th:if="${#fields.hasErrors('patientId')}" th:errors="*{patientId}"></span>
+				</label>
+			</div>
+		</section>
+		<div class="form-actions" id="save">
+			<button type="submit">Save</button>
+			<a th:href="@{/patients}">Cancel</a>
+		</div>
+	</form>
+</main>
+</body>
+</html>

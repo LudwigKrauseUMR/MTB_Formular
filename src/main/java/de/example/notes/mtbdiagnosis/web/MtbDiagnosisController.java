@@ -41,6 +41,7 @@ import de.example.notes.mtbdiagnosis.domain.StagingMethodCode;
 import de.example.notes.mtbdiagnosis.domain.VitalStatusCode;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
+import de.example.notes.mtbdiagnosis.dto.episode.EpisodeNavigation;
 import de.example.notes.mtbdiagnosis.service.EpisodeService;
 import de.example.notes.mtbdiagnosis.service.FhirXmlExport;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
@@ -304,8 +305,12 @@ public class MtbDiagnosisController {
 	 * whose form sections the tree opens.
 	 */
 	private void addNavigation(Model model, Long pk, Long episodePk) {
-		model.addAttribute("navigation",
-				pk != null ? episodes.navigationForDiagnosis(pk) : episodePk != null ? episodes.navigation(episodePk) : null);
+		EpisodeNavigation navigation = pk != null ? episodes.navigationForDiagnosis(pk)
+				: episodePk != null ? episodes.navigation(episodePk) : null;
+		model.addAttribute("navigation", navigation);
+		// MTB-123: the tree's root is the patient with all its episodes.
+		model.addAttribute("patientNavigation",
+				navigation == null ? null : episodes.patientNavigation(navigation.patientId()));
 		model.addAttribute("currentDiagnosis", pk);
 	}
 
