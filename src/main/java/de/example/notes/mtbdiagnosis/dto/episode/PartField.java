@@ -8,10 +8,10 @@ import java.util.List;
  * maximum length. MTB-125: a coded field can have a fixed list of {@code options} from code system {@code system}
  * (shown as a dropdown, other codes are rejected); a field can be {@code required}, required together with another
  * field ({@code requiredWith}), and a number can be limited to {@code min}..{@code max}. These are what the FHIR
- * profiles of the exported parts need.
+ * profiles of the exported parts need. MTB-126: {@code help} is a hint shown next to the field (unit, example), or null.
  */
 public record PartField(String key, String label, PartFieldKind kind, int maxLength, boolean required,
-		String requiredWith, String system, List<PartOption> options, BigDecimal min, BigDecimal max) {
+		String requiredWith, String system, List<PartOption> options, BigDecimal min, BigDecimal max, String help) {
 
 	static final int SHORT = 255;
 
@@ -22,7 +22,7 @@ public record PartField(String key, String label, PartFieldKind kind, int maxLen
 	}
 
 	private static PartField of(String key, String label, PartFieldKind kind, int maxLength) {
-		return new PartField(key, label, kind, maxLength, false, null, null, List.of(), null, null);
+		return new PartField(key, label, kind, maxLength, false, null, null, List.of(), null, null, null);
 	}
 
 	static PartField text(String key, String label) {
@@ -51,24 +51,29 @@ public record PartField(String key, String label, PartFieldKind kind, int maxLen
 
 	/** This field, required in every entry. */
 	PartField asRequired() {
-		return new PartField(key, label, kind, maxLength, true, requiredWith, system, options, min, max);
+		return new PartField(key, label, kind, maxLength, true, requiredWith, system, options, min, max, help);
 	}
 
 	/** This field, required when field {@code otherKey} of the same entry is filled. */
 	PartField requiredTogetherWith(String otherKey) {
-		return new PartField(key, label, kind, maxLength, required, otherKey, system, options, min, max);
+		return new PartField(key, label, kind, maxLength, required, otherKey, system, options, min, max, help);
 	}
 
 	/** This coded field, limited to {@code choices} of code system {@code codeSystem}. */
 	PartField withOptions(String codeSystem, PartOption... choices) {
 		return new PartField(key, label, kind, maxLength, required, requiredWith, codeSystem, List.of(choices), min,
-				max);
+				max, help);
 	}
 
 	/** This number field, limited to {@code from}..{@code to} (inclusive). */
 	PartField withRange(String from, String to) {
 		return new PartField(key, label, kind, maxLength, required, requiredWith, system, options,
-				new BigDecimal(from), new BigDecimal(to));
+				new BigDecimal(from), new BigDecimal(to), help);
+	}
+
+	/** MTB-126: this field, with hint {@code text} next to it. */
+	PartField withHelp(String text) {
+		return new PartField(key, label, kind, maxLength, required, requiredWith, system, options, min, max, text);
 	}
 
 	/** Whether the field is entered with a dropdown. */

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments :: head(${partType.label} + ' · Episode ' + ${navigation.patientId})}"></head>
+<head th:replace="~{fragments :: head(${partType.label} + ' · Molekulares Tumorboard ' + ${navigation.patientId})}"></head>
 <body>
 <header th:replace="~{fragments :: header}"></header>
 <main class="with-toc">
 	<nav th:replace="~{navigation :: tree(${patientNavigation}, ${navigation}, 'part:' + ${partType.slug}, null, false)}"></nav>
 	<div class="content">
 	<div th:replace="~{fragments :: flash}"></div>
-	<h1><span th:text="${partType.label}">Vortherapie</span> <small class="muted">Episode <span th:text="${navigation.patientId}">P-1</span></small></h1>
+	<h1><span th:text="${partType.label}">Vortherapie</span> <small class="muted">Molekulares Tumorboard <span th:text="${navigation.patientId}">P-1</span></small></h1>
 	<p class="muted">MII <code th:text="${partType.modelClass}">Vortherapie</code>: simple form with one field per model attribute.
-		<th:block th:if="${partType.exported}">Part of the FHIR export of the episode's diagnoses (MII profile
+		<th:block th:if="${partType.exported}">Part of the FHIR export of the Molekulares Tumorboard's diagnoses (MII profile
 			<code th:text="${partType.fhirProfile}">mii-pr-onko-allgemeiner-leistungszustand-ecog</code>).</th:block>
 		<th:block th:unless="${partType.exported}">Codes are entered as the code only. Not part of the FHIR export or validation yet.</th:block></p>
 
@@ -40,7 +40,10 @@
 					</select>
 					<input th:unless="${f.hasOptions()}" th:type="${f.kind.name() == 'DATE'} ? 'date' : 'text'" th:field="*{__${path}__}"
 						   th:attr="maxlength=${f.maxLength}"
-						   th:classappend="${#fields.hasErrors(path)} ? 'invalid'">
+						   th:classappend="${#fields.hasErrors(path)} ? 'invalid'"
+						   th:attrappend="aria-describedby=${f.help != null} ? ${'help-' + s.index + '-' + f.key}">
+					<!--/* MTB-126: hint next to the field (unit of measurement with example). */-->
+					<small class="muted field-help" th:if="${f.help}" th:id="${'help-' + s.index + '-' + f.key}" th:text="${f.help}">Einheit: Prozent</small>
 					<span class="error" th:if="${#fields.hasErrors(path)}" th:errors="*{__${path}__}"></span>
 				</label>
 			</div>
@@ -49,7 +52,7 @@
 		<p><button type="submit" name="action" value="add" class="secondary">+ Add <span th:text="${partType.label}">Vortherapie</span></button></p>
 		<div class="form-actions" id="save">
 			<button type="submit" name="action" value="save">Save</button>
-			<a th:href="@{/episodes/{pk}(pk=${pk})}">Back to episode</a>
+			<a th:href="@{/episodes/{pk}(pk=${pk})}">Back to Molekulares Tumorboard</a>
 		</div>
 	</form>
 	</div>

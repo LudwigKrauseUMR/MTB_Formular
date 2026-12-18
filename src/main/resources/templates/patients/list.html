@@ -12,7 +12,7 @@
 			<a class="button" th:href="@{/patients/new}">New patient</a>
 		</div>
 	</div>
-	<p class="muted">The top level: each patient has one or more MTB episodes of care, which hold the diagnoses and
+	<p class="muted">The top level: each patient has one or more Molekulare Tumorboards (MTB episodes of care), which hold the diagnoses and
 		all other MTB data.</p>
 
 	<p th:if="${#lists.isEmpty(patients)}" class="empty">No patients recorded yet.</p>
@@ -23,7 +23,7 @@
 			<th>Patient ID</th>
 			<th>Sex</th>
 			<th>Date of birth</th>
-			<th>Episodes</th>
+			<th>Molekulare Tumorboards</th>
 			<th>Diagnoses</th>
 		</tr>
 		</thead>

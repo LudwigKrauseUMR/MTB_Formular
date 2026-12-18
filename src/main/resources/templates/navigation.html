@@ -22,13 +22,13 @@
 				<th:block th:each="e : ${patient.episodes}">
 					<li th:replace="~{navigation :: episodeNode(${e}, ${navigation != null and e.pk == navigation.pk}, ${current}, ${currentDiagnosis}, ${sectionsHere})}"></li>
 				</th:block>
-				<li th:if="${current == 'episode-new'}"><span class="current">New episode</span></li>
-				<li><a class="add-link" th:href="@{/episodes/new(patient=${patient.pk})}">+ New episode</a></li>
+				<li th:if="${current == 'episode-new'}"><span class="current">New Molekulares Tumorboard</span></li>
+				<li><a class="add-link" th:href="@{/episodes/new(patient=${patient.pk})}">+ New Molekulares Tumorboard</a></li>
 			</ul>
 		</details>
 	</th:block>
 	<th:block th:if="${patient == null and navigation != null}">
-		<p class="toc-title">MTB episode</p>
+		<p class="toc-title">Molekulares Tumorboard</p>
 		<ul>
 			<li th:replace="~{navigation :: episodeNode(${navigation}, true, ${current}, ${currentDiagnosis}, ${sectionsHere})}"></li>
 		</ul>
@@ -45,7 +45,7 @@
 	th:with="ep=${e.pk}, here=${open ? current : ''}">
 	<details th:open="${open}">
 		<summary><a th:href="@{/episodes/{pk}(pk=${ep})}" th:classappend="${here == 'episode-detail'} ? 'current'"
-					th:text="'Episode ' + (${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '#' + ${ep})">Episode 22.09.2026</a></summary>
+					th:text="'Molekulares Tumorboard ' + (${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '(ohne Datum) #' + ${ep})">Molekulares Tumorboard 22.09.2026</a></summary>
 		<ul>
 			<li><a th:href="@{/episodes/{pk}/edit(pk=${ep})}" th:classappend="${here == 'episode'} ? 'current'">General</a></li>
 			<li th:replace="~{navigation :: partNode(${e.partTypes()[0]}, ${e}, ${here})}"></li>
@@ -104,7 +104,6 @@
 
 <!--/* The sections of the diagnosis form; base is '' on the form itself, else the form's URL. */-->
 <ul th:fragment="diagnosisSections(base)" class="sections">
-	<li><a th:href="${base} + '#patient'">Patient</a></li>
 	<li><a th:href="${base} + '#diagnosis'">General</a></li>
 	<li><a th:href="${base} + '#diagnosis-code'">Diagnosis code</a></li>
 	<li><a th:href="${base} + '#topography'">Topography</a></li>

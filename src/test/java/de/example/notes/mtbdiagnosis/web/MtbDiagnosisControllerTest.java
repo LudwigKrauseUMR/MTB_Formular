@@ -100,7 +100,8 @@ class MtbDiagnosisControllerTest {
 	/** Form parameters of a complete, valid submission. */
 	static MultiValueMap<String, String> validParams() {
 		MultiValueMap<String, String> p = new LinkedMultiValueMap<>();
-		p.add("patient.id", "P-1");
+		// MTB-126: a diagnosis is created within a Molekulares Tumorboard (episode); its patient comes from there.
+		p.add("episodePk", "1");
 		p.add("diagnosis.patient.type", "Patient");
 		p.add("diagnosis.recordedOn", "2026-03-01");
 		p.add("diagnosis.code.code", "C34.1");
@@ -147,8 +148,8 @@ class MtbDiagnosisControllerTest {
 		when(service.getTumorausbreitung(any())).thenAnswer(call -> new MiiDiagnoseTumorausbreitung());
 		when(service.getWhoGradZns(any())).thenAnswer(call -> new MiiWhoGradTumorZns());
 		// MTB-125: only stored patients can be picked; every posted ID is stored unless a test says otherwise.
-		when(service.hasPatient(any())).thenReturn(true);
-		when(service.patientIds()).thenReturn(List.of("P-1", "P-5", "P-NEW"));
+		// MTB-126: every episode belongs to patient P-1 unless a test says otherwise.
+		when(episodes.get(any())).thenAnswer(call -> new EpisodeForm("P-1", null));
 	}
 
 	@Test
@@ -183,7 +184,7 @@ class MtbDiagnosisControllerTest {
 
 	@Test
 	void newFormRendersWithDefaults() throws Exception {
-		mvc.perform(get("/mtb-diagnoses/new"))
+		mvc.perform(get("/mtb-diagnoses/new").param("episode", "1"))
 			.andExpect(status().isOk())
 			.andExpect(view().name("mtb-diagnoses/form"))
 			.andExpect(model().attribute("form", org.hamcrest.Matchers.instanceOf(PatientDiagnosisForm.class)))
@@ -251,10 +252,10 @@ class MtbDiagnosisControllerTest {
 	}
 
 	@Test
-	void onlyPatientIdIsRequired() throws Exception {
+	void nothingIsRequiredInTheForm() throws Exception {
 		when(service.create(any(), any(), any(), any(), any())).thenReturn(5L);
 		MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-		params.add("patient.id", "P-1");
+		params.add("episodePk", "1");
 		params.add("diagnosis.patient.type", "Patient");
 		params.add("diagnosis.code.system", TestData.ICD10_SYSTEM);
 		params.add("diagnosis.topography.system", TestData.ICDO3_SYSTEM);
@@ -285,17 +286,15 @@ class MtbDiagnosisControllerTest {
 		assertThat(saved.getHistology()).isEmpty();
 	}
 
+	/** MTB-126: a diagnosis can only be created from within a Molekulares Tumorboard. */
 	@Test
-	void missingPatientIdReturns400() throws Exception {
+	void diagnosisWithoutMolekularesTumorboardIsRejected() throws Exception {
 		MultiValueMap<String, String> params = validParams();
-		params.set("patient.id", "  ");
+		params.remove("episodePk");
+		params.add("patient.id", "P-1");
 
-		mvc.perform(postForm("/mtb-diagnoses", params))
-			.andExpect(status().isBadRequest())
-			.andExpect(view().name("mtb-diagnoses/form"))
-			.andExpect(model().errorCount(1))
-			.andExpect(model().attributeHasFieldErrors("form", "patient.id"))
-			.andExpect(content().string(containsString("Patient ID is required")));
+		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(status().isBadRequest());
+		mvc.perform(get("/mtb-diagnoses/new")).andExpect(status().isBadRequest());
 		verify(service, never()).create(any(), any(), any(), any(), any());
 	}
 
@@ -413,6 +412,7 @@ class MtbDiagnosisControllerTest {
 	@Test
 	void addRowActionReRendersFormWithoutSaving() throws Exception {
 		MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+		params.add("episodePk", "1");
 		params.add("action", "add-grading");
 
 		mvc.perform(postForm("/mtb-diagnoses", params))
@@ -426,6 +426,7 @@ class MtbDiagnosisControllerTest {
 	@Test
 	void addStagingRowHasTnmInputsWithSystem() throws Exception {
 		MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+		params.add("episodePk", "1");
 		params.add("action", "add-staging");
 
 		mvc.perform(postForm("/mtb-diagnoses", params))
@@ -550,11 +551,11 @@ class MtbDiagnosisControllerTest {
 	void updateWithInvalidDataReturns400() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
 		MultiValueMap<String, String> params = validParams();
-		params.remove("patient.id");
+		params.set("diagnosis.recordedOn", LocalDate.now().plusDays(1).toString());
 
 		mvc.perform(postForm("/mtb-diagnoses/3", params))
 			.andExpect(status().isBadRequest())
-			.andExpect(model().attributeHasFieldErrors("form", "patient.id"))
+			.andExpect(model().attributeHasFieldErrors("form", "diagnosis.recordedOn"))
 			.andExpect(content().string(containsString("<output>D-3</output>")));
 		verify(service, never()).update(any(), any(), any(), any(), any());
 	}
@@ -575,6 +576,26 @@ class MtbDiagnosisControllerTest {
 		verify(service).delete(3L);
 	}
 
+	/** MTB-126: after deleting, back to the diagnosis' Molekulares Tumorboard. */
+	@Test
+	void deleteRedirectsToTheMolekularesTumorboard() throws Exception {
+		when(episodes.navigationForDiagnosis(3L)).thenReturn(new EpisodeNavigation(5L, "P-1", null, List.of(), Map.of()));
+
+		mvc.perform(post("/mtb-diagnoses/3/delete")).andExpect(redirectedUrl("/episodes/5"));
+		verify(service).delete(3L);
+	}
+
+	/** MTB-126: the top banner has no Diagnoses link; Molekulare Tumorboards instead of Episodes. */
+	@Test
+	void bannerHasNoDiagnosesLink() throws Exception {
+		String html = mvc.perform(get("/patients")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+		String banner = html.substring(html.indexOf("<nav>"), html.indexOf("</nav>"));
+
+		assertThat(banner).doesNotContain("href=\"/mtb-diagnoses\"", "Diagnoses", "Episodes")
+			.contains("href=\"/episodes\">Molekulare Tumorboards</a>", "href=\"/patients\">Patients</a>");
+	}
+
 	// --- MTB-108: patient inputs, patient on top, section navigation -------------------------------
 
 	static void addPatientParams(MultiValueMap<String, String> p) {
@@ -591,22 +612,21 @@ class MtbDiagnosisControllerTest {
 	}
 
 	@Test
-	void newFormHasOnlyThePatientIdAboveTheDiagnosis() throws Exception {
-		String html = mvc.perform(get("/mtb-diagnoses/new"))
+	void newFormHasNoPatientInput() throws Exception {
+		String html = mvc.perform(get("/mtb-diagnoses/new").param("episode", "1"))
 			.andExpect(status().isOk())
 			.andReturn()
 			.getResponse()
 			.getContentAsString();
 
-		assertThat(html).contains("name=\"patient.id\"");
+		assertThat(html).as("MTB-126: no patient input").doesNotContain("name=\"patient.id\"");
 		for (String name : List.of("patient.gender.code", "patient.birthDate", "patient.vitalStatus.code",
 				"patient.dateOfDeath", "patient.age.value", "patient.age.unit", "patient.healthInsurance.type.code",
 				"patient.healthInsurance.reference.id", "patient.address.municipalityCode",
 				"patient.managingSite.code")) {
 			assertThat(html).as("MTB-124: in the patient form now: " + name).doesNotContain("name=\"" + name + "\"");
 		}
-		assertThat(html.indexOf("id=\"patient\"")).as("patient section first").isPositive()
-			.isLessThan(html.indexOf("id=\"diagnosis\""));
+		assertThat(html).as("MTB-126: no patient section").doesNotContain("id=\"patient\"");
 		assertThat(html).as("the diagnosis' patient ID is no input of its own")
 			.doesNotContain("name=\"diagnosis.patient.id\"");
 	}
@@ -614,7 +634,7 @@ class MtbDiagnosisControllerTest {
 	@Test
 	void navigationLinksPointToSectionsOfTheSamePage() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
-		for (String url : List.of("/mtb-diagnoses/new", "/mtb-diagnoses/3/edit")) {
+		for (String url : List.of("/mtb-diagnoses/new?episode=1", "/mtb-diagnoses/3/edit")) {
 			String html = mvc.perform(get(url)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			String nav = html.substring(html.indexOf("<nav class=\"toc tree\""), html.indexOf("</nav>", html.indexOf("<nav class=\"toc tree\"")));
 			Matcher links = Pattern.compile("href=\"#([a-z-]+)\"").matcher(nav);
@@ -622,7 +642,8 @@ class MtbDiagnosisControllerTest {
 			while (links.find()) {
 				targets.add(links.group(1));
 			}
-			assertThat(targets).as(url).contains("patient", "diagnosis", "grading", "staging", "notes");
+			assertThat(targets).as(url).contains("diagnosis", "grading", "staging", "notes")
+				.doesNotContain("patient");
 			targets.forEach(t -> assertThat(html).as(url + " #" + t).contains("id=\"" + t + "\""));
 			int previous = -1;
 			for (String t : targets) {
@@ -651,42 +672,36 @@ class MtbDiagnosisControllerTest {
 		assertThat(patient.getGender().getCode()).isEqualTo(dev.pcvolkmer.mv64e.model.GenderCoding.CodeEnum.MALE);
 	}
 
-	/** MTB-125: a patient ID that is not stored is rejected; patients are created in the patient form only. */
+	/** MTB-126: a posted patient ID is ignored; the patient is that of the Molekulares Tumorboard. */
 	@Test
-	void unknownPatientIdIsRejected() throws Exception {
-		when(service.hasPatient("P-UNKNOWN")).thenReturn(false);
-		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
+	void postedPatientIdIsIgnored() throws Exception {
+		when(service.create(any(), any(), any(), any(), any())).thenReturn(8L);
+		when(episodes.get(4L)).thenReturn(new EpisodeForm("P-4", null));
+		when(service.getPatient("P-4")).thenReturn(new Patient().id("P-4"));
 		MultiValueMap<String, String> params = validParams();
-		params.set("patient.id", " P-UNKNOWN ");
+		params.set("episodePk", "4");
+		params.add("patient.id", "P-OTHER");
 
-		mvc.perform(postForm("/mtb-diagnoses", params))
-			.andExpect(status().isBadRequest())
-			.andExpect(content().string(containsString("Choose a stored patient")));
-		mvc.perform(postForm("/mtb-diagnoses/3", params)).andExpect(status().isBadRequest());
-		verify(service, never()).create(any(), any(), any(), any(), any());
-		verify(service, never()).update(any(), any(), any(), any(), any());
+		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(status().isFound());
+
+		assertThat(createdPatient().getId()).isEqualTo("P-4");
+		verify(service).create(any(), any(), any(), any(), eq(4L));
 	}
 
-	/** MTB-125: the patient is a dropdown of the stored patients, the current one selected. */
+	/** MTB-126: the diagnosis form has no patient field; it names the patient of its Molekulares Tumorboard. */
 	@Test
-	void patientIsPickedFromTheStoredPatients() throws Exception {
-		when(service.patientIds()).thenReturn(List.of("P-1", "P-2"));
+	void diagnosisFormHasNoPatientField() throws Exception {
+		EpisodeNavigation navigation = new EpisodeNavigation(1L, "P-1", null, List.of(), Map.of());
+		when(episodes.navigation(1L)).thenReturn(navigation);
+		when(episodes.patientNavigation("P-1")).thenReturn(new PatientNavigation(9L, "P-1", List.of(navigation)));
 
-		mvc.perform(get("/mtb-diagnoses/new"))
+		mvc.perform(get("/mtb-diagnoses/new").param("episode", "1"))
 			.andExpect(status().isOk())
-			.andExpect(content().string(matchesPattern("(?s).*<select[^>]*name=\"patient.id\".*")))
-			.andExpect(content().string(containsString("<option value=\"P-1\">P-1</option>")))
-			.andExpect(content().string(containsString("<option value=\"P-2\">P-2</option>")))
-			.andExpect(content().string(not(matchesPattern("(?s).*<input[^>]*name=\"patient.id\".*"))));
-	}
-
-	@Test
-	void withoutStoredPatientsTheFormLinksToThePatientForm() throws Exception {
-		when(service.patientIds()).thenReturn(List.of());
-
-		mvc.perform(get("/mtb-diagnoses/new"))
-			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("href=\"/patients/new\">enter a new patient</a>")));
+			.andExpect(content().string(not(containsString("name=\"patient.id\""))))
+			.andExpect(content().string(not(containsString("id=\"patient\""))))
+			.andExpect(content().string(not(containsString("href=\"#patient\""))))
+			.andExpect(content().string(containsString("href=\"/patients/9\"><code>P-1</code></a>")))
+			.andExpect(content().string(containsString("(from the Molekulares Tumorboard)")));
 	}
 
 	@Test
@@ -700,8 +715,8 @@ class MtbDiagnosisControllerTest {
 
 		mvc.perform(get("/mtb-diagnoses/3/edit"))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("<option value=\"P-1\" selected=\"selected\">P-1</option>")))
-			.andExpect(content().string(containsString("href=\"/patients/9/edit\">edit patient</a>")))
+			.andExpect(content().string(not(containsString("name=\"patient.id\""))))
+			.andExpect(content().string(containsString("href=\"/patients/9\"><code>P-1</code></a>")))
 			.andExpect(content().string(not(containsString("name=\"patient.birthDate\""))));
 
 		mvc.perform(get("/mtb-diagnoses/3"))
@@ -711,10 +726,10 @@ class MtbDiagnosisControllerTest {
 	}
 
 	@Test
-	void updateMovesTheDiagnosisToTheEnteredPatientIdWithItsStoredData() throws Exception {
+	void updateKeepsTheDiagnosisPatient() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
-		Patient stored = TestData.fullPatient("P-NEW");
-		when(service.getPatient("P-NEW")).thenReturn(stored);
+		Patient stored = TestData.fullPatient("P-1");
+		when(service.getPatient("P-1")).thenReturn(stored);
 		MultiValueMap<String, String> params = validParams();
 		params.set("patient.id", "P-NEW");
 		addPatientParams(params);
@@ -820,7 +835,7 @@ class MtbDiagnosisControllerTest {
 
 	@Test
 	void formOffersBothTumorausbreitungen() throws Exception {
-		mvc.perform(get("/mtb-diagnoses/new"))
+		mvc.perform(get("/mtb-diagnoses/new").param("episode", "1"))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("href=\"#tumorausbreitung\"")))
 			.andExpect(content().string(containsString("Tumorausbreitung Erstdiagnose")))
@@ -894,7 +909,7 @@ class MtbDiagnosisControllerTest {
 
 	@Test
 	void formOffersWhoGradZns() throws Exception {
-		mvc.perform(get("/mtb-diagnoses/new"))
+		mvc.perform(get("/mtb-diagnoses/new").param("episode", "1"))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("href=\"#who-grad-zns\"")))
 			.andExpect(content().string(containsString("name=\"whoGradZns.grad\"")))
@@ -991,7 +1006,7 @@ class MtbDiagnosisControllerTest {
 
 	@Test
 	void codeFieldsWithoutValueSetHaveNoPicker() throws Exception {
-		String html = mvc.perform(get("/mtb-diagnoses/new")).andReturn().getResponse().getContentAsString();
+		String html = mvc.perform(get("/mtb-diagnoses/new").param("episode", "1")).andReturn().getResponse().getContentAsString();
 
 		assertThat(html).contains("name=\"diagnosis.code.code\" value=\"\">")
 			.doesNotContain("data-value-set=\"null\"");
@@ -1014,7 +1029,7 @@ class MtbDiagnosisControllerTest {
 	@Test
 	void everyFormSectionHasItsOwnSaveButton() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
-		for (String url : List.of("/mtb-diagnoses/new", "/mtb-diagnoses/3/edit")) {
+		for (String url : List.of("/mtb-diagnoses/new?episode=1", "/mtb-diagnoses/3/edit")) {
 			String html = mvc.perform(get(url)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			Matcher sections = Pattern.compile("<section class=\"card\" id=\"([a-z-]+)\">(.*?)</section>", Pattern.DOTALL)
 				.matcher(html);
@@ -1072,13 +1087,13 @@ class MtbDiagnosisControllerTest {
 	@Test
 	void invalidSectionSaveShowsFormAgainWithoutSaving() throws Exception {
 		MultiValueMap<String, String> params = validParams();
-		params.remove("patient.id");
+		params.set("diagnosis.recordedOn", LocalDate.now().plusDays(1).toString());
 		params.add("action", "save:grading");
 
 		mvc.perform(postForm("/mtb-diagnoses", params))
 			.andExpect(status().isBadRequest())
 			.andExpect(view().name("mtb-diagnoses/form"))
-			.andExpect(model().attributeHasFieldErrors("form", "patient.id"));
+			.andExpect(model().attributeHasFieldErrors("form", "diagnosis.recordedOn"));
 		verify(service, never()).create(any(), any(), any(), any(), any());
 	}
 
@@ -1101,7 +1116,7 @@ class MtbDiagnosisControllerTest {
 	@Test
 	void everyAddButtonSubmitsAnAddAction() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
-		for (String url : List.of("/mtb-diagnoses/new", "/mtb-diagnoses/3/edit")) {
+		for (String url : List.of("/mtb-diagnoses/new?episode=1", "/mtb-diagnoses/3/edit")) {
 			String html = mvc.perform(get(url)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			Matcher buttons = Pattern.compile("<button[^>]*value=\"([^\"]*)\"[^>]*>\\+ Add[^<]*</button>").matcher(html);
 			List<String> actions = new ArrayList<>();
@@ -1174,7 +1189,7 @@ class MtbDiagnosisControllerTest {
 	@Test
 	void scrollScriptIsLoadedInHeadWithoutDefer() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
-		for (String url : List.of("/mtb-diagnoses/new", "/mtb-diagnoses/3/edit")) {
+		for (String url : List.of("/mtb-diagnoses/new?episode=1", "/mtb-diagnoses/3/edit")) {
 			String html = mvc.perform(get(url)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			String head = html.substring(0, html.indexOf("</head>"));
 			Matcher script = Pattern.compile("<script[^>]*src=\"[^\"]*/js/scroll-position\\.js\"[^>]*>").matcher(head);
@@ -1202,7 +1217,7 @@ class MtbDiagnosisControllerTest {
 
 		mvc.perform(get("/mtb-diagnoses/new").param("episode", "5"))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("<option value=\"P-5\" selected=\"selected\">P-5</option>")))
+			.andExpect(content().string(not(containsString("name=\"patient.id\""))))
 			.andExpect(content().string(containsString("name=\"episodePk\"")))
 			.andExpect(content().string(containsString("href=\"/episodes/5/parts/vortherapie\"")))
 			.andExpect(content().string(containsString("New diagnosis</summary>")));
@@ -1212,7 +1227,7 @@ class MtbDiagnosisControllerTest {
 	void createPassesTheEpisodeToTheService() throws Exception {
 		when(service.create(any(), any(), any(), any(), any())).thenReturn(12L);
 		MultiValueMap<String, String> params = validParams();
-		params.add("episodePk", "5");
+		params.set("episodePk", "5");
 
 		mvc.perform(postForm("/mtb-diagnoses", params)).andExpect(redirectedUrl("/mtb-diagnoses/12"));
 

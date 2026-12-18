@@ -97,7 +97,7 @@ class EpisodeControllerTest {
 
 		mvc.perform(get("/episodes"))
 			.andExpect(content().string(containsString("href=\"/episodes/new\"")))
-			.andExpect(content().string(containsString("No episodes recorded yet.")));
+			.andExpect(content().string(containsString("No Molekulares Tumorboard recorded yet.")));
 	}
 
 	@Test
@@ -108,7 +108,7 @@ class EpisodeControllerTest {
 
 		mvc.perform(post("/episodes").param("patientId", " P-7 ").param("anmeldedatum", "2026-12-01"))
 			.andExpect(redirectedUrl("/episodes/7"))
-			.andExpect(flash().attribute("message", "Episode saved."));
+			.andExpect(flash().attribute("message", "Molekulares Tumorboard saved."));
 
 		ArgumentCaptor<EpisodeForm> form = ArgumentCaptor.forClass(EpisodeForm.class);
 		verify(episodes).create(form.capture());
@@ -282,5 +282,23 @@ class EpisodeControllerTest {
 			.andExpect(status().isBadRequest())
 			.andExpect(content().string(containsString("Tumorzellgehalt (%): enter a number from 0 to 100.")));
 		verify(episodes, never()).saveParts(any(), any(), any());
+	}
+
+	/** MTB-126: the Tumorzellgehalt has a hint with its unit (percent) and an example next to the field. */
+	@Test
+	void tumorzellgehaltShowsItsUnitWithAnExample() throws Exception {
+		when(episodes.getParts(5L, EpisodePartType.PROBE)).thenReturn(List.of(new EpisodePartRow(3L, Map.of())));
+
+		String html = mvc.perform(get("/episodes/5/parts/probe")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+
+		int field = html.indexOf("name=\"rows[0].values[tumorzellgehaltWert]\"");
+		int hint = html.indexOf("id=\"help-0-tumorzellgehaltWert\"");
+		assertThat(field).isPositive();
+		assertThat(hint).as("hint right after the field").isGreaterThan(field);
+		String input = html.substring(html.lastIndexOf("<input", field), html.indexOf(">", field));
+		assertThat(input).contains("aria-describedby=\"help-0-tumorzellgehaltWert\"");
+		assertThat(html).contains("Einheit: Prozent (%)", "70 % Tumorzellen → 70 eingeben (nicht 0.7)", "35.5");
+		assertThat(html).as("only the Tumorzellgehalt has a hint").containsOnlyOnce("class=\"muted field-help\"");
 	}
 }

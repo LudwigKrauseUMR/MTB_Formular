@@ -88,7 +88,7 @@ public class EpisodeController {
 			return FORM_VIEW;
 		}
 		Long pk = service.create(form);
-		redirect.addFlashAttribute("message", "Episode saved.");
+		redirect.addFlashAttribute("message", "Molekulares Tumorboard saved.");
 		return "redirect:/episodes/" + pk;
 	}
 
@@ -119,7 +119,7 @@ public class EpisodeController {
 			return FORM_VIEW;
 		}
 		service.update(pk, form);
-		redirect.addFlashAttribute("message", "Episode updated.");
+		redirect.addFlashAttribute("message", "Molekulares Tumorboard updated.");
 		return "redirect:/episodes/" + pk;
 	}
 

@@ -8,7 +8,7 @@
 	<div class="content">
 	<h1 th:text="${pk} ? 'Edit patient' : 'New patient'">New patient</h1>
 	<p class="muted">Fields of the MV64e <code>Patient</code>. Only the patient ID (<span class="req">*</span>) is required.
-		The patient's episodes of care and diagnoses are entered on the patient's page.</p>
+		The patient's Molekulare Tumorboards and diagnoses are entered on the patient's page.</p>
 
 	<form th:object="${form}" method="post" novalidate th:action="${pk} ? @{/patients/{pk}(pk=${pk})} : @{/patients}">
 		<div class="alert" th:if="${#fields.hasErrors('*')}" role="alert">Please correct the highlighted fields.</div>
@@ -19,7 +19,7 @@
 				<label>Patient ID<span class="req" aria-hidden="true">*</span>
 					<input type="text" th:field="*{patient.id}" th:errorclass="invalid" required maxlength="255"
 						   th:readonly="${pk != null}">
-					<small class="muted" th:if="${pk != null}">The patient ID cannot be changed (episodes and diagnoses refer to it).</small>
+					<small class="muted" th:if="${pk != null}">The patient ID cannot be changed (Molekulare Tumorboards and diagnoses refer to it).</small>
 					<small class="error" th:if="${#fields.hasErrors('patient.id')}" th:errors="*{patient.id}"></small>
 				</label>
 				<label>Gender
