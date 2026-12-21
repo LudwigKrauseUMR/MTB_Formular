@@ -23,8 +23,11 @@ import de.example.notes.mtbdiagnosis.domain.ReferenceValue;
 import de.example.notes.mtbdiagnosis.domain.StagingEntry;
 import de.example.notes.mtbdiagnosis.domain.TumorausbreitungValue;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.EpisodeOfCare;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsBericht;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
+import de.example.notes.mtbdiagnosis.dto.episode.NgsPartType;
 import de.example.notes.mtbdiagnosis.dto.episode.PartField;
+import de.example.notes.mtbdiagnosis.dto.episode.PartOption;
 import de.example.notes.mtbdiagnosis.dto.search.SearchField;
 import de.example.notes.mtbdiagnosis.dto.search.SearchHit;
 import de.example.notes.mtbdiagnosis.dto.search.SearchResult;
@@ -158,6 +161,11 @@ public class SearchService {
 			for (PartField field : type.getFields()) {
 				fields.add(partField(type, field));
 			}
+			if (type == EpisodePartType.NGS_BERICHT) {
+				for (NgsPartType ngsType : NgsPartType.values()) {
+					ngsType.getFields().forEach(field -> fields.add(ngsField(ngsType, field)));
+				}
+			}
 		}
 		return fields;
 	}
@@ -191,6 +199,9 @@ public class SearchService {
 						for (PartField partField : type.getFields()) {
 							Object value = bean.getPropertyValue(partField.key());
 							found.add(partField(type, partField), location, link, partValue(value));
+						}
+						if (parts.get(i) instanceof NgsBericht bericht) {
+							found.checkNgsParts(bericht, location, link);
 						}
 					}
 				}
@@ -234,6 +245,19 @@ public class SearchService {
 			}
 		}
 
+		/** MTB-131: the structured parts of an NGS-Bericht; the link leads to the part's section. */
+		void checkNgsParts(NgsBericht bericht, String location, String link) {
+			for (NgsPartType type : NgsPartType.values()) {
+				for (Object part : NgsBerichtService.parts(bericht, type)) {
+					var bean = PropertyAccessorFactory.forBeanPropertyAccess(part);
+					for (PartField partField : type.getFields()) {
+						add(ngsField(type, partField), location + " › " + type.getLabel(), link + "#ngs-" + bericht.getPk() + "-"
+								+ type.getSlug(), ngsValue(partField, bean.getPropertyValue(partField.key())));
+					}
+				}
+			}
+		}
+
 		void add(SearchField meta, String location, String link, List<Value> values) {
 			if (field != null && !field.equals(meta.key())) {
 				return;
@@ -251,6 +275,17 @@ public class SearchService {
 
 	private static SearchField partField(EpisodePartType type, PartField field) {
 		return new SearchField(type.getSlug() + "." + field.key(), type.getLabel(), field.label());
+	}
+
+	private static SearchField ngsField(NgsPartType type, PartField field) {
+		return new SearchField(EpisodePartType.NGS_BERICHT.getSlug() + "." + type.getSlug() + "." + field.key(),
+				EpisodePartType.NGS_BERICHT.getLabel(), type.getLabel() + ": " + field.label());
+	}
+
+	/** A dropdown choice is shown and found by its label, which contains the code; other values as stored. */
+	private static List<Value> ngsValue(PartField field, Object value) {
+		String text = PartValues.format(value);
+		return text == null ? List.of() : text(field.option(text).map(PartOption::label).orElse(text));
 	}
 
 	private static List<Value> partValue(Object value) {

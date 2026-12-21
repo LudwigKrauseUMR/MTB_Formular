@@ -35,6 +35,7 @@ import de.example.notes.mtbdiagnosis.dto.patient.PatientNavigation;
 import de.example.notes.mtbdiagnosis.dto.patient.PatientSummary;
 import de.example.notes.mtbdiagnosis.dto.patient.PatientView;
 import de.example.notes.mtbdiagnosis.service.EpisodeService;
+import de.example.notes.mtbdiagnosis.service.NgsBerichtService;
 import de.example.notes.mtbdiagnosis.service.FhirValidationService;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
 import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
@@ -45,7 +46,7 @@ import dev.pcvolkmer.mv64e.model.GenderCoding;
 import dev.pcvolkmer.mv64e.model.Patient;
 
 /** MTB-123: patient pages and the patient as root of the navigation tree. Same configuration as the other web tests. */
-@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class, PatientController.class,
+@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class, NgsBerichtController.class, PatientController.class,
 		SearchController.class })
 @Import(MtbDiagnosisFormValidator.class)
 class PatientControllerTest {
@@ -67,6 +68,9 @@ class PatientControllerTest {
 
 	@MockitoBean
 	PatientService patients;
+
+	@MockitoBean
+	NgsBerichtService ngsBerichte;
 
 	@MockitoBean
 	SearchService search;

@@ -15,7 +15,9 @@ public enum PartFieldKind {
 	/** Whole number such as {@code 2} (Zähler). */
 	COUNT("whole number"),
 	/** A code, stored as the code only, without system or display (Kode). */
-	CODE("code");
+	CODE("code"),
+	/** MTB-131: {@code true} or {@code false} (Bool), entered with a dropdown. */
+	BOOLEAN("yes/no");
 
 	private final String hint;
 

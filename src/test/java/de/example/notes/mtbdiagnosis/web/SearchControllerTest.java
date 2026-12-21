@@ -25,6 +25,7 @@ import de.example.notes.mtbdiagnosis.dto.search.SearchField;
 import de.example.notes.mtbdiagnosis.dto.search.SearchHit;
 import de.example.notes.mtbdiagnosis.dto.search.SearchResult;
 import de.example.notes.mtbdiagnosis.service.EpisodeService;
+import de.example.notes.mtbdiagnosis.service.NgsBerichtService;
 import de.example.notes.mtbdiagnosis.service.FhirValidationService;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
 import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
@@ -32,7 +33,7 @@ import de.example.notes.mtbdiagnosis.service.PatientService;
 import de.example.notes.mtbdiagnosis.service.SearchService;
 
 /** MTB-123: the search page. Same configuration as the other web tests. */
-@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class, PatientController.class,
+@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class, NgsBerichtController.class, PatientController.class,
 		SearchController.class })
 @Import(MtbDiagnosisFormValidator.class)
 class SearchControllerTest {
@@ -54,6 +55,9 @@ class SearchControllerTest {
 
 	@MockitoBean
 	PatientService patients;
+
+	@MockitoBean
+	NgsBerichtService ngsBerichte;
 
 	@MockitoBean
 	SearchService search;

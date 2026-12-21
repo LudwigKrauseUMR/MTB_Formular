@@ -5,6 +5,7 @@ import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeNavigation;
 import de.example.notes.mtbdiagnosis.dto.patient.PatientNavigation;
 import de.example.notes.mtbdiagnosis.service.EpisodeService;
+import de.example.notes.mtbdiagnosis.service.NgsBerichtService;
 import de.example.notes.mtbdiagnosis.service.FhirValidationService;
 import de.example.notes.mtbdiagnosis.dto.FhirValidationResult;
 import de.example.notes.mtbdiagnosis.dto.FhirValidationIssue;
@@ -71,7 +72,7 @@ import dev.pcvolkmer.mv64e.model.Patient;
 import dev.pcvolkmer.mv64e.model.TumorStaging;
 import dev.pcvolkmer.mv64e.model.TumorStagingMethodCoding;
 
-@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class, PatientController.class,
+@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class, NgsBerichtController.class, PatientController.class,
 		SearchController.class })
 @Import(MtbDiagnosisFormValidator.class)
 class MtbDiagnosisControllerTest {
@@ -93,6 +94,9 @@ class MtbDiagnosisControllerTest {
 
 	@MockitoBean
 	PatientService patients;
+
+	@MockitoBean
+	NgsBerichtService ngsBerichte;
 
 	@MockitoBean
 	SearchService search;

@@ -6,7 +6,7 @@ import java.time.format.DateTimeParseException;
 import java.util.Map;
 
 import de.example.notes.mtbdiagnosis.domain.CodingValue;
-import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
+import de.example.notes.mtbdiagnosis.dto.episode.PartDefinition;
 import de.example.notes.mtbdiagnosis.dto.episode.PartField;
 import de.example.notes.mtbdiagnosis.dto.episode.PartFieldKind;
 import de.example.notes.mtbdiagnosis.dto.episode.PartOption;
@@ -49,7 +49,7 @@ public final class PartValues {
 		if (field.hasOptions() && field.option(value).isEmpty()) {
 			return field.label() + ": choose one of the list.";
 		}
-		if (field.min() != null && field.kind() == PartFieldKind.DECIMAL) {
+		if (field.min() != null && (field.kind() == PartFieldKind.DECIMAL || field.kind() == PartFieldKind.COUNT)) {
 			BigDecimal number = new BigDecimal(value);
 			if (number.compareTo(field.min()) < 0 || number.compareTo(field.max()) > 0) {
 				return field.label() + ": enter a number from " + field.min().toPlainString() + " to "
@@ -63,7 +63,7 @@ public final class PartValues {
 	 * MTB-125: what is wrong with field {@code field} in an entry with {@code values} (key → form string): missing
 	 * although required (always, or together with another field of the entry), or {@link #problem}; null when fine.
 	 */
-	public static String problem(EpisodePartType type, PartField field, Map<String, String> values) {
+	public static String problem(PartDefinition type, PartField field, Map<String, String> values) {
 		String value = values.get(field.key());
 		boolean blank = value == null || value.isBlank();
 		String other = field.requiredWith() == null ? null : values.get(field.requiredWith());
@@ -77,8 +77,8 @@ public final class PartValues {
 		return problem(field, value);
 	}
 
-	/** MTB-125: whether every field of the entry passes {@link #problem(EpisodePartType, PartField, Map)}. */
-	static boolean isComplete(EpisodePartType type, Map<String, String> values) {
+	/** MTB-125: whether every field of the entry passes {@link #problem(PartDefinition, PartField, Map)}. */
+	static boolean isComplete(PartDefinition type, Map<String, String> values) {
 		return type.getFields().stream().allMatch(field -> problem(type, field, values) == null);
 	}
 
@@ -107,6 +107,15 @@ public final class PartValues {
 			case DECIMAL -> new BigDecimal(value);
 			case COUNT -> Long.valueOf(value);
 			case CODE -> new CodingValue(value, null, null, null);
+			case BOOLEAN -> parseBoolean(value);
+		};
+	}
+
+	private static Boolean parseBoolean(String value) {
+		return switch (value) {
+			case "true" -> Boolean.TRUE;
+			case "false" -> Boolean.FALSE;
+			default -> throw new IllegalArgumentException("Not a yes/no value: " + value);
 		};
 	}
 

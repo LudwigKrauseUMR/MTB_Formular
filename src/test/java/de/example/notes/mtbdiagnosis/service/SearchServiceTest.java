@@ -18,6 +18,7 @@ import de.example.notes.mtbdiagnosis.TestData;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
+import de.example.notes.mtbdiagnosis.dto.episode.NgsPartType;
 import de.example.notes.mtbdiagnosis.dto.episode.PartField;
 import de.example.notes.mtbdiagnosis.dto.search.SearchField;
 import de.example.notes.mtbdiagnosis.dto.search.SearchHit;
@@ -37,6 +38,9 @@ class SearchServiceTest {
 
 	@Autowired
 	EpisodeService episodes;
+
+	@Autowired
+	NgsBerichtService ngsBerichte;
 
 	@Autowired
 	SampleData samples;
@@ -80,6 +84,12 @@ class SearchServiceTest {
 			episodes.saveParts(episode, type, List.of(new EpisodePartRow(null, values)));
 		}
 
+		Long bericht = ngsBerichte.getAll(episode).get(0).pk();
+		for (NgsPartType type : NgsPartType.values()) {
+			ngsBerichte.saveParts(episode, bericht, type,
+					List.of(new EpisodePartRow(null, NgsBerichtServiceTest.everyValue(type))));
+		}
+
 		List<SearchField> fields = search.fields();
 		assertThat(fields).extracting(SearchField::key).doesNotHaveDuplicates();
 		assertThat(fields).extracting(SearchField::group).contains("Patient", "Molekulares Tumorboard", "Diagnosis", "Vortherapie",
@@ -110,6 +120,14 @@ class SearchServiceTest {
 				assertThat(hit.link()).matches("/episodes/\\d+/parts/vortherapie");
 			});
 		assertThat(search.search("diagnosis.code", "temozolomid").hits()).as("other field").isEmpty();
+		assertThat(search.search("ngs-bericht.rna-seq.gen", "esr1").hits()).singleElement().satisfies(hit -> {
+			assertThat(hit.patientId()).isEqualTo("SAMPLE-BC-01");
+			assertThat(hit.location()).endsWith("› NGS-Bericht 1 › RNA-Seq");
+			assertThat(hit.field()).isEqualTo("NGS-Bericht: RNA-Seq: Gen (HGNC-Symbol)");
+			assertThat(hit.link()).matches("/episodes/\\d+/parts/ngs-bericht#ngs-\\d+-rna-seq");
+		});
+		assertThat(search.search("ngs-bericht.msi.interpretation", "stabil").hits()).as("dropdown choice by label")
+			.hasSize(4).allSatisfy(hit -> assertThat(hit.value()).isEqualTo("Stabil (LA14122-8)"));
 	}
 
 	@Test

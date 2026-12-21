@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 
 /**
  * Table {@code mtb_tmb}: class {@code TMB} of the MII MTB logical model (MTB-121). All columns are
- * optional; nothing writes them yet.
+ * optional. MTB-131: entered in the NGS-Bericht form and exported to FHIR.
  */
 @Entity
 @Table(name = "mtb_tmb")
@@ -35,6 +35,10 @@ public class Tmb {
 	/** Model: Interpretation: Zeichenkette. */
 	@Column(name = "interpretation", length = 4000)
 	private String interpretation;
+
+	/** MTB-131: free text, exported as note. */
+	@Column(name = "bemerkung", length = 4000)
+	private String bemerkung;
 
 	public Long getPk() {
 		return pk;
@@ -62,5 +66,13 @@ public class Tmb {
 
 	public void setInterpretation(String interpretation) {
 		this.interpretation = interpretation;
+	}
+
+	public String getBemerkung() {
+		return bemerkung;
+	}
+
+	public void setBemerkung(String bemerkung) {
+		this.bemerkung = bemerkung;
 	}
 }

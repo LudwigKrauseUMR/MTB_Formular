@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/* MTB-131: the structured parts of the stored NGS-Berichte (ngsBerichte, see NgsBerichtPage), all open, one below
+	 the other, each with its own Save, like the parts on the Allgemein page. */-->
+<th:block th:fragment="berichte">
+	<p class="muted" th:if="${#lists.isEmpty(ngsBerichte)}">Save an NGS-Bericht first; then NGS-QC, TMB, HRD-Score, BRCAness,
+		MSI, RNA-Seq and Ploidie can be entered here.</p>
+	<article class="allgemein-diagnosis ngs-bericht" th:each="b, n : ${ngsBerichte}" th:id="'ngs-' + ${b.pk}">
+		<h2 class="part-title" th:text="${b.label}">NGS-Bericht 1 vom 30.09.2026</h2>
+		<!--/* The navigation tree leads to the sections of the first NGS-Bericht by their plain names. */-->
+		<div th:each="section : ${b.sections}" th:id="${n.first} ? ${section.type.slug}">
+			<form th:replace="~{episodes/ngs-parts :: partForm(${b.pk}, ${section})}"></form>
+		</div>
+	</article>
+</th:block>
+
+<!--/* The form of one part of the NGS-Bericht with key bericht. */-->
+<form th:fragment="partForm(bericht, section)" th:with="type=${section.type}" th:object="${__${section.formName}__}"
+	  method="post" novalidate th:id="${section.anchor}"
+	  th:action="@{/episodes/{pk}/ngs-berichte/{b}/{slug}(pk=${pk},b=${bericht},slug=${type.slug})} + '#' + ${section.anchor}">
+	<!--/* Default button: pressing Enter in a field saves. */-->
+	<button type="submit" name="action" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">Save</button>
+	<section class="card part-entry">
+		<h3><span th:text="${type.label}">TMB</span>
+			<small class="muted">Profile <code th:text="${type.fhirProfile}">mii-pr-mtb-mutationslast</code></small></h3>
+		<div class="alert" th:if="${#fields.hasErrors('*')}" role="alert">Please correct the highlighted fields.</div>
+		<p th:if="*{#lists.isEmpty(rows)}" class="empty">No entries yet.</p>
+		<div class="ngs-entry" th:each="row, s : *{rows}">
+			<div class="title-row" th:if="${type.multiple}">
+				<h4 th:text="${type.label} + ' ' + ${s.count}">RNA-Seq 1</h4>
+				<button type="submit" name="action" th:value="'remove:' + ${s.index}" class="link danger"
+						th:attr="aria-label='Remove ' + ${type.label} + ' ' + ${s.count}">Remove</button>
+			</div>
+			<input type="hidden" th:id="${section.anchor + '-pk-' + s.index}" th:field="*{rows[__${s.index}__].pk}">
+			<div class="row">
+				<th:block th:replace="~{episodes/parts :: entryFields(${type.fields}, ${s.index}, ${section.anchor + '-'})}"></th:block>
+			</div>
+		</div>
+		<div class="form-actions">
+			<button type="submit" name="action" value="save">Save</button>
+			<button type="submit" name="action" value="add" class="secondary" th:if="${type.multiple}">+ Add <span th:text="${type.label}">RNA-Seq</span></button>
+		</div>
+	</section>
+</form>
+
+</body>
+</html>

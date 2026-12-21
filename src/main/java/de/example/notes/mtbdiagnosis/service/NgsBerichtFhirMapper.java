@@ -1,37 +1,52 @@
 package de.example.notes.mtbdiagnosis.service;
 
+import java.math.BigDecimal;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.function.Function;
 
+import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.DiagnosticReport;
 import org.hl7.fhir.r4.model.Extension;
+import org.hl7.fhir.r4.model.IntegerType;
 import org.hl7.fhir.r4.model.Observation;
 import org.hl7.fhir.r4.model.Procedure;
+import org.hl7.fhir.r4.model.Quantity;
+import org.hl7.fhir.r4.model.Ratio;
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.r4.model.StringType;
+import org.hl7.fhir.r4.model.Type;
 import org.springframework.stereotype.Component;
 
+import de.example.notes.mtbdiagnosis.domain.tumorboard.Brcaness;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.HrdScore;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.Msi;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsBericht;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsQc;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.Ploidie;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.RnaSeq;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.Tmb;
+import de.example.notes.mtbdiagnosis.dto.episode.NgsPartType;
+import de.example.notes.mtbdiagnosis.dto.episode.PartOption;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 
 /**
- * MTB-129: FHIR resources of an NGS-Bericht whose direct parts are simple texts (MII MTB 2026.0.1):
+ * MTB-129/MTB-131: maps an NGS-Bericht to FHIR R4 (MII MTB 2026.0.1), decisions 0022 and 0023.
  * <ul>
- * <li>NGS_Bericht → DiagnosticReport {@code mii-pr-mtb-ngs-bericht}: status final, category GE, LOINC 51969-4, issued =
- * Erstellungsdatum.</li>
- * <li>TMB, HRD_Score, BRCAness, MSI, the variants and Ploidie → one Observation "NGS-Ergebnisse" in {@code result} with
- * one component per filled text ({@code valueString}), coded as in the part's MII profile. It claims no profile: the MII
- * profiles of the parts need structured values. It is one Observation because in MTB 2026.0.1 the slice
- * {@code result:Tumorzellgehalt} (at most one) accepts any Observation, so an Observation per part is rejected with
- * "matches more than one slice" (decision 0022).</li>
- * <li>NGS_QC and NGS_Metadaten → notes of one Procedure {@code mii-pr-mtb-genomic-study}, which the report refers to
- * with the extension {@code mii-ex-mtb-ngs-bericht-genomic-study}.</li>
+ * <li>NGS_Bericht → DiagnosticReport {@code mii-pr-mtb-ngs-bericht}, {@code issued} = Erstellungsdatum.</li>
+ * <li>TMB, HRD_Score, BRCAness, MSI, Ploidie → one Observation each with its MII profile; RNA_Seq → one Observation per
+ * entry with the HL7 profile {@code variant}, because {@code mii-pr-mtb-rna-seq} rejects every component.</li>
+ * <li>One Observation "NGS-Ergebnisse" is the report's {@code result}. It lists those Observations in
+ * {@code hasMember} and holds the parts that are still simple texts as components. The report does not refer to them
+ * directly: the slices of {@code result} overlap, which the validator rejects.</li>
+ * <li>NGS_Metadaten → note of a Procedure {@code mii-pr-mtb-genomic-study}; NGS_QC → its Procedure
+ * {@code mii-pr-mtb-genomic-study-analysis}, in the HL7 metrics extension: the MII QC extension is not allowed on a
+ * Procedure by its own definition.</li>
  * </ul>
  * Empty parts are left out; an entry without any value is not exported.
  */
@@ -42,41 +57,45 @@ public class NgsBerichtFhirMapper {
 
 	private static final String V2_DIAGNOSTIC_SERVICE = "http://terminology.hl7.org/CodeSystem/v2-0074";
 
+	private static final String DATA_ABSENT_REASON = "http://terminology.hl7.org/CodeSystem/data-absent-reason";
+
 	private static final Coding GENETICS = new Coding(V2_DIAGNOSTIC_SERVICE, "GE", "Genetics");
+
+	private static final Coding BIOMARKER = new Coding()
+		.setSystem("http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs")
+		.setCode("biomarker-category");
 
 	private static final Coding VARIANT_CODE = new Coding(MiiMtbRelease.LOINC, "69548-6", "Genetic variant assessment");
 
-	/** One text of the report that becomes a component; {@code code} may be null. */
-	private record Finding(String name, Coding code, Function<NgsBericht, String> text) {
+	/** A part that still is a simple text and becomes a component. */
+	private record Finding(String name, Function<NgsBericht, String> text) {
 	}
 
-	/** Ploidie has no code: its profile's NCIt code system is on no terminology server. */
-	private static final List<Finding> FINDINGS = List.of(new Finding("TMB", loinc("94076-7"), NgsBericht::getTmb),
-			new Finding("HRD-Score", loinc("107286-7"), NgsBericht::getHrdScore),
-			new Finding("BRCAness", new Coding(MiiMtbRelease.MOLEKULARE_BIOMARKER_CODE_SYSTEM, "brcaness", "BRCAness"),
-					NgsBericht::getBrcaness),
-			new Finding("MSI", loinc("81695-9"), NgsBericht::getMsi),
-			new Finding("Einfache Variante", VARIANT_CODE, NgsBericht::getEinfacheVariante),
-			new Finding("RNA-Seq", VARIANT_CODE, NgsBericht::getRnaSeq),
-			new Finding("RNA-Fusion", VARIANT_CODE, NgsBericht::getRnaFusion),
-			new Finding("DNA-Fusion", VARIANT_CODE, NgsBericht::getDnaFusion),
-			new Finding("Ploidie", null, NgsBericht::getPloidie),
-			new Finding("Copy-Number-Variante", VARIANT_CODE, NgsBericht::getCnv));
+	private static final List<Finding> FINDINGS = List.of(new Finding("Einfache Variante", NgsBericht::getEinfacheVariante),
+			new Finding("RNA-Fusion", NgsBericht::getRnaFusion), new Finding("DNA-Fusion", NgsBericht::getDnaFusion),
+			new Finding("Copy-Number-Variante", NgsBericht::getCnv));
 
 	/** The report followed by the resources it refers to; empty when the entry has no value. */
 	List<Resource> resources(NgsBericht bericht, String patientReference) {
 		DiagnosticReport report = report(bericht, patientReference);
 		List<Resource> resources = new ArrayList<>();
 		resources.add(report);
-
-		if (hasText(bericht.getNgsQc()) || hasText(bericht.getNgsMetadaten())) {
+		if (hasText(bericht.getNgsMetadaten()) || !bericht.getNgsQcs().isEmpty()) {
 			Procedure study = genomicStudy(bericht, patientReference);
 			resources.add(study);
 			report.addExtension(new Extension(MiiMtbRelease.NGS_BERICHT_GENOMIC_STUDY_EXTENSION, reference(study)));
+			for (NgsQc qc : bericht.getNgsQcs()) {
+				Procedure analysis = analysis(qc, patientReference);
+				resources.add(analysis);
+				study.addExtension(new Extension(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-ext",
+						reference(analysis)));
+			}
 		}
-		Observation results = results(bericht, patientReference);
-		if (results.hasComponent()) {
+		List<Observation> parts = parts(bericht, patientReference);
+		Observation results = results(bericht, parts, patientReference);
+		if (results.hasComponent() || results.hasHasMember()) {
 			resources.add(results);
+			resources.addAll(parts);
 			report.addResult(reference(results));
 		}
 		return resources.size() == 1 && bericht.getErstellungsdatum() == null ? List.of() : resources;
@@ -97,40 +116,223 @@ public class NgsBerichtFhirMapper {
 	}
 
 	private static Procedure genomicStudy(NgsBericht bericht, String patientReference) {
-		Procedure study = new Procedure();
-		study.setId(EpisodePartsFhirMapper.id("ngs-genomic-study", bericht.getPk()));
-		study.getMeta().addProfile(MiiMtbRelease.GENOMIC_STUDY_PROFILE);
-		study.setStatus(Procedure.ProcedureStatus.COMPLETED);
-		study.setCategory(new CodeableConcept().addCoding(laboratory()));
-		study.setSubject(new Reference(patientReference));
-		if (hasText(bericht.getNgsQc())) {
-			study.addNote().setText("NGS-QC: " + bericht.getNgsQc());
-		}
+		Procedure study = procedure("ngs-genomic-study", bericht.getPk(), MiiMtbRelease.GENOMIC_STUDY_PROFILE,
+				patientReference);
 		if (hasText(bericht.getNgsMetadaten())) {
 			study.addNote().setText("NGS-Metadaten: " + bericht.getNgsMetadaten());
 		}
 		return study;
 	}
 
-	private static Observation results(NgsBericht bericht, String patientReference) {
-		Observation observation = new Observation();
-		observation.setId(EpisodePartsFhirMapper.id("ngs-ergebnisse", bericht.getPk()));
-		observation.setStatus(Observation.ObservationStatus.FINAL);
-		observation.addCategory().addCoding(laboratory());
-		observation.addCategory().addCoding(GENETICS.copy());
+	/** Read type, read length and gap statistics have no place in the HL7 extension except its description. */
+	private static Procedure analysis(NgsQc qc, String patientReference) {
+		Procedure analysis = procedure("ngs-qc", qc.getPk(), MiiMtbRelease.GENOMIC_STUDY_ANALYSIS_PROFILE,
+				patientReference);
+		Extension metrics = new Extension(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-metrics");
+		if (qc.getLeseTiefe() != null) {
+			metrics.addExtension(new Extension("read-depth", quantity(qc.getLeseTiefe(), "x", "1")));
+		}
+		if (qc.getAbdeckung() != null) {
+			metrics.addExtension(new Extension("sequencing-coverage", quantity(qc.getAbdeckung(), "%", "%")));
+		}
+		List<String> description = new ArrayList<>();
+		if (hasText(qc.getSequencingReadType())) {
+			description.add("Sequencing Read Type: " + qc.getSequencingReadType());
+		}
+		if (qc.getReadLaenge() != null) {
+			description.add("Read-Länge: " + qc.getReadLaenge() + " bp");
+		}
+		if (qc.getLueckenstatistik() != null) {
+			description.add("Lückenstatistik: " + PartValues.format(qc.getLueckenstatistik()));
+		}
+		if (hasText(qc.getBeschreibung())) {
+			description.add(qc.getBeschreibung());
+		}
+		if (!description.isEmpty()) {
+			metrics.addExtension(new Extension("metrics-description", new StringType(String.join("; ", description))));
+		}
+		if (metrics.hasExtension()) {
+			analysis.addExtension(metrics);
+		}
+		return analysis;
+	}
+
+	private static Procedure procedure(String kind, Long pk, String profile, String patientReference) {
+		Procedure procedure = new Procedure();
+		procedure.setId(EpisodePartsFhirMapper.id(kind, pk));
+		procedure.getMeta().addProfile(profile);
+		procedure.setStatus(Procedure.ProcedureStatus.COMPLETED);
+		procedure.setCategory(new CodeableConcept().addCoding(laboratory()));
+		procedure.setSubject(new Reference(patientReference));
+		return procedure;
+	}
+
+	private static Observation results(NgsBericht bericht, List<Observation> parts, String patientReference) {
+		Observation observation = observation("ngs-ergebnisse", bericht.getPk(), null, patientReference, GENETICS);
 		observation.getCode().setText("NGS-Ergebnisse");
-		observation.setSubject(new Reference(patientReference));
 		for (Finding finding : FINDINGS) {
 			String text = finding.text().apply(bericht);
 			if (hasText(text)) {
-				CodeableConcept code = new CodeableConcept().setText(finding.name());
-				if (finding.code() != null) {
-					code.addCoding(finding.code().copy());
-				}
-				observation.addComponent().setCode(code).setValue(new StringType(text));
+				observation.addComponent()
+					.setCode(new CodeableConcept().setText(finding.name()).addCoding(VARIANT_CODE.copy()))
+					.setValue(new StringType(text));
 			}
 		}
+		parts.forEach(part -> observation.addHasMember(reference(part)));
 		return observation;
+	}
+
+	/** The structured results, in the model's order. */
+	private static List<Observation> parts(NgsBericht bericht, String patientReference) {
+		List<Observation> parts = new ArrayList<>();
+		for (Tmb tmb : bericht.getTmbs()) {
+			Observation observation = observation("tmb", tmb.getPk(), MiiMtbRelease.MUTATIONSLAST_PROFILE, patientReference,
+					BIOMARKER);
+			observation.getCode()
+				.addCoding(new Coding(MiiMtbRelease.LOINC, "94076-7", "Mutations/Megabase [# Ratio] in Tumor"));
+			parts.add(complete(observation, quantity(tmb.getWert(), "Mutations/Megabase", "1/1000000{Base}"),
+					NgsPartType.TMB, tmb.getInterpretation(), tmb.getBemerkung()));
+		}
+		for (HrdScore hrd : bericht.getHrdScores()) {
+			parts.add(hrdScore(hrd, patientReference));
+		}
+		for (Brcaness brcaness : bericht.getBrcanessEintraege()) {
+			Observation observation = observation("brcaness", brcaness.getPk(), MiiMtbRelease.BRCANESS_PROFILE,
+					patientReference, GENETICS, BIOMARKER);
+			observation.getCode()
+				.addCoding(new Coding(MiiMtbRelease.MOLEKULARE_BIOMARKER_CODE_SYSTEM, "brcaness", "BRCAness"));
+			parts.add(complete(observation, quantity(brcaness.getWert(), "Score", "1"), NgsPartType.BRCANESS,
+					brcaness.getInterpretation(), brcaness.getBemerkung()));
+		}
+		for (Msi msi : bericht.getMsis()) {
+			Observation observation = observation("msi", msi.getPk(), MiiMtbRelease.MSI_PROFILE, patientReference, BIOMARKER);
+			observation.getCode().addCoding(loinc("81695-9"));
+			if (hasText(msi.getMethode())) {
+				observation.setMethod(option(NgsPartType.MSI, "methode", msi.getMethode()));
+			}
+			parts.add(complete(observation, quantity(msi.getWert(), "%", "%"), NgsPartType.MSI, msi.getInterpretation(),
+					msi.getBemerkung()));
+		}
+		for (RnaSeq rnaSeq : bericht.getRnaSeqs()) {
+			parts.add(rnaSeq(rnaSeq, patientReference));
+		}
+		for (Ploidie ploidie : bericht.getPloidien()) {
+			Observation observation = observation("ploidie", ploidie.getPk(), MiiMtbRelease.PLOIDIE_PROFILE, patientReference,
+					BIOMARKER);
+			observation.getCode().addCoding(new Coding(MiiMtbRelease.NCIT, "C18303", "DNA Ploidy Analysis"));
+			parts.add(complete(observation, quantity(ploidie.getKopienanzahl(), null, null), NgsPartType.PLOIDIE,
+					ploidie.getInterpretation(), ploidie.getBemerkung()));
+		}
+		return parts;
+	}
+
+	private static Observation hrdScore(HrdScore hrd, String patientReference) {
+		Observation observation = observation("hrd-score", hrd.getPk(), MiiMtbRelease.HRD_SCORE_PROFILE, patientReference,
+				GENETICS, BIOMARKER);
+		observation.getCode().addCoding(loinc("107286-7"));
+		hrdComponent(observation, "C18016", "Loss of Heterozygosity", hrd.getLoh());
+		hrdComponent(observation, "C129774", "Telomeric Allelic Imbalance Region", hrd.getTai());
+		hrdComponent(observation, "C120466", "Large-Scale State Transition", hrd.getLst());
+		return complete(observation, hrd.getWert() == null ? null : new IntegerType(hrd.getWert().intValue()),
+				NgsPartType.HRD_SCORE, hrd.getInterpretation(), hrd.getBemerkung());
+	}
+
+	private static void hrdComponent(Observation observation, String code, String display, Long value) {
+		if (value != null) {
+			observation.addComponent()
+				.setCode(new CodeableConcept().addCoding(new Coding(MiiMtbRelease.NCIT, code, display)))
+				.setValue(new IntegerType(value.intValue()));
+		}
+	}
+
+	/** The expression values have no codes in the MII or HL7 definitions: their components are named by text. */
+	private static Observation rnaSeq(RnaSeq rnaSeq, String patientReference) {
+		Observation observation = observation("rna-seq", rnaSeq.getPk(), MiiMtbRelease.VARIANT_PROFILE, patientReference,
+				GENETICS);
+		observation.getCode().addCoding(VARIANT_CODE.copy()).setText("RNA-Seq");
+		if (hasText(rnaSeq.getVariantenId())) {
+			observation.addIdentifier().setValue(rnaSeq.getVariantenId());
+		}
+		component(observation, new CodeableConcept().addCoding(loinc("48018-6")).setText("Gen"), concept(rnaSeq.getGen()));
+		component(observation, new CodeableConcept().addCoding(loinc("81252-9")).setText("Ensembl-ID"),
+				concept(rnaSeq.getEnsemblId()));
+		component(observation, new CodeableConcept().addCoding(loinc("81252-9")).setText("Entrez-ID"),
+				concept(rnaSeq.getEntrezId()));
+		component(observation, concept("Transcript ID"), concept(rnaSeq.getTranscriptId()));
+		component(observation, concept("Transcripts per million"), rnaSeq.getTranscriptsPerMillion() == null ? null
+				: new Ratio().setNumerator(new Quantity().setValue(rnaSeq.getTranscriptsPerMillion()))
+					.setDenominator(new Quantity().setValue(1_000_000)));
+		component(observation, concept("Tissue corrected expression"), rnaSeq.getTissueCorrectedExpression() == null ? null
+				: new BooleanType(rnaSeq.getTissueCorrectedExpression()));
+		component(observation, concept("Raw counts"), quantity(rnaSeq.getRawCounts()));
+		component(observation, concept("Library size"), quantity(rnaSeq.getLibrarySize()));
+		component(observation, concept("Cohort ranking"), quantity(rnaSeq.getCohortRanking()));
+		return complete(observation, null, NgsPartType.RNA_SEQ, null, rnaSeq.getBemerkung());
+	}
+
+	private static void component(Observation observation, CodeableConcept code, Type value) {
+		if (value != null) {
+			observation.addComponent().setCode(code).setValue(value);
+		}
+	}
+
+	private static Observation observation(String kind, Long pk, String profile, String patientReference,
+			Coding... categories) {
+		Observation observation = new Observation();
+		observation.setId(EpisodePartsFhirMapper.id(kind, pk));
+		if (profile != null) {
+			observation.getMeta().addProfile(profile);
+		}
+		observation.setStatus(Observation.ObservationStatus.FINAL);
+		observation.addCategory().addCoding(laboratory());
+		for (Coding category : categories) {
+			observation.addCategory().addCoding(category.copy());
+		}
+		observation.setSubject(new Reference(patientReference));
+		return observation;
+	}
+
+	/** Adds value, interpretation and note; an Observation that states no result says that it is missing. */
+	private static Observation complete(Observation observation, Type value, NgsPartType type, String interpretation,
+			String remark) {
+		if (value != null) {
+			observation.setValue(value);
+		}
+		if (hasText(interpretation)) {
+			observation.addInterpretation(option(type, "interpretation", interpretation));
+		}
+		if (hasText(remark)) {
+			observation.addNote().setText(remark);
+		}
+		if (!observation.hasValue() && !observation.hasInterpretation() && !observation.hasComponent()) {
+			observation.setDataAbsentReason(
+					new CodeableConcept().addCoding(new Coding(DATA_ABSENT_REASON, "unknown", "Unknown")));
+		}
+		return observation;
+	}
+
+	/** The coding of a stored dropdown choice: system of the field, display of the option. */
+	private static CodeableConcept option(NgsPartType type, String key, String code) {
+		return type.field(key)
+			.map(field -> new Coding(field.system(), code, field.option(code).map(PartOption::display).orElse(null)))
+			.map(coding -> new CodeableConcept().addCoding(coding))
+			.orElseGet(() -> new CodeableConcept().setText(code));
+	}
+
+	private static CodeableConcept concept(String text) {
+		return hasText(text) ? new CodeableConcept().setText(text) : null;
+	}
+
+	private static Quantity quantity(Long value) {
+		return value == null ? null : new Quantity().setValue(value);
+	}
+
+	private static Quantity quantity(BigDecimal value, String unit, String ucum) {
+		if (value == null) {
+			return null;
+		}
+		Quantity quantity = new Quantity().setValue(new BigDecimal(value.stripTrailingZeros().toPlainString()));
+		return ucum == null ? quantity : quantity.setUnit(unit).setSystem(EpisodePartsFhirMapper.UCUM).setCode(ucum);
 	}
 
 	private static Coding laboratory() {

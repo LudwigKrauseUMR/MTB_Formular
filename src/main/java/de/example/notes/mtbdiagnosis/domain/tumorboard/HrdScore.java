@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 
 /**
  * Table {@code mtb_hrd_score}: class {@code HRD_Score} of the MII MTB logical model (MTB-121). All columns are
- * optional; nothing writes them yet.
+ * optional. MTB-131: entered in the NGS-Bericht form and exported to FHIR.
  */
 @Entity
 @Table(name = "mtb_hrd_score")
@@ -35,6 +35,22 @@ public class HrdScore {
 	/** Model: Interpretation: Zeichenkette. */
 	@Column(name = "interpretation", length = 4000)
 	private String interpretation;
+
+	/** MTB-131: component LOH, loss of heterozygosity. */
+	@Column(name = "loh")
+	private Long loh;
+
+	/** MTB-131: component TAI, telomeric allelic imbalance. */
+	@Column(name = "tai")
+	private Long tai;
+
+	/** MTB-131: component LST, large-scale state transitions. */
+	@Column(name = "lst")
+	private Long lst;
+
+	/** MTB-131: free text, exported as note. */
+	@Column(name = "bemerkung", length = 4000)
+	private String bemerkung;
 
 	public Long getPk() {
 		return pk;
@@ -62,5 +78,37 @@ public class HrdScore {
 
 	public void setInterpretation(String interpretation) {
 		this.interpretation = interpretation;
+	}
+
+	public Long getLoh() {
+		return loh;
+	}
+
+	public void setLoh(Long loh) {
+		this.loh = loh;
+	}
+
+	public Long getTai() {
+		return tai;
+	}
+
+	public void setTai(Long tai) {
+		this.tai = tai;
+	}
+
+	public Long getLst() {
+		return lst;
+	}
+
+	public void setLst(Long lst) {
+		this.lst = lst;
+	}
+
+	public String getBemerkung() {
+		return bemerkung;
+	}
+
+	public void setBemerkung(String bemerkung) {
+		this.bemerkung = bemerkung;
 	}
 }

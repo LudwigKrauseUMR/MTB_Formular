@@ -1,14 +1,10 @@
 package de.example.notes.mtbdiagnosis.service;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-import org.springframework.beans.BeanWrapper;
-import org.springframework.beans.PropertyAccessorFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +24,6 @@ import de.example.notes.mtbdiagnosis.dto.episode.EpisodeNavigation;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeSummary;
-import de.example.notes.mtbdiagnosis.dto.episode.PartField;
 import de.example.notes.mtbdiagnosis.dto.patient.PatientNavigation;
 import de.example.notes.mtbdiagnosis.repository.EpisodeOfCareRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
@@ -147,16 +142,7 @@ public class EpisodeService {
 	/** The stored entries of one part type, as form strings. */
 	@Transactional(readOnly = true)
 	public List<EpisodePartRow> getParts(Long pk, EpisodePartType type) {
-		List<EpisodePartRow> rows = new ArrayList<>();
-		for (Object part : parts(load(pk), type)) {
-			BeanWrapper bean = PropertyAccessorFactory.forBeanPropertyAccess(part);
-			Map<String, String> values = new LinkedHashMap<>();
-			for (PartField field : type.getFields()) {
-				values.put(field.key(), PartValues.format(bean.getPropertyValue(field.key())));
-			}
-			rows.add(new EpisodePartRow((Long) bean.getPropertyValue("pk"), values));
-		}
-		return rows;
+		return PartRows.read(parts(load(pk), type), type.getFields());
 	}
 
 	/**
@@ -166,24 +152,7 @@ public class EpisodeService {
 	 */
 	public void saveParts(Long pk, EpisodePartType type, List<EpisodePartRow> rows) {
 		EpisodeOfCare episode = load(pk);
-		List<Object> stored = parts(episode, type);
-		Map<Long, Object> byPk = new LinkedHashMap<>();
-		stored.forEach(part -> byPk.put((Long) PropertyAccessorFactory.forBeanPropertyAccess(part).getPropertyValue("pk"), part));
-		List<Object> kept = new ArrayList<>();
-		for (EpisodePartRow row : rows) {
-			Object part = row.getPk() == null ? null : byPk.get(row.getPk());
-			if (part == null) {
-				part = factory(type).get();
-				PropertyAccessorFactory.forBeanPropertyAccess(part).setPropertyValue("episodeOfCare", episode);
-			}
-			BeanWrapper bean = PropertyAccessorFactory.forBeanPropertyAccess(part);
-			for (PartField field : type.getFields()) {
-				bean.setPropertyValue(field.key(), PartValues.parse(field, row.getValues().get(field.key())));
-			}
-			kept.add(part);
-		}
-		stored.clear();
-		stored.addAll(kept);
+		PartRows.write(parts(episode, type), rows, type.getFields(), factory(type), "episodeOfCare", episode);
 		episodes.flush();
 	}
 
