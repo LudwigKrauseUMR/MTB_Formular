@@ -128,10 +128,12 @@ class SampleDataTest {
 
 		service.findAll().keySet().forEach(pk -> {
 			List<String> profiles = export.toBundle(pk).getEntry().stream()
-				.map(e -> e.getResource().getMeta().getProfile().get(0).getValue())
+				.flatMap(e -> e.getResource().getMeta().getProfile().stream())
+				.map(p -> p.getValue())
 				.toList();
 			assertThat(profiles).contains(MiiMtbRelease.CONSENT_GIVEN_PROFILE, MiiMtbRelease.ECOG_PROFILE,
-					MiiMtbRelease.SPECIMEN_PROFILE, MiiMtbRelease.TUMORZELLGEHALT_PROFILE);
+					MiiMtbRelease.SPECIMEN_PROFILE, MiiMtbRelease.TUMORZELLGEHALT_PROFILE,
+					MiiMtbRelease.NGS_BERICHT_PROFILE);
 		});
 		episodes.findAll().forEach(summary -> {
 			for (EpisodePartType type : List.of(EpisodePartType.EINWILLIGUNG, EpisodePartType.ECOG, EpisodePartType.PROBE)) {

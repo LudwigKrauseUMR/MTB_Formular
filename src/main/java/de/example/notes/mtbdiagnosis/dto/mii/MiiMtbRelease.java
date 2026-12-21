@@ -46,6 +46,20 @@ public final class MiiMtbRelease {
 			+ "FHIR: valueQuantity in UCUM \"%\" (Profil mii-pr-mtb-tumorzellgehalt).";
 
 
+	private static final String MTB_PROFILE = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/";
+
+	/** MTB-129: NGS-Bericht (DiagnosticReport). */
+	public static final String NGS_BERICHT_PROFILE = MTB_PROFILE + "mii-pr-mtb-ngs-bericht";
+
+	/** MTB-129: extension of the NGS-Bericht that refers to its {@link #GENOMIC_STUDY_PROFILE} Procedure. */
+	public static final String NGS_BERICHT_GENOMIC_STUDY_EXTENSION = MTB_PROFILE + "mii-ex-mtb-ngs-bericht-genomic-study";
+
+	/** MTB-129: NGS-Metadaten and NGS-QC (Procedure). */
+	public static final String GENOMIC_STUDY_PROFILE = MTB_PROFILE + "mii-pr-mtb-genomic-study";
+
+	/** MTB-129: MII code system with the BRCAness code. */
+	public static final String MOLEKULARE_BIOMARKER_CODE_SYSTEM = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-molekulare-biomarker";
+
 	/** NCI Thesaurus as the MTB profiles name it. */
 	public static final String NCIT = "https://nih-ncpi.github.io/ncpi-fhir-ig/CodeSystem-ncit.html";
 

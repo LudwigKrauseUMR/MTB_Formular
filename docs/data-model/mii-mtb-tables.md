@@ -78,6 +78,18 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_ish_ergebnis` | `interpretation` | ISH_Ergebnis | Interpration | Zeichenkette | VARCHAR(4000) |
 | `mtb_ish_ergebnis` | `ish_befund_pk` | ISH_Ergebnis | (aggregation) |  | BIGINT FK |
 | `mtb_ngs_bericht` | `erstellungsdatum` | NGS_Bericht | Erstellungsdatum | Datum | DATE |
+| `mtb_ngs_bericht` | `ngs_qc` | NGS_Bericht | NGS_QC | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `ngs_metadaten` | NGS_Bericht | NGS_Metadaten | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `tmb` | NGS_Bericht | TMB | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `hrd_score` | NGS_Bericht | HRD_Score | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `brcaness` | NGS_Bericht | BRCAness | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `msi` | NGS_Bericht | MSI | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `einfache_variante` | NGS_Bericht | Einfache_Variante | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `rna_seq` | NGS_Bericht | RNA_Seq | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `rna_fusion` | NGS_Bericht | RNA_Fusion | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `dna_fusion` | NGS_Bericht | DNA_Fusion | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `ploidie` | NGS_Bericht | Ploidie | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `cnv` | NGS_Bericht | CNV | simple text for the class (MTB-129) | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `episode_of_care_pk` | NGS_Bericht | (aggregation) |  | BIGINT FK |
 | `mtb_ngs_qc` | `sequencing_read_type` | NGS_QC | Sequencing_Read_Type | Zeichenkette | VARCHAR(255) |
 | `mtb_ngs_qc` | `lueckenstatistik` | NGS_QC | Lueckenstatistik | Dezimalzahl | NUMERIC(19,6) |

@@ -64,7 +64,23 @@ public enum EpisodePartType {
 			List.of(of("IHC_Befund", of("Protein_Befunde", of("IHC_Ergebnis", of("MSI_MMR_Ergebnis")))),
 					of("ISH_Befund", of("ISH_Ergebnis")))),
 
-	NGS_BERICHT("ngs-bericht", "NGS-Bericht", "NGS_Bericht", List.of(date("erstellungsdatum", "Erstellungsdatum")),
+	/**
+	 * MTB-129: exported as DiagnosticReport mii-pr-mtb-ngs-bericht. The model's direct parts (NGS_QC ... CNV) are one
+	 * simple text field each.
+	 */
+	NGS_BERICHT("ngs-bericht", "NGS-Bericht", "NGS_Bericht",
+			List.of(date("erstellungsdatum", "Erstellungsdatum"), longText("ngsQc", "NGS-QC"),
+					longText("ngsMetadaten", "NGS-Metadaten"),
+					longText("tmb", "TMB"),
+					longText("hrdScore", "HRD-Score"),
+					longText("brcaness", "BRCAness"),
+					longText("msi", "MSI"),
+					longText("einfacheVariante", "Einfache Variante"),
+					longText("rnaSeq", "RNA-Seq"),
+					longText("rnaFusion", "RNA-Fusion"),
+					longText("dnaFusion", "DNA-Fusion"),
+					longText("ploidie", "Ploidie"),
+					longText("cnv", "Copy-Number-Variante (CNV)")),
 			List.of(of("NGS_QC"),
 					of("NGS_Metadaten", of("Sequenzierkit"), of("Library_Praeperationskit"), of("Sequenziergeraet")),
 					of("TMB"), of("HRD_Score"), of("BRCAness"), of("MSI"),
@@ -137,7 +153,7 @@ public enum EpisodePartType {
 		return fields.stream().filter(f -> f.key().equals(key)).findFirst();
 	}
 
-	/** MTB-125: whether entries of this part are in the FHIR export (Einwilligung, ECOG, Probe). */
+	/** MTB-125: whether entries of this part are in the FHIR export (Einwilligung, ECOG, Probe; MTB-129: NGS-Bericht). */
 	public boolean isExported() {
 		return getFhirProfile() != null;
 	}
@@ -148,6 +164,7 @@ public enum EpisodePartType {
 			case EINWILLIGUNG -> "mii-pr-mtb-consent-given";
 			case ECOG -> "mii-pr-onko-allgemeiner-leistungszustand-ecog";
 			case PROBE -> "mii-pr-onko-specimen + mii-pr-mtb-tumorzellgehalt";
+			case NGS_BERICHT -> "mii-pr-mtb-ngs-bericht";
 			default -> null;
 		};
 	}

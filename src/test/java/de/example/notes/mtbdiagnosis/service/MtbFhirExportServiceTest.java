@@ -215,6 +215,30 @@ class MtbFhirExportServiceTest {
 			.isEqualTo(bundle.getEntry().stream().map(e -> e.getFullUrl()).toList());
 	}
 
+	/** MTB-129: the NGS-Berichte of the episode are in the diagnosis and the Tumorboard export, with stable ids. */
+	@Test
+	void exportsTheEpisodesNgsBerichte() {
+		Long pk = service.create(TestData.fullPatient("P-129"), TestData.fullDiagnosis("x"),
+				new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
+		Long episode = episodes.episodeOfPatient("P-129");
+		episodes.saveParts(episode, EpisodePartType.NGS_BERICHT, List.of(
+				new EpisodePartRow(null, Map.of("erstellungsdatum", "2026-05-20", "tmb", "5.1 Mut/Mb", "msi", "MSS")),
+				new EpisodePartRow(null, Map.of("rnaFusion", "keine"))));
+
+		Bundle bundle = fhirContext.newXmlParser()
+			.parseResource(Bundle.class, new String(export.exportEpisodeXml(episode).content(), StandardCharsets.UTF_8));
+
+		assertThat(bundle.getEntry()).extracting(e -> e.getResource().fhirType())
+			.containsExactly("Patient", "Condition", "DiagnosticReport", "Observation", "DiagnosticReport",
+					"Observation");
+		List<String> urls = bundle.getEntry().stream().map(e -> e.getFullUrl()).toList();
+		assertThat(urls).doesNotHaveDuplicates()
+			.isEqualTo(export.toBundle(pk).getEntry().stream().map(e -> e.getFullUrl()).toList());
+		var report = resource(bundle, MiiMtbRelease.NGS_BERICHT_PROFILE, org.hl7.fhir.r4.model.DiagnosticReport.class);
+		assertThat(report.getSubject().getReference()).isEqualTo(urls.get(0));
+		assertThat(report.getResult()).extracting(r -> r.getReference()).containsExactly(urls.get(3));
+	}
+
 	private static <T> T resource(Bundle bundle, String profile, Class<T> type) {
 		return bundle.getEntry().stream().map(e -> e.getResource())
 			.filter(r -> r.getMeta().hasProfile(profile))

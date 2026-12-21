@@ -23,6 +23,7 @@ import de.example.notes.mtbdiagnosis.domain.CodingValue;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Ecog;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Einwilligung;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.EpisodeOfCare;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsBericht;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Probe;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 
@@ -38,6 +39,7 @@ import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
  * {@code mii-pr-mtb-tumorzellgehalt}: category laboratory, LOINC 93356-4, value in % (UCUM), method from
  * {@code mii-cs-mtb-bestimmungsmethode-tumorzellgehalt}, specimen = the Probe.</li>
  * </ul>
+ * MTB-129: NGS-Bericht entries are mapped by {@link NgsBerichtFhirMapper}.
  * Entries without the value a profile requires (none, after the form checks) are left out. Resource ids are name-based
  * UUIDs of the entry's key, so a repeated export gives the same ids.
  */
@@ -62,7 +64,13 @@ public class EpisodePartsFhirMapper {
 
 	private static final ZoneId ZONE = ZoneId.systemDefault();
 
-	/** All resources of the episode's Einwilligung, ECOG and Probe entries, as Bundle entries with urn:uuid fullUrls. */
+	private final NgsBerichtFhirMapper ngsBerichtMapper;
+
+	public EpisodePartsFhirMapper(NgsBerichtFhirMapper ngsBerichtMapper) {
+		this.ngsBerichtMapper = ngsBerichtMapper;
+	}
+
+	/** All resources of the episode's Einwilligung, ECOG, Probe and NGS-Bericht entries, as Bundle entries with urn:uuid fullUrls. */
 	public List<Bundle.BundleEntryComponent> entries(EpisodeOfCare episode, String patientReference) {
 		List<Bundle.BundleEntryComponent> entries = new ArrayList<>();
 		for (Einwilligung einwilligung : episode.getEinwilligungen()) {
@@ -81,6 +89,9 @@ public class EpisodePartsFhirMapper {
 			if (probe.getTumorzellgehaltWert() != null && hasCode(probe.getTumorzellgehaltMethode())) {
 				add(entries, tumorzellgehalt(probe, patientReference, "urn:uuid:" + specimen.getIdElement().getIdPart()));
 			}
+		}
+		for (NgsBericht bericht : episode.getNgsBerichte()) {
+			ngsBerichtMapper.resources(bericht, patientReference).forEach(resource -> add(entries, resource));
 		}
 		return entries;
 	}

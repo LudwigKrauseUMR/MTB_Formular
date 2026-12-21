@@ -104,6 +104,11 @@ Tumorboard's contents under Allgemein that have a FHIR mapping: patient, diagnos
 grade), Einwilligung, ECOG and Probe. Vortherapie has no FHIR mapping yet. See
 `docs/decisions/0021-allgemein-editable-diagnoses-and-tumorboard-export.md`.
 
+NGS-Bericht (MTB-129): the form has one simple text field for each class directly below `NGS_Bericht` in the MII MTB
+model (NGS-QC, NGS-Metadaten, TMB, HRD-Score, BRCAness, MSI, Einfache Variante, RNA-Seq, RNA-/DNA-Fusion, Ploidie,
+CNV). NGS-Berichte are in the FHIR export and validation of the diagnosis and the Molekulares Tumorboard as
+DiagnosticReport `mii-pr-mtb-ngs-bericht`. See `docs/decisions/0022-ngs-bericht-simple-texts-and-fhir-export.md`.
+
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares
 Tumorboard **2026.0.1** (profile `mii-pr-mtb-tumorausbreitung`). These DTOs are our own, in
