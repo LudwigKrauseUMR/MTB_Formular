@@ -99,7 +99,7 @@
 		<summary><a th:href="@{/episodes/{pk}/parts/{slug}(pk=${navigation.pk},slug=${type.slug})}"
 					th:classappend="${current == 'part:' + type.slug} ? 'current'">
 			<span th:text="${type.label}">NGS-Bericht</span> <span class="count" th:text="${navigation.count(type)}">0</span></a></summary>
-		<ul th:replace="~{navigation :: modelNodes(${type.subTypes})}"></ul>
+		<ul th:replace="~{navigation :: modelNodes(${type.subTypes}, @{/episodes/{pk}/parts/{slug}(pk=${navigation.pk},slug=${type.slug})})}"></ul>
 	</details>
 </li>
 
@@ -109,13 +109,15 @@
 		<span th:text="${type.label}">ECOG</span> <span class="count" th:text="${navigation.count(type)}">0</span></a>
 </li>
 
-<!--/* Model classes below a part (recursive); no form yet. */-->
-<ul th:fragment="modelNodes(nodes)" class="model-nodes">
+<!--/* Model classes below a part (recursive); MTB-131: those with a section on the part's page link to it, the others have
+	 no form yet. */-->
+<ul th:fragment="modelNodes(nodes, page)" class="model-nodes">
 	<li th:each="node : ${nodes}">
-		<span th:if="${node.children.isEmpty()}" class="no-form" title="No form yet" th:text="${node.name}">TMB</span>
+		<a th:if="${node.anchor != null}" th:href="${page} + '#' + ${node.anchor}" th:text="${node.name}">TMB</a>
+		<span th:if="${node.anchor == null and node.children.isEmpty()}" class="no-form" title="No form yet" th:text="${node.name}">TMB</span>
 		<details th:unless="${node.children.isEmpty()}">
 			<summary class="no-form" title="No form yet" th:text="${node.name}">NGS_Metadaten</summary>
-			<ul th:replace="~{navigation :: modelNodes(${node.children})}"></ul>
+			<ul th:replace="~{navigation :: modelNodes(${node.children}, ${page})}"></ul>
 		</details>
 	</li>
 </ul>

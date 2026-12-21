@@ -78,6 +78,7 @@ class EpisodeServiceTest {
 					case DECIMAL -> "12.5";
 					case COUNT -> "3";
 					case CODE -> "code-" + field.key();
+					case BOOLEAN -> "true";
 				});
 			}
 			episodes.saveParts(pk, type, List.of(new EpisodePartRow(null, values)));

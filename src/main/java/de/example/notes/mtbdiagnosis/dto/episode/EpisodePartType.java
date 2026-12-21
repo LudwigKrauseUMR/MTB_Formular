@@ -19,7 +19,7 @@ import java.util.Optional;
  * that get a simple form (MTB-122), in the model's order. {@code Diagnose} is not listed: it has its own, full form.
  * {@code MTB_Followup} has no owner in the model and belongs to the episode (decision 0014).
  */
-public enum EpisodePartType {
+public enum EpisodePartType implements PartDefinition {
 
 	/** MTB-125: exported as Observation mii-pr-mtb-consent-given (SNOMED yes/no). */
 	EINWILLIGUNG("einwilligung", "Einwilligung", "MTB_Einwilligung",
@@ -65,28 +65,21 @@ public enum EpisodePartType {
 					of("ISH_Befund", of("ISH_Ergebnis")))),
 
 	/**
-	 * MTB-129: exported as DiagnosticReport mii-pr-mtb-ngs-bericht. The model's direct parts (NGS_QC ... CNV) are one
-	 * simple text field each.
+	 * MTB-129: exported as DiagnosticReport mii-pr-mtb-ngs-bericht. MTB-131: NGS_QC, TMB, HRD_Score, BRCAness, MSI,
+	 * RNA_Seq and Ploidie have structured forms ({@link NgsPartType}); the other direct parts are one simple text each.
 	 */
 	NGS_BERICHT("ngs-bericht", "NGS-Bericht", "NGS_Bericht",
-			List.of(date("erstellungsdatum", "Erstellungsdatum"), longText("ngsQc", "NGS-QC"),
-					longText("ngsMetadaten", "NGS-Metadaten"),
-					longText("tmb", "TMB"),
-					longText("hrdScore", "HRD-Score"),
-					longText("brcaness", "BRCAness"),
-					longText("msi", "MSI"),
+			List.of(date("erstellungsdatum", "Erstellungsdatum"), longText("ngsMetadaten", "NGS-Metadaten"),
 					longText("einfacheVariante", "Einfache Variante"),
-					longText("rnaSeq", "RNA-Seq"),
 					longText("rnaFusion", "RNA-Fusion"),
 					longText("dnaFusion", "DNA-Fusion"),
-					longText("ploidie", "Ploidie"),
 					longText("cnv", "Copy-Number-Variante (CNV)")),
-			List.of(of("NGS_QC"),
+			List.of(of(NgsPartType.NGS_QC),
 					of("NGS_Metadaten", of("Sequenzierkit"), of("Library_Praeperationskit"), of("Sequenziergeraet")),
-					of("TMB"), of("HRD_Score"), of("BRCAness"), of("MSI"),
-					of("Einfache_Variante", of("Gen_Kodierung"), of("Positionsbereich")), of("RNA_Seq"),
+					of(NgsPartType.TMB), of(NgsPartType.HRD_SCORE), of(NgsPartType.BRCANESS), of(NgsPartType.MSI),
+					of("Einfache_Variante", of("Gen_Kodierung"), of("Positionsbereich")), of(NgsPartType.RNA_SEQ),
 					of("RNA_Fusion", of("RNA_Fusion_Partner")), of("DNA_Fusion", of("DNA_Fusion_Partner")),
-					of("Ploidie"), of("Copy_Number_Variante", of("Gen_Kodierung"), of("Positionsbereich")))),
+					of(NgsPartType.PLOIDIE), of("Copy_Number_Variante", of("Gen_Kodierung"), of("Positionsbereich")))),
 
 	BESCHLUSS_THERAPIEPLAN("beschluss-therapieplan", "MTB-Beschluss / Therapieplan", "MTB_Beschluss_Therapieplan",
 			List.of(date("erstellungsdatum", "Erstellungsdatum"), longText("protokollauszug", "Protokollauszug"),
@@ -143,14 +136,9 @@ public enum EpisodePartType {
 		return fields;
 	}
 
-	/** The model's classes below this part; they have no form yet. */
+	/** The model's classes below this part; those with a section on this part's page have an anchor. */
 	public List<ModelNode> getSubTypes() {
 		return subTypes;
-	}
-
-	/** MTB-125: the field with {@code key}, if this part has one. */
-	public Optional<PartField> field(String key) {
-		return fields.stream().filter(f -> f.key().equals(key)).findFirst();
 	}
 
 	/** MTB-125: whether entries of this part are in the FHIR export (Einwilligung, ECOG, Probe; MTB-129: NGS-Bericht). */

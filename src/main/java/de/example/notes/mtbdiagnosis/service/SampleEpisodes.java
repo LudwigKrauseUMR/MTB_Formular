@@ -9,17 +9,20 @@ import java.util.Map;
 
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
+import de.example.notes.mtbdiagnosis.dto.episode.NgsPartType;
 
 /**
  * MTB-122: example episode data for the sample cases of {@link SampleData} (fictitious): Anmeldedatum and entries for
  * every first-degree part, entered as the strings of the simple forms. Codes are plain codes (MV64e style), not
  * checked against MII value sets yet. MTB-125: Einwilligung (SNOMED yes/no), ECOG (with its score) and Probe
- * (Tumorzellgehalt in %, method code) are valid for their FHIR profiles. MTB-129/MTB-130: NGS-Bericht with a simple text
- * for each of its direct parts.
+ * (Tumorzellgehalt in %, method code) are valid for their FHIR profiles. MTB-131: NGS-Bericht with
+ * structured parts, whose Bemerkung is the simple text of the earlier versions, so {@link SampleData} recognises them.
  */
 final class SampleEpisodes {
 
-	record SampleEpisode(LocalDate anmeldedatum, Map<EpisodePartType, List<EpisodePartRow>> parts) {
+	/** {@code ngsParts}: the structured parts of the NGS-Berichte (MTB-131), in the order of the NGS_BERICHT rows. */
+	record SampleEpisode(LocalDate anmeldedatum, Map<EpisodePartType, List<EpisodePartRow>> parts,
+			List<Map<NgsPartType, List<EpisodePartRow>>> ngsParts) {
 	}
 
 	private SampleEpisodes() {
@@ -43,18 +46,25 @@ final class SampleEpisodes {
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "MGMT-Methylierung")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-09-30",
-					"ngsQc", "Paired-end, Read-Länge 150 bp",
 					"ngsMetadaten", "Panel-Sequenzierung, Referenzgenom GRCh38",
-					"tmb", "3.2 Mut/Mb, niedrig",
-					"hrdScore", "12, niedrig",
-					"brcaness", "nicht nachgewiesen",
-					"msi", "MSS",
 					"einfacheVariante", "TERT c.-124C>T",
-					"rnaSeq", "EGFR überexprimiert",
 					"rnaFusion", "keine nachgewiesen",
 					"dnaFusion", "keine nachgewiesen",
-					"ploidie", "2.1",
 					"cnv", "EGFR-Amplifikation; CDKN2A/B-Deletion")
+			.ngs(NgsPartType.NGS_QC, "sequencingReadType", "Paired-end", "readLaenge", "150",
+					"lueckenstatistik", "0.8", "leseTiefe", "900", "abdeckung", "98.5",
+					"beschreibung", "Paired-end, Read-Länge 150 bp")
+			.ngs(NgsPartType.TMB, "wert", "3.2", "interpretation", "L", "bemerkung", "3.2 Mut/Mb, niedrig")
+			.ngs(NgsPartType.HRD_SCORE, "wert", "12", "interpretation", "L", "loh", "5", "tai", "3", "lst", "4",
+					"bemerkung", "12, niedrig")
+			.ngs(NgsPartType.BRCANESS, "wert", "0.05", "interpretation", "L", "bemerkung", "nicht nachgewiesen")
+			.ngs(NgsPartType.MSI, "wert", "1.2", "interpretation", "LA14122-8", "methode", "bioinformatic",
+					"bemerkung", "MSS")
+			.ngs(NgsPartType.RNA_SEQ, "gen", "EGFR", "ensemblId", "ENSG00000146648", "entrezId", "1956",
+					"transcriptId", "ENST00000275493", "variantenId", "RNA-GBM-1", "transcriptsPerMillion", "412.7",
+					"tissueCorrectedExpression", "true", "rawCounts", "18450", "librarySize", "32000000",
+					"cohortRanking", "2", "bemerkung", "EGFR überexprimiert")
+			.ngs(NgsPartType.PLOIDIE, "kopienanzahl", "2.1", "interpretation", "L", "bemerkung", "2.1")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-10-08", "protokollauszug",
 					"Rezidiv eines IDH-Wildtyp-Glioblastoms; keine zielgerichtete Option, Studieneinschluss prüfen.",
 					"statusBegruendung", "Keine Therapieempfehlung mit ausreichender Evidenz.")
@@ -71,31 +81,40 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "bioinformatic", "tumorzellgehaltWert", "38")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-20",
-					"ngsQc", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 850x",
 					"ngsMetadaten", "Panel-Sequenzierung (DNA), Referenzgenom GRCh38",
-					"tmb", "5.1 Mut/Mb, niedrig",
-					"hrdScore", "9, niedrig",
-					"brcaness", "nicht nachgewiesen",
-					"msi", "MSS",
 					"einfacheVariante", "EGFR Exon-19-Deletion p.E746_A750del",
-					"rnaSeq", "nicht bestimmt (DNA-Panel)",
 					"rnaFusion", "nicht bestimmt (DNA-Panel)",
 					"dnaFusion", "keine nachgewiesen",
-					"ploidie", "2.3",
 					"cnv", "EGFR-Amplifikation")
+			.ngs(NgsPartType.NGS_QC, "sequencingReadType", "Paired-end", "readLaenge", "150",
+					"lueckenstatistik", "0.8", "leseTiefe", "850", "abdeckung", "99.1",
+					"beschreibung", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 850x")
+			.ngs(NgsPartType.TMB, "wert", "5.1", "interpretation", "L", "bemerkung", "5.1 Mut/Mb, niedrig")
+			.ngs(NgsPartType.HRD_SCORE, "wert", "9", "interpretation", "L", "loh", "4", "tai", "2", "lst", "3",
+					"bemerkung", "9, niedrig")
+			.ngs(NgsPartType.BRCANESS, "wert", "0.04", "interpretation", "L", "bemerkung", "nicht nachgewiesen")
+			.ngs(NgsPartType.MSI, "wert", "0.9", "interpretation", "LA14122-8", "methode", "bioinformatic",
+					"bemerkung", "MSS")
+			.ngs(NgsPartType.RNA_SEQ, "bemerkung", "nicht bestimmt (DNA-Panel)")
+			.ngs(NgsPartType.PLOIDIE, "kopienanzahl", "2.3", "interpretation", "I", "bemerkung", "2.3")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-27",
-					"ngsQc", "Paired-end, Read-Länge 100 bp, 25 Mio. Reads",
 					"ngsMetadaten", "RNA-Panel",
-					"tmb", "nicht bestimmt (RNA-Panel)",
-					"hrdScore", "nicht bestimmt (RNA-Panel)",
-					"brcaness", "nicht bestimmt (RNA-Panel)",
-					"msi", "nicht bestimmt (RNA-Panel)",
 					"einfacheVariante", "EGFR Exon-19-Deletion auf RNA-Ebene bestätigt",
-					"rnaSeq", "EGFR überexprimiert",
 					"rnaFusion", "keine ALK-, ROS1- oder RET-Fusion nachgewiesen",
 					"dnaFusion", "nicht bestimmt (RNA-Panel)",
-					"ploidie", "nicht bestimmt (RNA-Panel)",
 					"cnv", "nicht bestimmt (RNA-Panel)")
+			.ngs(NgsPartType.NGS_QC, "sequencingReadType", "Paired-end", "readLaenge", "100",
+					"lueckenstatistik", "0.8", "leseTiefe", "120", "abdeckung", "96.4",
+					"beschreibung", "Paired-end, Read-Länge 100 bp, 25 Mio. Reads")
+			.ngs(NgsPartType.TMB, "bemerkung", "nicht bestimmt (RNA-Panel)")
+			.ngs(NgsPartType.HRD_SCORE, "bemerkung", "nicht bestimmt (RNA-Panel)")
+			.ngs(NgsPartType.BRCANESS, "bemerkung", "nicht bestimmt (RNA-Panel)")
+			.ngs(NgsPartType.MSI, "bemerkung", "nicht bestimmt (RNA-Panel)")
+			.ngs(NgsPartType.RNA_SEQ, "gen", "EGFR", "ensemblId", "ENSG00000146648", "entrezId", "1956",
+					"transcriptId", "ENST00000275493", "variantenId", "RNA-NSCLC-1",
+					"transcriptsPerMillion", "268.3", "tissueCorrectedExpression", "true", "rawCounts", "9720",
+					"librarySize", "25000000", "cohortRanking", "8", "bemerkung", "EGFR überexprimiert")
+			.ngs(NgsPartType.PLOIDIE, "bemerkung", "nicht bestimmt (RNA-Panel)")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-06-03", "protokollauszug",
 					"EGFR Exon-19-Deletion nachgewiesen; Empfehlung Osimertinib.", "statusBegruendung",
 					"Therapieempfehlung ausgesprochen.")
@@ -111,18 +130,25 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "60")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-04-01",
-					"ngsQc", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 720x",
 					"ngsMetadaten", "Panel-Sequenzierung (DNA und RNA), Referenzgenom GRCh38",
-					"tmb", "4.4 Mut/Mb, niedrig",
-					"hrdScore", "7, niedrig",
-					"brcaness", "nicht nachgewiesen",
-					"msi", "MSS",
 					"einfacheVariante", "BRAF p.V600E",
-					"rnaSeq", "keine auffällige Überexpression",
 					"rnaFusion", "keine nachgewiesen",
 					"dnaFusion", "keine nachgewiesen",
-					"ploidie", "2.0",
 					"cnv", "keine relevante Kopienzahlveränderung")
+			.ngs(NgsPartType.NGS_QC, "sequencingReadType", "Paired-end", "readLaenge", "150",
+					"lueckenstatistik", "0.8", "leseTiefe", "720", "abdeckung", "97.8",
+					"beschreibung", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 720x")
+			.ngs(NgsPartType.TMB, "wert", "4.4", "interpretation", "L", "bemerkung", "4.4 Mut/Mb, niedrig")
+			.ngs(NgsPartType.HRD_SCORE, "wert", "7", "interpretation", "L", "loh", "3", "tai", "2", "lst", "2",
+					"bemerkung", "7, niedrig")
+			.ngs(NgsPartType.BRCANESS, "wert", "0.03", "interpretation", "L", "bemerkung", "nicht nachgewiesen")
+			.ngs(NgsPartType.MSI, "wert", "1.5", "interpretation", "LA14122-8", "methode", "bioinformatic",
+					"bemerkung", "MSS")
+			.ngs(NgsPartType.RNA_SEQ, "gen", "BRAF", "ensemblId", "ENSG00000157764", "entrezId", "673",
+					"variantenId", "RNA-CRC-1", "transcriptsPerMillion", "14.6",
+					"tissueCorrectedExpression", "false", "rawCounts", "1310", "librarySize", "28000000",
+					"cohortRanking", "54", "bemerkung", "keine auffällige Überexpression")
+			.ngs(NgsPartType.PLOIDIE, "kopienanzahl", "2", "interpretation", "L", "bemerkung", "2.0")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-04-09", "protokollauszug",
 					"BRAF V600E, MSS; Empfehlung Encorafenib + Cetuximab.", "statusBegruendung",
 					"Therapieempfehlung ausgesprochen.")
@@ -141,18 +167,25 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "80")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2025-11-28",
-					"ngsQc", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 780x",
 					"ngsMetadaten", "Panel-Sequenzierung (DNA und RNA), Referenzgenom GRCh38",
-					"tmb", "2.8 Mut/Mb, niedrig",
-					"hrdScore", "18, niedrig",
-					"brcaness", "nicht nachgewiesen",
-					"msi", "MSS",
 					"einfacheVariante", "PIK3CA p.H1047R",
-					"rnaSeq", "ESR1 überexprimiert",
 					"rnaFusion", "keine nachgewiesen",
 					"dnaFusion", "keine nachgewiesen",
-					"ploidie", "2.6",
 					"cnv", "CCND1-Amplifikation")
+			.ngs(NgsPartType.NGS_QC, "sequencingReadType", "Paired-end", "readLaenge", "150",
+					"lueckenstatistik", "0.8", "leseTiefe", "780", "abdeckung", "98.2",
+					"beschreibung", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 780x")
+			.ngs(NgsPartType.TMB, "wert", "2.8", "interpretation", "L", "bemerkung", "2.8 Mut/Mb, niedrig")
+			.ngs(NgsPartType.HRD_SCORE, "wert", "18", "interpretation", "L", "loh", "7", "tai", "5", "lst", "6",
+					"bemerkung", "18, niedrig")
+			.ngs(NgsPartType.BRCANESS, "wert", "0.11", "interpretation", "L", "bemerkung", "nicht nachgewiesen")
+			.ngs(NgsPartType.MSI, "wert", "1.1", "interpretation", "LA14122-8", "methode", "bioinformatic",
+					"bemerkung", "MSS")
+			.ngs(NgsPartType.RNA_SEQ, "gen", "ESR1", "ensemblId", "ENSG00000091831", "entrezId", "2099",
+					"variantenId", "RNA-BC-1", "transcriptsPerMillion", "187.9", "tissueCorrectedExpression", "true",
+					"rawCounts", "11240", "librarySize", "30000000", "cohortRanking", "6",
+					"bemerkung", "ESR1 überexprimiert")
+			.ngs(NgsPartType.PLOIDIE, "kopienanzahl", "2.6", "interpretation", "I", "bemerkung", "2.6")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2025-12-04", "protokollauszug",
 					"PIK3CA H1047R; Empfehlung Alpelisib + Fulvestrant.", "statusBegruendung",
 					"Therapieempfehlung ausgesprochen.")
@@ -168,22 +201,37 @@ final class SampleEpisodes {
 
 		private final Map<EpisodePartType, List<EpisodePartRow>> parts = new EnumMap<>(EpisodePartType.class);
 
+		private final List<Map<NgsPartType, List<EpisodePartRow>>> ngsParts = new ArrayList<>();
+
 		Builder(LocalDate anmeldedatum) {
 			this.anmeldedatum = anmeldedatum;
 		}
 
 		/** One entry: alternating field keys and values. */
 		Builder add(EpisodePartType type, String... keysAndValues) {
+			parts.computeIfAbsent(type, t -> new ArrayList<>()).add(row(keysAndValues));
+			if (type == EpisodePartType.NGS_BERICHT) {
+				ngsParts.add(new EnumMap<>(NgsPartType.class));
+			}
+			return this;
+		}
+
+		/** One entry of a structured part of the NGS-Bericht added last. */
+		Builder ngs(NgsPartType type, String... keysAndValues) {
+			ngsParts.get(ngsParts.size() - 1).computeIfAbsent(type, t -> new ArrayList<>()).add(row(keysAndValues));
+			return this;
+		}
+
+		private static EpisodePartRow row(String... keysAndValues) {
 			Map<String, String> values = new LinkedHashMap<>();
 			for (int i = 0; i < keysAndValues.length; i += 2) {
 				values.put(keysAndValues[i], keysAndValues[i + 1]);
 			}
-			parts.computeIfAbsent(type, t -> new ArrayList<>()).add(new EpisodePartRow(null, values));
-			return this;
+			return new EpisodePartRow(null, values);
 		}
 
 		SampleEpisode build() {
-			return new SampleEpisode(anmeldedatum, parts);
+			return new SampleEpisode(anmeldedatum, parts, ngsParts);
 		}
 	}
 }

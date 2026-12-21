@@ -206,3 +206,9 @@ main.with-toc { grid-template-columns: 250px minmax(0, 1fr); }
 .allgemein [id] { scroll-margin-top: 1rem; }
 .allgemein-diagnosis { border-left: 3px solid var(--accent); padding-left: .75rem; margin-bottom: 1.5rem; }
 .allgemein-diagnosis h3 { margin: 0; }
+
+/* MTB-131: structured parts of an NGS-Bericht. */
+.ngs-bericht [id] { scroll-margin-top: 1rem; }
+.ngs-bericht .part-entry h3 { margin: 0 0 .75rem; }
+.ngs-bericht .ngs-entry h4 { margin: 0; }
+.ngs-bericht .form-actions { margin: 1rem 0 0; }

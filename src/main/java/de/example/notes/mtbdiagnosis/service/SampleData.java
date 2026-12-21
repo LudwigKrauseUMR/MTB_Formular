@@ -21,6 +21,8 @@ import org.springframework.stereotype.Component;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
+import de.example.notes.mtbdiagnosis.dto.episode.NgsBerichtParts;
+import de.example.notes.mtbdiagnosis.dto.episode.NgsPartType;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiDiagnoseTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
@@ -81,12 +83,15 @@ public class SampleData implements ApplicationRunner {
 
 	private final EpisodeService episodes;
 
+	private final NgsBerichtService ngsBerichte;
+
 	private final boolean enabled;
 
-	public SampleData(MtbDiagnosisService service, EpisodeService episodes,
+	public SampleData(MtbDiagnosisService service, EpisodeService episodes, NgsBerichtService ngsBerichte,
 			@Value("${mtb.sample-data.enabled:true}") boolean enabled) {
 		this.service = service;
 		this.episodes = episodes;
+		this.ngsBerichte = ngsBerichte;
 		this.enabled = enabled;
 	}
 
@@ -107,7 +112,7 @@ public class SampleData implements ApplicationRunner {
 			}
 			int completed = completeNgsBerichte();
 			if (completed > 0) {
-				log.info("Added example texts to {} sample NGS-Bericht(e)", completed);
+				log.info("Added example values to {} sample NGS-Bericht(e)", completed);
 			}
 		}
 	}
@@ -139,6 +144,12 @@ public class SampleData implements ApplicationRunner {
 				episodes.update(episode,
 						new EpisodeForm(sample.getKey(), sample.getValue().anmeldedatum()));
 				sample.getValue().parts().forEach((type, rows) -> episodes.saveParts(episode, type, rows));
+				List<NgsBerichtParts> stored = ngsBerichte.getAll(episode);
+				for (int i = 0; i < stored.size(); i++) {
+					Long bericht = stored.get(i).pk();
+					sample.getValue().ngsParts().get(i)
+						.forEach((type, rows) -> ngsBerichte.saveParts(episode, bericht, type, rows));
+				}
 				filled++;
 			}
 		}
@@ -174,10 +185,10 @@ public class SampleData implements ApplicationRunner {
 	}
 
 	/**
-	 * MTB-130: gives the NGS-Berichte of sample patients stored by an earlier version (without or with only some
-	 * texts) the missing example texts. Only an NGS-Bericht that still is the example is filled: same
-	 * Erstellungsdatum and no text that differs from it; edited ones and other patients are left alone. Returns how
-	 * many NGS-Berichte were filled.
+	 * MTB-130/MTB-131: gives the NGS-Berichte of sample patients stored by an earlier version (without, or with only
+	 * simple texts) the missing example values. Only an NGS-Bericht that still is the example is completed: same
+	 * Erstellungsdatum and no value that differs from it, in its own fields and in its structured parts; edited ones
+	 * and other patients are left alone. Returns how many NGS-Berichte were completed.
 	 */
 	public int completeNgsBerichte() {
 		int completed = 0;
@@ -186,41 +197,62 @@ public class SampleData implements ApplicationRunner {
 				continue;
 			}
 			Long episode = episodes.episodeOfPatient(sample.getKey());
-			List<EpisodePartRow> stored = episodes.getParts(episode, EpisodePartType.NGS_BERICHT);
 			List<EpisodePartRow> examples = sample.getValue().parts().getOrDefault(EpisodePartType.NGS_BERICHT, List.of());
-			int filled = 0;
-			for (EpisodePartRow row : stored) {
-				for (EpisodePartRow example : examples) {
-					if (isIncompleteExample(row.getValues(), example.getValues())) {
-						row.setValues(new LinkedHashMap<>(example.getValues()));
-						filled++;
+			List<EpisodePartRow> rows = episodes.getParts(episode, EpisodePartType.NGS_BERICHT);
+			for (NgsBerichtParts stored : ngsBerichte.getAll(episode)) {
+				EpisodePartRow row = rows.stream().filter(r -> stored.pk().equals(r.getPk())).findFirst().orElseThrow();
+				for (int i = 0; i < examples.size(); i++) {
+					Map<NgsPartType, List<EpisodePartRow>> parts = sample.getValue().ngsParts().get(i);
+					Map<String, String> example = examples.get(i).getValues();
+					if (example.get("erstellungsdatum").equals(row.getValues().get("erstellungsdatum"))
+							&& isPartOf(row, examples.get(i)) && isPartOf(stored.parts(), parts)) {
+						if (complete(episode, stored, parts, row, examples.get(i), rows)) {
+							completed++;
+						}
 						break;
 					}
 				}
-			}
-			if (filled > 0) {
-				episodes.saveParts(episode, EpisodePartType.NGS_BERICHT, stored);
-				completed += filled;
 			}
 		}
 		return completed;
 	}
 
-	private static boolean isIncompleteExample(Map<String, String> stored, Map<String, String> example) {
-		if (!example.get("erstellungsdatum").equals(stored.get("erstellungsdatum"))) {
-			return false;
+	/** Stores the missing example values of one NGS-Bericht; returns whether there were any. */
+	private boolean complete(Long episode, NgsBerichtParts stored, Map<NgsPartType, List<EpisodePartRow>> parts,
+			EpisodePartRow row, EpisodePartRow example, List<EpisodePartRow> rows) {
+		boolean changed = false;
+		if (!isPartOf(example, row)) {
+			row.setValues(new LinkedHashMap<>(example.getValues()));
+			episodes.saveParts(episode, EpisodePartType.NGS_BERICHT, rows);
+			changed = true;
 		}
-		boolean incomplete = false;
-		for (Map.Entry<String, String> field : example.entrySet()) {
-			String value = stored.get(field.getKey());
-			if (value == null || value.isBlank()) {
-				incomplete = true;
-			}
-			else if (!value.equals(field.getValue())) {
-				return false;
+		for (Map.Entry<NgsPartType, List<EpisodePartRow>> part : parts.entrySet()) {
+			List<EpisodePartRow> storedRows = stored.parts().get(part.getKey());
+			if (storedRows.isEmpty() || !isPartOf(part.getValue().get(0), storedRows.get(0))) {
+				ngsBerichte.saveParts(episode, stored.pk(), part.getKey(), part.getValue());
+				changed = true;
 			}
 		}
-		return incomplete;
+		return changed;
+	}
+
+	/** Whether every stored structured entry only holds values of the example. */
+	private static boolean isPartOf(Map<NgsPartType, List<EpisodePartRow>> stored,
+			Map<NgsPartType, List<EpisodePartRow>> example) {
+		return stored.entrySet().stream().allMatch(part -> {
+			List<EpisodePartRow> rows = part.getValue();
+			List<EpisodePartRow> exampleRows = example.getOrDefault(part.getKey(), List.of());
+			return rows.isEmpty() || rows.size() == 1 && !exampleRows.isEmpty() && isPartOf(rows.get(0), exampleRows.get(0));
+		});
+	}
+
+	/** Whether every value of {@code row} is the same in {@code other}. */
+	private static boolean isPartOf(EpisodePartRow row, EpisodePartRow other) {
+		return row.getValues()
+			.entrySet()
+			.stream()
+			.filter(field -> field.getValue() != null && !field.getValue().isBlank())
+			.allMatch(field -> field.getValue().equals(other.getValues().get(field.getKey())));
 	}
 
 	/** The sample cases, built fresh on every call (the DTOs are mutable). */

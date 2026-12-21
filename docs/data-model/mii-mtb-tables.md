@@ -78,22 +78,25 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_ish_ergebnis` | `interpretation` | ISH_Ergebnis | Interpration | Zeichenkette | VARCHAR(4000) |
 | `mtb_ish_ergebnis` | `ish_befund_pk` | ISH_Ergebnis | (aggregation) |  | BIGINT FK |
 | `mtb_ngs_bericht` | `erstellungsdatum` | NGS_Bericht | Erstellungsdatum | Datum | DATE |
-| `mtb_ngs_bericht` | `ngs_qc` | NGS_Bericht | NGS_QC | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `ngs_qc` | NGS_Bericht | NGS_QC | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `ngs_metadaten` | NGS_Bericht | NGS_Metadaten | simple text for the class (MTB-129) | VARCHAR(4000) |
-| `mtb_ngs_bericht` | `tmb` | NGS_Bericht | TMB | simple text for the class (MTB-129) | VARCHAR(4000) |
-| `mtb_ngs_bericht` | `hrd_score` | NGS_Bericht | HRD_Score | simple text for the class (MTB-129) | VARCHAR(4000) |
-| `mtb_ngs_bericht` | `brcaness` | NGS_Bericht | BRCAness | simple text for the class (MTB-129) | VARCHAR(4000) |
-| `mtb_ngs_bericht` | `msi` | NGS_Bericht | MSI | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `tmb` | NGS_Bericht | TMB | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `hrd_score` | NGS_Bericht | HRD_Score | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `brcaness` | NGS_Bericht | BRCAness | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `msi` | NGS_Bericht | MSI | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `einfache_variante` | NGS_Bericht | Einfache_Variante | simple text for the class (MTB-129) | VARCHAR(4000) |
-| `mtb_ngs_bericht` | `rna_seq` | NGS_Bericht | RNA_Seq | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `rna_seq` | NGS_Bericht | RNA_Seq | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `rna_fusion` | NGS_Bericht | RNA_Fusion | simple text for the class (MTB-129) | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `dna_fusion` | NGS_Bericht | DNA_Fusion | simple text for the class (MTB-129) | VARCHAR(4000) |
-| `mtb_ngs_bericht` | `ploidie` | NGS_Bericht | Ploidie | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `ploidie` | NGS_Bericht | Ploidie | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `cnv` | NGS_Bericht | CNV | simple text for the class (MTB-129) | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `episode_of_care_pk` | NGS_Bericht | (aggregation) |  | BIGINT FK |
 | `mtb_ngs_qc` | `sequencing_read_type` | NGS_QC | Sequencing_Read_Type | Zeichenkette | VARCHAR(255) |
 | `mtb_ngs_qc` | `lueckenstatistik` | NGS_QC | Lueckenstatistik | Dezimalzahl | NUMERIC(19,6) |
 | `mtb_ngs_qc` | `read_laenge` | NGS_QC | Read_Laenge | Zähler | BIGINT |
+| `mtb_ngs_qc` | `lese_tiefe` | NGS_QC | (MII profile: read-depth) | Dezimalzahl (MTB-131) | NUMERIC(19,6) |
+| `mtb_ngs_qc` | `abdeckung` | NGS_QC | (MII profile: sequencing-coverage) | Dezimalzahl, % (MTB-131) | NUMERIC(19,6) |
+| `mtb_ngs_qc` | `beschreibung` | NGS_QC | (MII profile: metrics-description) | Zeichenkette (MTB-131) | VARCHAR(4000) |
 | `mtb_ngs_qc` | `ngs_bericht_pk` | NGS_QC | (aggregation) |  | BIGINT FK |
 | `mtb_ngs_metadaten` | `fragmentierung` | NGS_Metadaten | Fragmentierung | Zeichenkette | VARCHAR(255) |
 | `mtb_ngs_metadaten` | `art_sequenzierung_{code,display,system,version}` | NGS_Metadaten | Art_Sequenzierung | Kode | 4 × VARCHAR(255) |
@@ -113,15 +116,21 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_sequenziergeraet` | `ngs_metadaten_pk` | Sequenziergeraet | (aggregation) |  | BIGINT FK |
 | `mtb_tmb` | `wert` | TMB | Wert | Dezimalzahl | NUMERIC(19,6) |
 | `mtb_tmb` | `interpretation` | TMB | Interpretation | Zeichenkette | VARCHAR(4000) |
+| `mtb_tmb` | `bemerkung` | TMB | (FHIR note) | Zeichenkette (MTB-131) | VARCHAR(4000) |
 | `mtb_tmb` | `ngs_bericht_pk` | TMB | (aggregation) |  | BIGINT FK |
 | `mtb_hrd_score` | `wert` | HRD_Score | Wert | Dezimalzahl | NUMERIC(19,6) |
 | `mtb_hrd_score` | `interpretation` | HRD_Score | Interpretation | Zeichenkette | VARCHAR(4000) |
+| `mtb_hrd_score` | `loh`, `tai`, `lst` | HRD_Score | (MII profile: components) | Zähler (MTB-131) | 3 × BIGINT |
+| `mtb_hrd_score` | `bemerkung` | HRD_Score | (FHIR note) | Zeichenkette (MTB-131) | VARCHAR(4000) |
 | `mtb_hrd_score` | `ngs_bericht_pk` | HRD_Score | (aggregation) |  | BIGINT FK |
 | `mtb_brcaness` | `wert` | BRCAness | Wert | Dezimalzahl | NUMERIC(19,6) |
 | `mtb_brcaness` | `interpretation` | BRCAness | Interpretation | Zeichenkette | VARCHAR(4000) |
+| `mtb_brcaness` | `bemerkung` | BRCAness | (FHIR note) | Zeichenkette (MTB-131) | VARCHAR(4000) |
 | `mtb_brcaness` | `ngs_bericht_pk` | BRCAness | (aggregation) |  | BIGINT FK |
 | `mtb_msi` | `wert` | MSI | Wert | Dezimalzahl | NUMERIC(19,6) |
 | `mtb_msi` | `interpretation` | MSI | Interpretation | Zeichenkette | VARCHAR(4000) |
+| `mtb_msi` | `methode` | MSI | (MII profile: method) | Kode (MTB-131) | VARCHAR(255) |
+| `mtb_msi` | `bemerkung` | MSI | (FHIR note) | Zeichenkette (MTB-131) | VARCHAR(4000) |
 | `mtb_msi` | `ngs_bericht_pk` | MSI | (aggregation) |  | BIGINT FK |
 | `mtb_einfache_variante` | `interpretation` | Einfache_Variante | Interpretation | Zeichenkette | VARCHAR(4000) |
 | `mtb_einfache_variante` | `ngs_bericht_pk` | Einfache_Variante | (aggregation) |  | BIGINT FK |
@@ -145,6 +154,7 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_rna_seq` | `ensembl_id` | RNA_Seq | Ensemble_ID | Zeichenkette | VARCHAR(255) |
 | `mtb_rna_seq` | `entrez_id` | RNA_Seq | Entrez_ID | Zeichenkette | VARCHAR(255) |
 | `mtb_rna_seq` | `varianten_id` | RNA_Seq | Varianten_ID | Zeichenkette | VARCHAR(255) |
+| `mtb_rna_seq` | `bemerkung` | RNA_Seq | (FHIR note) | Zeichenkette (MTB-131) | VARCHAR(4000) |
 | `mtb_rna_seq` | `ngs_bericht_pk` | RNA_Seq | (aggregation) |  | BIGINT FK |
 | `mtb_rna_fusion` | `number_reported_reads` | RNA_Fusion | Number_Reported_Reads | Zähler | BIGINT |
 | `mtb_rna_fusion` | `cosmic_id` | RNA_Fusion | COSMIC_ID | Zeichenkette | VARCHAR(255) |
@@ -168,7 +178,9 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_dna_fusion_partner` | `position` | DNA_Fusion_Partner | Fusion_Partner_Position | Zähler | BIGINT |
 | `mtb_dna_fusion_partner` | `gen` | DNA_Fusion_Partner | Fusion_Partner_Gen | Zähler | VARCHAR(255) |
 | `mtb_dna_fusion_partner` | `dna_fusion_pk` | DNA_Fusion_Partner | (aggregation) |  | BIGINT FK |
-| `mtb_ploidie` | `kopienanzahl` | Ploidie | Kopienanzahl | Zähler | BIGINT |
+| `mtb_ploidie` | `kopienanzahl_wert` | Ploidie | Kopienanzahl | Zähler, as Dezimalzahl (MTB-131) | NUMERIC(19,6) |
+| `mtb_ploidie` | `interpretation` | Ploidie | (MII profile: interpretation) | Kode (MTB-131) | VARCHAR(255) |
+| `mtb_ploidie` | `bemerkung` | Ploidie | (FHIR note) | Zeichenkette (MTB-131) | VARCHAR(4000) |
 | `mtb_ploidie` | `ngs_bericht_pk` | Ploidie | (aggregation) |  | BIGINT FK |
 | `mtb_copy_number_variante` | `copy_number_neutral_loh` | Copy_Number_Variante | Copy_Number_Neutral_LoH | Zeichenkette | VARCHAR(255) |
 | `mtb_copy_number_variante` | `type` | Copy_Number_Variante | Type | Zeichenkette | VARCHAR(255) |

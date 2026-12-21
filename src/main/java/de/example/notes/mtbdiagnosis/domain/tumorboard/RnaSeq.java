@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 
 /**
  * Table {@code mtb_rna_seq}: class {@code RNA_Seq} of the MII MTB logical model (MTB-121). All columns are
- * optional; nothing writes them yet.
+ * optional. MTB-131: entered in the NGS-Bericht form and exported to FHIR.
  */
 @Entity
 @Table(name = "mtb_rna_seq")
@@ -67,6 +67,10 @@ public class RnaSeq {
 	/** Model: Varianten_ID: Zeichenkette. */
 	@Column(name = "varianten_id")
 	private String variantenId;
+
+	/** MTB-131: free text, exported as note. */
+	@Column(name = "bemerkung", length = 4000)
+	private String bemerkung;
 
 	public Long getPk() {
 		return pk;
@@ -158,5 +162,13 @@ public class RnaSeq {
 
 	public void setVariantenId(String variantenId) {
 		this.variantenId = variantenId;
+	}
+
+	public String getBemerkung() {
+		return bemerkung;
+	}
+
+	public void setBemerkung(String bemerkung) {
+		this.bemerkung = bemerkung;
 	}
 }

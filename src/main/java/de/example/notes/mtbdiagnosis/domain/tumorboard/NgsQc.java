@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 
 /**
  * Table {@code mtb_ngs_qc}: class {@code NGS_QC} of the MII MTB logical model (MTB-121). All columns are
- * optional; nothing writes them yet.
+ * optional. MTB-131: entered in the NGS-Bericht form and exported to FHIR.
  */
 @Entity
 @Table(name = "mtb_ngs_qc")
@@ -39,6 +39,18 @@ public class NgsQc {
 	/** Model: Read_Laenge: Zähler. */
 	@Column(name = "read_laenge")
 	private Long readLaenge;
+
+	/** MTB-131: read-depth of the MII extension mii-ex-mtb-genomic-study-analysis-qc. */
+	@Column(name = "lese_tiefe", precision = 19, scale = 6)
+	private BigDecimal leseTiefe;
+
+	/** MTB-131: sequencing-coverage of the MII extension. */
+	@Column(name = "abdeckung", precision = 19, scale = 6)
+	private BigDecimal abdeckung;
+
+	/** MTB-131: metrics-description of the MII extension. */
+	@Column(name = "beschreibung", length = 4000)
+	private String beschreibung;
 
 	public Long getPk() {
 		return pk;
@@ -74,5 +86,29 @@ public class NgsQc {
 
 	public void setReadLaenge(Long readLaenge) {
 		this.readLaenge = readLaenge;
+	}
+
+	public BigDecimal getLeseTiefe() {
+		return leseTiefe;
+	}
+
+	public void setLeseTiefe(BigDecimal leseTiefe) {
+		this.leseTiefe = leseTiefe;
+	}
+
+	public BigDecimal getAbdeckung() {
+		return abdeckung;
+	}
+
+	public void setAbdeckung(BigDecimal abdeckung) {
+		this.abdeckung = abdeckung;
+	}
+
+	public String getBeschreibung() {
+		return beschreibung;
+	}
+
+	public void setBeschreibung(String beschreibung) {
+		this.beschreibung = beschreibung;
 	}
 }

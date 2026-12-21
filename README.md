@@ -104,13 +104,14 @@ Tumorboard's contents under Allgemein that have a FHIR mapping: patient, diagnos
 grade), Einwilligung, ECOG and Probe. Vortherapie has no FHIR mapping yet. See
 `docs/decisions/0021-allgemein-editable-diagnoses-and-tumorboard-export.md`.
 
-NGS-Bericht (MTB-129): the form has one simple text field for each class directly below `NGS_Bericht` in the MII MTB
-model (NGS-QC, NGS-Metadaten, TMB, HRD-Score, BRCAness, MSI, Einfache Variante, RNA-Seq, RNA-/DNA-Fusion, Ploidie,
-CNV). NGS-Berichte are in the FHIR export and validation of the diagnosis and the Molekulares Tumorboard as
-DiagnosticReport `mii-pr-mtb-ngs-bericht`. See `docs/decisions/0022-ngs-bericht-simple-texts-and-fhir-export.md`.
-The NGS-Bericht page has the same "Export FHIR XML" and "Validate FHIR (MII)" buttons as the Allgemein page, and all
-sample NGS-Berichte have a text in every field; samples stored earlier get missing texts at start-up unless they were
-edited (MTB-130).
+NGS-Bericht (MTB-129, MTB-131): below the form of the NGS-Berichte, every stored one has its own forms for NGS-QC, TMB,
+HRD-Score, BRCAness, MSI, RNA-Seq and Ploidie, with the fields of the MII MTB model and FHIR profiles and their value sets
+as dropdowns. NGS-Metadaten, Einfache Variante, RNA-/DNA-Fusion and CNV are still one simple text each. NGS-Berichte are
+in the FHIR export and validation of the diagnosis and the Molekulares Tumorboard; the page has the same "Export FHIR
+XML" and "Validate FHIR (MII)" buttons as the Allgemein page. The sample patients have complete examples; samples stored
+earlier are completed at start-up unless they were edited, and texts entered before MTB-131 become the Bemerkung of
+their part. See `docs/decisions/0022-ngs-bericht-simple-texts-and-fhir-export.md` and
+`docs/decisions/0023-structured-ngs-bericht-parts.md`.
 
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares

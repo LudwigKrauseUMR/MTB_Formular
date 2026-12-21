@@ -60,6 +60,31 @@ public final class MiiMtbRelease {
 	/** MTB-129: MII code system with the BRCAness code. */
 	public static final String MOLEKULARE_BIOMARKER_CODE_SYSTEM = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-molekulare-biomarker";
 
+	/** MTB-131: the NGS_QC values belong to the analysis of the genomic study (Procedure). */
+	public static final String GENOMIC_STUDY_ANALYSIS_PROFILE = MTB_PROFILE + "mii-pr-mtb-genomic-study-analysis";
+
+	public static final String MUTATIONSLAST_PROFILE = MTB_PROFILE + "mii-pr-mtb-mutationslast";
+
+	public static final String HRD_SCORE_PROFILE = MTB_PROFILE + "mii-pr-mtb-hrd-score";
+
+	public static final String BRCANESS_PROFILE = MTB_PROFILE + "mii-pr-mtb-brcaness";
+
+	public static final String MSI_PROFILE = MTB_PROFILE + "mii-pr-mtb-mikrosatelliteninstabilitaet";
+
+	public static final String PLOIDIE_PROFILE = MTB_PROFILE + "mii-pr-mtb-ploidie";
+
+	/** MTB-131: canonical base of the HL7 Genomics Reporting guide (3.0.0), which the MII MTB module builds on. */
+	public static final String GENOMICS_REPORTING = "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/";
+
+	/** MTB-131: base of mii-pr-mtb-rna-seq; the MII profile rejects every component (decision 0023). */
+	public static final String VARIANT_PROFILE = GENOMICS_REPORTING + "variant";
+
+	/** MTB-131: value set mii-vs-mtb-msi-method-type. */
+	public static final String MSI_METHOD_CODE_SYSTEM = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-msi-method-type";
+
+	/** MTB-131: code system of value set high-low-codes-vs (H, I, L). */
+	public static final String OBSERVATION_INTERPRETATION = "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation";
+
 	/** NCI Thesaurus as the MTB profiles name it. */
 	public static final String NCIT = "https://nih-ncpi.github.io/ncpi-fhir-ig/CodeSystem-ncit.html";
 

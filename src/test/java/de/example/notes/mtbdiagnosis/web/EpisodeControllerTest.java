@@ -41,6 +41,11 @@ import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeSummary;
 import de.example.notes.mtbdiagnosis.service.EpisodeNotFoundException;
 import de.example.notes.mtbdiagnosis.service.EpisodeService;
+import de.example.notes.mtbdiagnosis.service.NgsBerichtNotFoundException;
+import de.example.notes.mtbdiagnosis.dto.episode.PartField;
+import de.example.notes.mtbdiagnosis.dto.episode.NgsPartType;
+import de.example.notes.mtbdiagnosis.dto.episode.NgsBerichtParts;
+import de.example.notes.mtbdiagnosis.service.NgsBerichtService;
 import de.example.notes.mtbdiagnosis.service.FhirValidationService;
 import de.example.notes.mtbdiagnosis.service.MtbDiagnosisService;
 import de.example.notes.mtbdiagnosis.service.MtbFhirExportService;
@@ -48,7 +53,7 @@ import de.example.notes.mtbdiagnosis.service.PatientService;
 import de.example.notes.mtbdiagnosis.service.SearchService;
 
 /** MTB-122: episode pages, the navigation tree and the simple part forms. Same configuration as MtbDiagnosisControllerTest. */
-@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class, PatientController.class,
+@WebMvcTest({ MtbDiagnosisController.class, HomeController.class, EpisodeController.class, NgsBerichtController.class, PatientController.class,
 		SearchController.class })
 @Import(MtbDiagnosisFormValidator.class)
 class EpisodeControllerTest {
@@ -70,6 +75,9 @@ class EpisodeControllerTest {
 
 	@MockitoBean
 	PatientService patients;
+
+	@MockitoBean
+	NgsBerichtService ngsBerichte;
 
 	@MockitoBean
 	SearchService search;
@@ -231,25 +239,110 @@ class EpisodeControllerTest {
 			.containsEntry("tumorzellgehaltWert", "0.7");
 	}
 
-	/** MTB-129: the NGS-Bericht has one text field per direct part of the model and is marked as exported. */
+	/** MTB-129/MTB-131: simple texts for the parts without structured form, and the sections of the others. */
 	@Test
-	void ngsBerichtHasATextFieldForEveryDirectPart() throws Exception {
+	void ngsBerichtPageShowsEveryStructuredPartOfEachStoredEntry() throws Exception {
 		when(episodes.getParts(5L, EpisodePartType.NGS_BERICHT))
-			.thenReturn(List.of(new EpisodePartRow(1L, Map.of("tmb", "5.1 Mut/Mb"))));
+			.thenReturn(List.of(new EpisodePartRow(7L, Map.of("cnv", "EGFR-Amplifikation"))));
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(ngsBericht(7L), ngsBericht(8L)));
 
 		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn()
 			.getResponse().getContentAsString();
 
-		for (String key : List.of("erstellungsdatum", "ngsQc", "ngsMetadaten", "tmb", "hrdScore", "brcaness", "msi",
-				"einfacheVariante", "rnaSeq", "rnaFusion", "dnaFusion", "ploidie", "cnv")) {
+		for (String key : List.of("erstellungsdatum", "ngsMetadaten", "einfacheVariante", "rnaFusion", "dnaFusion", "cnv")) {
 			assertThat(html).contains("name=\"rows[0].values[" + key + "]\"");
 		}
-		assertThat(html).contains("value=\"5.1 Mut/Mb\"", "mii-pr-mtb-ngs-bericht");
+		assertThat(html).contains("EGFR-Amplifikation", "mii-pr-mtb-ngs-bericht", "NGS-Bericht 1 vom 30.09.2026",
+				"NGS-Bericht 2 vom 30.09.2026");
+		for (NgsPartType type : NgsPartType.values()) {
+			assertThat(html).contains("action=\"/episodes/5/ngs-berichte/7/" + type.getSlug() + "#ngs-7-" + type.getSlug() + "\"",
+					"id=\"ngs-8-" + type.getSlug() + "\"", "id=\"" + type.getSlug() + "\"",
+					"href=\"/episodes/5/parts/ngs-bericht#" + type.getSlug() + "\"");
+			if (!type.isMultiple()) {
+				for (PartField field : type.getFields()) {
+					assertThat(html).as(type + " " + field.key()).contains(">" + field.label() + "</span>");
+				}
+			}
+		}
+		assertThat(html).as("value sets as dropdowns, suggestions, stored choice")
+			.contains(">Hoch (H)</option>", ">MSI-H (LA26203-2)</option>", ">PCR</option>",
+					"<option value=\"Paired-end\">Paired-end</option>", "list=\"ngs-7-ngs-qc-list-0-sequencingReadType\"")
+			.containsPattern("<option value=\"L\" selected=\"selected\">Niedrig \\(L\\)</option>");
+	}
 
-		mvc.perform(post("/episodes/5/parts/ngs-bericht").param("action", "save")
-			.param("rows[0].values[tmb]", "x".repeat(4001)))
+	/** MTB-131: a part is checked, saved for its NGS-Bericht, and the page returns to its section. */
+	@Test
+	void ngsPartIsCheckedAndSaved() throws Exception {
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(ngsBericht(7L)));
+
+		mvc.perform(post("/episodes/5/ngs-berichte/7/tmb").param("rows[0].pk", "3")
+			.param("rows[0].values[wert]", "5.1").param("rows[0].values[interpretation]", "L")
+			.param("rows[0].values[bemerkung]", ""))
+			.andExpect(redirectedUrl("/episodes/5/parts/ngs-bericht#ngs-7-tmb"))
+			.andExpect(flash().attribute("message", "TMB saved."));
+		@SuppressWarnings("unchecked")
+		ArgumentCaptor<List<EpisodePartRow>> rows = ArgumentCaptor.forClass(List.class);
+		verify(ngsBerichte).saveParts(eq(5L), eq(7L), eq(NgsPartType.TMB), rows.capture());
+		assertThat(rows.getValue()).singleElement().satisfies(row -> {
+			assertThat(row.getPk()).isEqualTo(3L);
+			assertThat(row.getValues()).containsEntry("wert", "5.1").containsEntry("interpretation", "L")
+				.containsEntry("bemerkung", null);
+		});
+	}
+
+	@Test
+	void ngsPartValuesThatDoNotFitAnswer400OnThePage() throws Exception {
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(ngsBericht(7L)));
+
+		badNgsPart("tmb", "wert", "viel", "Wert (Mutationen/Megabase): enter a decimal number.");
+		badNgsPart("tmb", "interpretation", "X", "Interpretation: choose one of the list.");
+		badNgsPart("hrd-score", "wert", "12.5", "HRD-Score: enter a whole number.");
+		badNgsPart("hrd-score", "loh", "-1", "LOH (Loss of Heterozygosity): enter a number from 0 to 2147483647.");
+		badNgsPart("msi", "wert", "101", "Wert (%): enter a number from 0 to 100.");
+		badNgsPart("rna-seq", "tissueCorrectedExpression", "maybe", "Tissue Corrected Expression: enter a yes/no.");
+		verify(ngsBerichte, never()).saveParts(any(), any(), any(), any());
+	}
+
+	private void badNgsPart(String slug, String key, String value, String message) throws Exception {
+		mvc.perform(post("/episodes/5/ngs-berichte/7/" + slug).param("rows[0].values[" + key + "]", value))
 			.andExpect(status().isBadRequest())
-			.andExpect(content().string(containsString("TMB: at most 4000 characters.")));
+			.andExpect(view().name("episodes/parts"))
+			.andExpect(content().string(containsString(message)));
+	}
+
+	@Test
+	void rnaSeqEntriesAreAddedAndRemovedWithoutSaving() throws Exception {
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(ngsBericht(7L)));
+
+		mvc.perform(post("/episodes/5/ngs-berichte/7/rna-seq").param("action", "add")
+			.param("rows[0].values[gen]", "EGFR"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("RNA-Seq 2")))
+			.andExpect(content().string(containsString("value=\"EGFR\"")));
+		mvc.perform(post("/episodes/5/ngs-berichte/7/rna-seq").param("action", "remove:0")
+			.param("rows[0].values[gen]", "EGFR").param("rows[1].values[gen]", "BRAF"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("value=\"BRAF\"")))
+			.andExpect(content().string(not(containsString("value=\"EGFR\""))));
+		verify(ngsBerichte, never()).saveParts(any(), any(), any(), any());
+	}
+
+	@Test
+	void unknownNgsPartsAnd2ndEntriesAreRejected() throws Exception {
+		mvc.perform(post("/episodes/5/ngs-berichte/7/cnv")).andExpect(status().isNotFound());
+		mvc.perform(post("/episodes/5/ngs-berichte/7/tmb").param("action", "add")).andExpect(status().isBadRequest());
+		mvc.perform(post("/episodes/5/ngs-berichte/7/tmb").param("rows[0].values[wert]", "1")
+			.param("rows[1].values[wert]", "2")).andExpect(status().isBadRequest());
+		mvc.perform(post("/episodes/5/ngs-berichte/7/rna-seq").param("action", "copy")).andExpect(status().isBadRequest());
+		org.mockito.Mockito.doThrow(new NgsBerichtNotFoundException(5L, 8L)).when(ngsBerichte)
+			.saveParts(eq(5L), eq(8L), any(), any());
+		mvc.perform(post("/episodes/5/ngs-berichte/8/tmb").param("rows[0].values[wert]", "1"))
+			.andExpect(status().isNotFound());
+	}
+
+	private static NgsBerichtParts ngsBericht(Long pk) {
+		return new NgsBerichtParts(pk, LocalDate.of(2026, 9, 30),
+				Map.of(NgsPartType.TMB, List.of(new EpisodePartRow(3L, Map.of("wert", "3.2", "interpretation", "L")))));
 	}
 
 	/** MTB-130: the NGS-Bericht page has the FHIR buttons of the Allgemein page; validation links back to it. */

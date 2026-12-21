@@ -32,10 +32,9 @@ import de.example.notes.mtbdiagnosis.dto.episode.EpisodeNavigation;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartsForm;
-import de.example.notes.mtbdiagnosis.dto.episode.PartField;
 import de.example.notes.mtbdiagnosis.dto.patient.PatientNavigation;
 import de.example.notes.mtbdiagnosis.service.EpisodeService;
-import de.example.notes.mtbdiagnosis.service.PartValues;
+import de.example.notes.mtbdiagnosis.service.NgsBerichtService;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
@@ -53,7 +52,7 @@ public class EpisodeController {
 
 	private static final String LIST_VIEW = "episodes/list";
 	private static final String FORM_VIEW = "episodes/form";
-	private static final String PARTS_VIEW = "episodes/parts";
+	static final String PARTS_VIEW = "episodes/parts";
 
 	private static final String VALIDATION_VIEW = "mtb-diagnoses/validation";
 
@@ -68,12 +67,15 @@ public class EpisodeController {
 
 	private final FhirValidationService fhirValidation;
 
+	private final NgsBerichtService ngsBerichte;
+
 	public EpisodeController(EpisodeService service, MtbDiagnosisService diagnoses, MtbFhirExportService fhirExport,
-			FhirValidationService fhirValidation) {
+			FhirValidationService fhirValidation, NgsBerichtService ngsBerichte) {
 		this.service = service;
 		this.diagnoses = diagnoses;
 		this.fhirExport = fhirExport;
 		this.fhirValidation = fhirValidation;
+		this.ngsBerichte = ngsBerichte;
 	}
 
 	@InitBinder({ FORM_ATTRIBUTE, PARTS_ATTRIBUTE })
@@ -170,7 +172,7 @@ public class EpisodeController {
 		model.addAttribute("subject", label);
 		model.addAttribute("subjectText", "this Molekulares Tumorboard (patient, diagnoses, Einwilligung, ECOG, Probe, NGS-Bericht)");
 		model.addAttribute("backUrl",
-				fromNgsBericht ? "/episodes/" + pk + "/parts/" + ngsBericht : AllgemeinPage.url(pk, null));
+				fromNgsBericht ? NgsBerichtPage.url(pk, null) : AllgemeinPage.url(pk, null));
 		model.addAttribute("backLabel", fromNgsBericht ? "Back to NGS-Bericht" : "Back to Allgemein");
 		model.addAttribute("againUrl", "/episodes/" + pk + "/validation" + (fromNgsBericht ? "?back=" + ngsBericht : ""));
 		model.addAttribute("exportUrl", "/episodes/" + pk + "/fhir.xml");
@@ -231,18 +233,10 @@ public class EpisodeController {
 		// MTB-127: forms on the Allgemein page come back to it (at their section).
 		boolean allgemein = isAllgemein(back, type);
 		List<EpisodePartRow> rows = form.getRows();
-		if ("add".equals(action)) {
-			rows.add(new EpisodePartRow());
+		if (PartForms.changeRows(rows, action)) {
 			return partsView(model, pk, type, allgemein, form, result);
 		}
-		if (action.startsWith("remove:")) {
-			rows.remove(rowIndex(rows, action.substring("remove:".length())));
-			return partsView(model, pk, type, allgemein, form, result);
-		}
-		if (!"save".equals(action)) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown form action '" + action + "'");
-		}
-		validate(type, rows, result);
+		PartForms.validate(type, rows, result);
 		if (result.hasErrors()) {
 			response.setStatus(HttpStatus.BAD_REQUEST.value());
 			return partsView(model, pk, type, allgemein, form, result);
@@ -273,34 +267,6 @@ public class EpisodeController {
 		return allgemein;
 	}
 
-	/**
-	 * Checks every value against its field (kind, length, dropdown choice, range: {@link PartValues#problem}) and,
-	 * MTB-125, the required fields: always required, or required together with another field of the entry.
-	 */
-	private static void validate(EpisodePartType type, List<EpisodePartRow> rows, BindingResult result) {
-		for (int i = 0; i < rows.size(); i++) {
-			for (PartField field : type.getFields()) {
-				String problem = PartValues.problem(type, field, rows.get(i).getValues());
-				if (problem != null) {
-					result.rejectValue("rows[" + i + "].values[" + field.key() + "]", "invalid", problem);
-				}
-			}
-		}
-	}
-
-	private static int rowIndex(List<EpisodePartRow> rows, String text) {
-		try {
-			int index = Integer.parseInt(text);
-			if (index >= 0 && index < rows.size()) {
-				return index;
-			}
-		}
-		catch (NumberFormatException ex) {
-			// answered below
-		}
-		throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Row index '" + text + "' out of range");
-	}
-
 	private static EpisodePartType partType(String slug) {
 		return EpisodePartType.fromSlug(slug)
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown part '" + slug + "'"));
@@ -317,5 +283,8 @@ public class EpisodeController {
 	private void addPartsPage(Model model, Long pk, EpisodePartType type) {
 		addEpisode(model, pk);
 		model.addAttribute("partType", type);
+		if (type == EpisodePartType.NGS_BERICHT) {
+			NgsBerichtPage.fill(model, pk, ngsBerichte);
+		}
 	}
 }

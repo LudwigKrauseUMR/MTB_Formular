@@ -17,6 +17,7 @@ import de.example.notes.mtbdiagnosis.repository.MtbDiagnosisRepository;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeNavigation;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
+import de.example.notes.mtbdiagnosis.dto.episode.NgsPartType;
 import de.example.notes.mtbdiagnosis.repository.EpisodeOfCareRepository;
 import de.example.notes.mtbdiagnosis.repository.MtbPatientRepository;
 
@@ -35,6 +36,12 @@ class SampleDataTest {
 
 	@Autowired
 	MtbFhirExportService export;
+
+	@Autowired
+	NgsBerichtService ngsBerichte;
+
+	@Autowired
+	org.springframework.jdbc.core.JdbcTemplate jdbc;
 
 	@Autowired
 	MtbDiagnosisRepository repository;
@@ -166,38 +173,46 @@ class SampleDataTest {
 		assertThat(episodes.getParts(episode, EpisodePartType.VORTHERAPIE)).hasSameSizeAs(vortherapie);
 	}
 
-	/** MTB-130: every sample NGS-Bericht has a text for each direct part of the model. */
+	/** MTB-130/MTB-131: every sample NGS-Bericht has all its texts and an entry for every structured part. */
 	@Test
-	void everySampleNgsBerichtHasAllTexts() {
+	void everySampleNgsBerichtIsComplete() {
 		samples.loadMissing();
 		samples.loadMissingEpisodeData();
 
-		assertThat(episodes.findAll()).allSatisfy(summary -> assertThat(
-				episodes.getParts(summary.pk(), EpisodePartType.NGS_BERICHT)).isNotEmpty()
-			.allSatisfy(row -> EpisodePartType.NGS_BERICHT.getFields()
-				.forEach(field -> assertThat(row.getValues().get(field.key())).as(summary.patientId() + " " + field.key())
-					.isNotBlank())));
+		assertThat(episodes.findAll()).allSatisfy(summary -> {
+			assertThat(episodes.getParts(summary.pk(), EpisodePartType.NGS_BERICHT)).isNotEmpty()
+				.allSatisfy(row -> assertThat(row.getValues().values()).as(summary.patientId()).doesNotContainNull());
+			assertThat(ngsBerichte.getAll(summary.pk())).allSatisfy(bericht -> bericht.parts().forEach((type, rows) ->
+				assertThat(rows).as(summary.patientId() + " " + type).isNotEmpty()
+					.allSatisfy(row -> assertThat(PartValues.isComplete(type, row.getValues())).isTrue())));
+		});
 		assertThat(samples.completeNgsBerichte()).as("nothing missing").isZero();
 	}
 
-	/** MTB-130: samples stored before get the missing texts; an edited NGS-Bericht stays as it is. */
+	/** MTB-130/MTB-131: samples stored before are completed; an edited NGS-Bericht stays as it is. */
 	@Test
 	void storedSampleNgsBerichteAreCompletedUnlessEdited() {
 		samples.loadMissing();
 		samples.loadMissingEpisodeData();
 		Long dateOnly = episodes.episodeOfPatient("SAMPLE-GBM-01");
-		Long someTexts = episodes.episodeOfPatient("SAMPLE-CRC-01");
+		Long texts = episodes.episodeOfPatient("SAMPLE-CRC-01");
 		Long edited = episodes.episodeOfPatient("SAMPLE-BC-01");
 		saveNgsBericht(dateOnly, java.util.Map.of("erstellungsdatum", "2026-09-30"));
-		saveNgsBericht(someTexts, java.util.Map.of("erstellungsdatum", "2026-04-01", "msi", "MSS"));
-		saveNgsBericht(edited, java.util.Map.of("erstellungsdatum", "2025-11-28", "tmb", "my own value"));
+		saveNgsBericht(texts, java.util.Map.of("erstellungsdatum", "2026-04-01"));
+		saveNgsBericht(edited, java.util.Map.of("erstellungsdatum", "2025-11-28"));
+		jdbc.update("UPDATE mtb_ngs_bericht SET tmb = '4.4 Mut/Mb, niedrig' WHERE episode_of_care_pk = ?", texts);
+		jdbc.update("UPDATE mtb_ngs_bericht SET tmb = 'my own value' WHERE episode_of_care_pk = ?", edited);
+		ngsBerichte.moveTextsToParts();
 
 		assertThat(samples.completeNgsBerichte()).isEqualTo(2);
 
-		assertThat(ngsBericht(dateOnly)).containsEntry("tmb", "3.2 Mut/Mb, niedrig").containsKey("cnv");
-		assertThat(ngsBericht(someTexts)).containsEntry("einfacheVariante", "BRAF p.V600E").containsEntry("msi", "MSS");
-		assertThat(ngsBericht(edited)).containsEntry("tmb", "my own value");
+		assertThat(ngsBericht(dateOnly)).containsKey("cnv").doesNotContainValue(null);
+		assertThat(part(dateOnly, NgsPartType.TMB)).containsEntry("wert", "3.2");
+		assertThat(part(texts, NgsPartType.TMB)).containsEntry("wert", "4.4").containsEntry("bemerkung", "4.4 Mut/Mb, niedrig");
+		assertThat(part(texts, NgsPartType.MSI)).containsEntry("interpretation", "LA14122-8");
+		assertThat(part(edited, NgsPartType.TMB)).containsEntry("bemerkung", "my own value").containsEntry("wert", null);
 		assertThat(ngsBericht(edited).get("cnv")).isNull();
+		assertThat(ngsBerichte.getAll(edited).get(0).parts().get(NgsPartType.MSI)).isEmpty();
 		assertThat(samples.completeNgsBerichte()).as("done once").isZero();
 	}
 
@@ -209,5 +224,9 @@ class SampleDataTest {
 		List<EpisodePartRow> rows = episodes.getParts(episode, EpisodePartType.NGS_BERICHT);
 		assertThat(rows).hasSize(1);
 		return rows.get(0).getValues();
+	}
+
+	private java.util.Map<String, String> part(Long episode, NgsPartType type) {
+		return ngsBerichte.getAll(episode).get(0).parts().get(type).get(0).getValues();
 	}
 }

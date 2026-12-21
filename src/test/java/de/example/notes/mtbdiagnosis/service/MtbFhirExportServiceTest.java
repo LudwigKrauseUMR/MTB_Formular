@@ -1,6 +1,7 @@
 package de.example.notes.mtbdiagnosis.service;
 
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
+import de.example.notes.mtbdiagnosis.dto.episode.NgsPartType;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
 import org.hl7.fhir.r4.model.Specimen;
 import java.util.Map;
@@ -56,6 +57,9 @@ class MtbFhirExportServiceTest {
 
 	@Autowired
 	EpisodeService episodes;
+
+	@Autowired
+	NgsBerichtService ngsBerichte;
 
 	@BeforeEach
 	void clean() {
@@ -222,15 +226,17 @@ class MtbFhirExportServiceTest {
 				new MiiDiagnoseTumorausbreitung(), new MiiWhoGradTumorZns());
 		Long episode = episodes.episodeOfPatient("P-129");
 		episodes.saveParts(episode, EpisodePartType.NGS_BERICHT, List.of(
-				new EpisodePartRow(null, Map.of("erstellungsdatum", "2026-05-20", "tmb", "5.1 Mut/Mb", "msi", "MSS")),
+				new EpisodePartRow(null, Map.of("erstellungsdatum", "2026-05-20")),
 				new EpisodePartRow(null, Map.of("rnaFusion", "keine"))));
+		ngsBerichte.saveParts(episode, ngsBerichte.getAll(episode).get(0).pk(), NgsPartType.TMB,
+				List.of(new EpisodePartRow(null, Map.of("wert", "5.1", "interpretation", "L"))));
 
 		Bundle bundle = fhirContext.newXmlParser()
 			.parseResource(Bundle.class, new String(export.exportEpisodeXml(episode).content(), StandardCharsets.UTF_8));
 
 		assertThat(bundle.getEntry()).extracting(e -> e.getResource().fhirType())
-			.containsExactly("Patient", "Condition", "DiagnosticReport", "Observation", "DiagnosticReport",
-					"Observation");
+			.containsExactly("Patient", "Condition", "DiagnosticReport", "Observation", "Observation",
+					"DiagnosticReport", "Observation");
 		List<String> urls = bundle.getEntry().stream().map(e -> e.getFullUrl()).toList();
 		assertThat(urls).doesNotHaveDuplicates()
 			.isEqualTo(export.toBundle(pk).getEntry().stream().map(e -> e.getFullUrl()).toList());
