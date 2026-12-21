@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -104,6 +105,10 @@ public class SampleData implements ApplicationRunner {
 			if (upgraded > 0) {
 				log.info("Replaced {} outdated sample entry list(s) (Einwilligung, ECOG, Probe) with valid examples", upgraded);
 			}
+			int completed = completeNgsBerichte();
+			if (completed > 0) {
+				log.info("Added example texts to {} sample NGS-Bericht(e)", completed);
+			}
 		}
 	}
 
@@ -166,6 +171,56 @@ public class SampleData implements ApplicationRunner {
 			}
 		}
 		return replaced;
+	}
+
+	/**
+	 * MTB-130: gives the NGS-Berichte of sample patients stored by an earlier version (without or with only some
+	 * texts) the missing example texts. Only an NGS-Bericht that still is the example is filled: same
+	 * Erstellungsdatum and no text that differs from it; edited ones and other patients are left alone. Returns how
+	 * many NGS-Berichte were filled.
+	 */
+	public int completeNgsBerichte() {
+		int completed = 0;
+		for (Map.Entry<String, SampleEpisodes.SampleEpisode> sample : SampleEpisodes.byPatientId().entrySet()) {
+			if (!service.hasDiagnosis(sample.getKey())) {
+				continue;
+			}
+			Long episode = episodes.episodeOfPatient(sample.getKey());
+			List<EpisodePartRow> stored = episodes.getParts(episode, EpisodePartType.NGS_BERICHT);
+			List<EpisodePartRow> examples = sample.getValue().parts().getOrDefault(EpisodePartType.NGS_BERICHT, List.of());
+			int filled = 0;
+			for (EpisodePartRow row : stored) {
+				for (EpisodePartRow example : examples) {
+					if (isIncompleteExample(row.getValues(), example.getValues())) {
+						row.setValues(new LinkedHashMap<>(example.getValues()));
+						filled++;
+						break;
+					}
+				}
+			}
+			if (filled > 0) {
+				episodes.saveParts(episode, EpisodePartType.NGS_BERICHT, stored);
+				completed += filled;
+			}
+		}
+		return completed;
+	}
+
+	private static boolean isIncompleteExample(Map<String, String> stored, Map<String, String> example) {
+		if (!example.get("erstellungsdatum").equals(stored.get("erstellungsdatum"))) {
+			return false;
+		}
+		boolean incomplete = false;
+		for (Map.Entry<String, String> field : example.entrySet()) {
+			String value = stored.get(field.getKey());
+			if (value == null || value.isBlank()) {
+				incomplete = true;
+			}
+			else if (!value.equals(field.getValue())) {
+				return false;
+			}
+		}
+		return incomplete;
 	}
 
 	/** The sample cases, built fresh on every call (the DTOs are mutable). */

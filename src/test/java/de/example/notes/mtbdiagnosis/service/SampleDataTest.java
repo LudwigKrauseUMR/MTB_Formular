@@ -165,4 +165,49 @@ class SampleDataTest {
 			.hasSize(1);
 		assertThat(episodes.getParts(episode, EpisodePartType.VORTHERAPIE)).hasSameSizeAs(vortherapie);
 	}
+
+	/** MTB-130: every sample NGS-Bericht has a text for each direct part of the model. */
+	@Test
+	void everySampleNgsBerichtHasAllTexts() {
+		samples.loadMissing();
+		samples.loadMissingEpisodeData();
+
+		assertThat(episodes.findAll()).allSatisfy(summary -> assertThat(
+				episodes.getParts(summary.pk(), EpisodePartType.NGS_BERICHT)).isNotEmpty()
+			.allSatisfy(row -> EpisodePartType.NGS_BERICHT.getFields()
+				.forEach(field -> assertThat(row.getValues().get(field.key())).as(summary.patientId() + " " + field.key())
+					.isNotBlank())));
+		assertThat(samples.completeNgsBerichte()).as("nothing missing").isZero();
+	}
+
+	/** MTB-130: samples stored before get the missing texts; an edited NGS-Bericht stays as it is. */
+	@Test
+	void storedSampleNgsBerichteAreCompletedUnlessEdited() {
+		samples.loadMissing();
+		samples.loadMissingEpisodeData();
+		Long dateOnly = episodes.episodeOfPatient("SAMPLE-GBM-01");
+		Long someTexts = episodes.episodeOfPatient("SAMPLE-CRC-01");
+		Long edited = episodes.episodeOfPatient("SAMPLE-BC-01");
+		saveNgsBericht(dateOnly, java.util.Map.of("erstellungsdatum", "2026-09-30"));
+		saveNgsBericht(someTexts, java.util.Map.of("erstellungsdatum", "2026-04-01", "msi", "MSS"));
+		saveNgsBericht(edited, java.util.Map.of("erstellungsdatum", "2025-11-28", "tmb", "my own value"));
+
+		assertThat(samples.completeNgsBerichte()).isEqualTo(2);
+
+		assertThat(ngsBericht(dateOnly)).containsEntry("tmb", "3.2 Mut/Mb, niedrig").containsKey("cnv");
+		assertThat(ngsBericht(someTexts)).containsEntry("einfacheVariante", "BRAF p.V600E").containsEntry("msi", "MSS");
+		assertThat(ngsBericht(edited)).containsEntry("tmb", "my own value");
+		assertThat(ngsBericht(edited).get("cnv")).isNull();
+		assertThat(samples.completeNgsBerichte()).as("done once").isZero();
+	}
+
+	private void saveNgsBericht(Long episode, java.util.Map<String, String> values) {
+		episodes.saveParts(episode, EpisodePartType.NGS_BERICHT, List.of(new EpisodePartRow(null, values)));
+	}
+
+	private java.util.Map<String, String> ngsBericht(Long episode) {
+		List<EpisodePartRow> rows = episodes.getParts(episode, EpisodePartType.NGS_BERICHT);
+		assertThat(rows).hasSize(1);
+		return rows.get(0).getValues();
+	}
 }

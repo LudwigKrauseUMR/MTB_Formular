@@ -252,6 +252,26 @@ class EpisodeControllerTest {
 			.andExpect(content().string(containsString("TMB: at most 4000 characters.")));
 	}
 
+	/** MTB-130: the NGS-Bericht page has the FHIR buttons of the Allgemein page; validation links back to it. */
+	@Test
+	void ngsBerichtPageExportsAndValidatesFhir() throws Exception {
+		mvc.perform(get("/episodes/5/parts/ngs-bericht"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("href=\"/episodes/5/fhir.xml\"")))
+			.andExpect(content().string(containsString("href=\"/episodes/5/validation?back=ngs-bericht\"")));
+		String vortherapie = mvc.perform(get("/episodes/5/parts/vortherapie")).andReturn().getResponse().getContentAsString();
+		assertThat(vortherapie).doesNotContain("/episodes/5/fhir.xml", "/episodes/5/validation");
+
+		when(fhirValidation.validateEpisode(5L))
+			.thenReturn(new FhirValidationResult("http://localhost:8083/validateResource", null, List.of()));
+		mvc.perform(get("/episodes/5/validation").param("back", "ngs-bericht"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("href=\"/episodes/5/parts/ngs-bericht\"")))
+			.andExpect(content().string(containsString("Back to NGS-Bericht")))
+			.andExpect(content().string(containsString("href=\"/episodes/5/validation?back=ngs-bericht\"")));
+		mvc.perform(get("/episodes/5/validation").param("back", "elsewhere")).andExpect(status().isBadRequest());
+	}
+
 	@Test
 	void valuesThatDoNotFitTheirKindAnswer400() throws Exception {
 		mvc.perform(post("/episodes/5/parts/vortherapie").param("action", "save")
