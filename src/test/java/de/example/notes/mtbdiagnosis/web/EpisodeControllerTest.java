@@ -585,4 +585,18 @@ class EpisodeControllerTest {
 			.andExpect(redirectedUrl("/episodes/5/allgemein#tumorboard"));
 		verify(episodes).update(eq(5L), any());
 	}
+
+	/** MTB-132: scroll-position.js finds the form again by its action, so each may occur only once on a page. */
+	@Test
+	void everyFormOnThePagesWithSeveralFormsHasItsOwnAction() throws Exception {
+		stubDiagnosis11();
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(ngsBericht(7L), ngsBericht(8L)));
+		for (String url : List.of("/episodes/5/allgemein", "/episodes/5/parts/ngs-bericht")) {
+			String html = mvc.perform(get(url)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			List<String> actions = java.util.regex.Pattern.compile("<form[^>]*action=\"([^\"]*)\"").matcher(html).results()
+				.map(form -> form.group(1)).toList();
+			assertThat(actions).as(url).hasSizeGreaterThan(3).doesNotHaveDuplicates();
+			assertThat(html).as(url).contains("/js/scroll-position.js");
+		}
+	}
 }

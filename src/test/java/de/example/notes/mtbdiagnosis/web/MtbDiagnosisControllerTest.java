@@ -1213,6 +1213,19 @@ class MtbDiagnosisControllerTest {
 			.contains("document.addEventListener('DOMContentLoaded', restoreAndShow);")
 			.contains("setTimeout(restoreAndShow, 1000);");
 	}
+
+	/** MTB-132: plain save buttons too; the behavior was checked in a browser (docs/reports/MTB-132-report.md). */
+	@Test
+	void scrollScriptKeepsTheClickedSaveButtonInPlace() throws Exception {
+		mvc.perform(get("/js/scroll-position.js"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("/^save(:|$)/.test(button.value)")))
+			.andExpect(content().string(containsString("top: button.getBoundingClientRect().top")));
+		mvc.perform(get("/css/app.css"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString(".position-kept .flash { position: fixed;")));
+	}
+
 	@Test
 	void newDiagnosisForAnEpisodeTakesItsPatientAndShowsItsTree() throws Exception {
 		when(episodes.get(5L)).thenReturn(new EpisodeForm("P-5", null));
