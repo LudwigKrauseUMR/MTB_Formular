@@ -57,15 +57,7 @@ public final class MiiMtbRelease {
 	/** MTB-129: NGS-Metadaten and NGS-QC (Procedure). */
 	public static final String GENOMIC_STUDY_PROFILE = MTB_PROFILE + "mii-pr-mtb-genomic-study";
 
-	/** MTB-129: the parts of the NGS-Bericht whose profile allows a plain string as value. */
-	public static final String BRCANESS_PROFILE = MTB_PROFILE + "mii-pr-mtb-brcaness";
-
-	public static final String EINFACHE_VARIANTE_PROFILE = MTB_PROFILE + "mii-pr-mtb-einfache-variante";
-
-	public static final String RNA_SEQ_PROFILE = MTB_PROFILE + "mii-pr-mtb-rna-seq";
-
-	public static final String COPY_NUMBER_VARIANT_PROFILE = MTB_PROFILE + "mii-pr-mtb-copy-number-variant";
-
+	/** MTB-129: MII code system with the BRCAness code. */
 	public static final String MOLEKULARE_BIOMARKER_CODE_SYSTEM = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-molekulare-biomarker";
 
 	/** NCI Thesaurus as the MTB profiles name it. */

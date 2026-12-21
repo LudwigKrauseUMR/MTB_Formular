@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.hl7.fhir.r4.model.CanonicalType;
 import org.hl7.fhir.r4.model.DiagnosticReport;
 import org.hl7.fhir.r4.model.Observation;
 import org.hl7.fhir.r4.model.Procedure;
@@ -16,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsBericht;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 
-/** MTB-129: an NGS-Bericht with simple texts as MII DiagnosticReport with Observations and a genomic study. */
+/** MTB-129: an NGS-Bericht with simple texts as MII DiagnosticReport with one Observation and a genomic study. */
 class NgsBerichtFhirMapperTest {
 
 	private static final String PATIENT = "urn:uuid:patient";
@@ -40,28 +39,20 @@ class NgsBerichtFhirMapperTest {
 		assertThat(((Reference) report.getExtensionByUrl(MiiMtbRelease.NGS_BERICHT_GENOMIC_STUDY_EXTENSION).getValue())
 			.getReference()).isEqualTo(url(study));
 
-		List<Observation> observations = resources.stream().skip(2).map(Observation.class::cast).toList();
-		assertThat(observations).extracting(o -> o.getCode().getText() + "=" + o.getValueStringType().getValue())
+		assertThat(resources).hasSize(3);
+		Observation results = (Observation) resources.get(2);
+		assertThat(results.getComponent())
+			.extracting(c -> c.getCode().getText() + "=" + c.getValueStringType().getValue())
 			.containsExactly("TMB=tmb", "HRD-Score=hrd", "BRCAness=brca", "MSI=msi", "Einfache Variante=ev",
 					"RNA-Seq=seq", "RNA-Fusion=rna", "DNA-Fusion=dna", "Ploidie=ploidie", "Copy-Number-Variante=cnv");
-		assertThat(report.getResult()).extracting(Reference::getReference)
-			.containsExactlyElementsOf(observations.stream().map(NgsBerichtFhirMapperTest::url).toList())
-			.doesNotHaveDuplicates();
-		assertThat(observations).allSatisfy(o -> {
-			assertThat(o.getSubject().getReference()).isEqualTo(PATIENT);
-			assertThat(o.getCategory()).hasSize(2);
-			assertThat(o.getCategoryFirstRep().getCodingFirstRep().getCode()).isEqualTo("laboratory");
-		});
-	}
-
-	/** The TMB, MSI, HRD, fusion and Ploidie profiles do not accept a plain text, so they must not be claimed. */
-	@Test
-	void profilesAreClaimedOnlyWhereATextIsAllowed() {
-		assertThat(mapper.resources(full(), PATIENT).stream().skip(2)
-			.flatMap(r -> r.getMeta().getProfile().stream())
-			.map(CanonicalType::getValue))
-			.containsExactly(MiiMtbRelease.BRCANESS_PROFILE, MiiMtbRelease.EINFACHE_VARIANTE_PROFILE,
-					MiiMtbRelease.RNA_SEQ_PROFILE, MiiMtbRelease.COPY_NUMBER_VARIANT_PROFILE);
+		assertThat(results.getComponent()).extracting(c -> c.getCode().getCodingFirstRep().getCode())
+			.containsExactly("94076-7", "107286-7", "brcaness", "81695-9", "69548-6", "69548-6", "69548-6", "69548-6",
+					null, "69548-6");
+		assertThat(results.getSubject().getReference()).isEqualTo(PATIENT);
+		assertThat(results.getCategoryFirstRep().getCodingFirstRep().getCode()).isEqualTo("laboratory");
+		assertThat(results.getMeta().hasProfile()).as("texts do not fit the parts' MII profiles").isFalse();
+		assertThat(report.getResult()).as("one result: the profile's slices overlap").singleElement()
+			.satisfies(r -> assertThat(r.getReference()).isEqualTo(url(results)));
 	}
 
 	@Test

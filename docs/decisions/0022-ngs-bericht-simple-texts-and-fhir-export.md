@@ -16,25 +16,28 @@ Erstellungsdatum. Profiles: MII MTB 2026.0.1.
   optional). They are ordinary fields of the generic part form, so form, checks and search need no special code.
 - **Export** (`NgsBerichtFhirMapper`, in the diagnosis and the Tumorboard Bundle):
   - NGS_Bericht → DiagnosticReport `mii-pr-mtb-ngs-bericht` (LOINC 51969-4, category GE, `issued` = Erstellungsdatum).
-  - Ten results → one Observation each, text in `valueString`, referenced from `result`.
+  - The ten results (TMB ... CNV) → one Observation "NGS-Ergebnisse" in `result` with one component per filled text:
+    `valueString`, coded as in the part's MII profile (Ploidie: `code.text` only, its NCIt system is on no terminology
+    server).
   - NGS_QC and NGS_Metadaten → notes of one Procedure `mii-pr-mtb-genomic-study`, referenced with the extension
     `mii-ex-mtb-ngs-bericht-genomic-study`.
-- **An Observation claims its MII profile only where the profile allows a text value:** BRCAness, Einfache Variante,
-  RNA-Seq, CNV. Not claimed: TMB and MSI (value must be a Quantity), HRD-Score (integer), RNA-/DNA-Fusion (10 and 6
-  mandatory coded components), Ploidie (mandatory NCIt code whose system no terminology server has). These carry the
-  same code as the profile where there is a resolvable one, otherwise `code.text`. `result` is openly sliced, so the
-  report stays valid.
+- **Why one Observation:** `result` of `mii-pr-mtb-ngs-bericht` 2026.0.1 is sliced by profile, and its slice
+  `Tumorzellgehalt` (max 1) targets the base type `Observation`, which every Observation matches. The validator reported
+  44 "Element matches more than one slice" errors for the full example with one Observation per part, none with one
+  Observation with components. It claims no MII profile, because the parts' profiles need structured values (Quantity
+  for TMB and MSI, integer for HRD-Score, mandatory coded components for the fusions).
 
 ## Rejected alternatives
 
 - Writing the text into the existing child tables (`mtb_tmb.interpretation`, ...): RNA_Seq, CNV, the fusions, Ploidie,
   QC and Metadaten have no general text column, and those tables are meant for structured values.
 - Parsing numbers out of the texts for TMB, MSI and HRD: guesses clinical values from free text.
-- Claiming all profiles: gives validation errors for every text.
+- One Observation per part (first version, also with the profiles that allow a text): see above.
+- Not claiming `mii-pr-mtb-ngs-bericht`: no slice errors, but the report would not be an MII NGS-Bericht.
 - Linking the report to the episode's Proben: the form does not say which Probe was sequenced.
 
 ## Consequences
 
-- When a part gets a structured form, its text column has to be migrated by hand; its Observation can then claim the
-  MII profile.
-- Several variants are entered in one text and become one Observation.
+- When a part gets a structured form, its text column has to be migrated by hand, and its result becomes an
+  Observation with its MII profile. The overlapping slice has to be fixed in the MII MTB module before that validates.
+- Several variants are entered in one text and become one component.

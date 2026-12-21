@@ -229,14 +229,14 @@ class MtbFhirExportServiceTest {
 			.parseResource(Bundle.class, new String(export.exportEpisodeXml(episode).content(), StandardCharsets.UTF_8));
 
 		assertThat(bundle.getEntry()).extracting(e -> e.getResource().fhirType())
-			.containsExactly("Patient", "Condition", "DiagnosticReport", "Observation", "Observation",
-					"DiagnosticReport", "Observation");
+			.containsExactly("Patient", "Condition", "DiagnosticReport", "Observation", "DiagnosticReport",
+					"Observation");
 		List<String> urls = bundle.getEntry().stream().map(e -> e.getFullUrl()).toList();
 		assertThat(urls).doesNotHaveDuplicates()
 			.isEqualTo(export.toBundle(pk).getEntry().stream().map(e -> e.getFullUrl()).toList());
 		var report = resource(bundle, MiiMtbRelease.NGS_BERICHT_PROFILE, org.hl7.fhir.r4.model.DiagnosticReport.class);
 		assertThat(report.getSubject().getReference()).isEqualTo(urls.get(0));
-		assertThat(report.getResult()).extracting(r -> r.getReference()).containsExactly(urls.get(3), urls.get(4));
+		assertThat(report.getResult()).extracting(r -> r.getReference()).containsExactly(urls.get(3));
 	}
 
 	private static <T> T resource(Bundle bundle, String profile, Class<T> type) {
