@@ -264,6 +264,8 @@ class EpisodeControllerTest {
 				}
 			}
 		}
+		assertThat(html).as("the part is open in the navigation")
+			.containsPattern("<details open=\"open\">\\s*<summary><a href=\"/episodes/5/parts/ngs-bericht\"");
 		assertThat(html).as("value sets as dropdowns, suggestions, stored choice")
 			.contains(">Hoch (H)</option>", ">MSI-H (LA26203-2)</option>", ">PCR</option>",
 					"<option value=\"Paired-end\">Paired-end</option>", "list=\"ngs-7-ngs-qc-list-0-sequencingReadType\"")

@@ -69,12 +69,12 @@
 		<span th:text="${f.label}">Startdatum</span><span class="req" th:if="${f.required}" aria-hidden="true">*</span>
 		<small class="muted" th:unless="${f.hasOptions()}" th:text="'(' + ${f.kind.hint} + ')'">(date)</small>
 		<!--/* MTB-125: coded fields with a fixed list of choices are dropdowns. */-->
-		<select th:if="${f.hasOptions()}" th:field="*{__${path}__}"
+		<select th:if="${f.hasOptions()}" th:id="${helpId + 'input-' + index + '-' + f.key}" th:field="*{__${path}__}"
 				th:classappend="${#fields.hasErrors(path)} ? 'invalid'">
 			<option value="">– not specified –</option>
 			<option th:each="o : ${f.options}" th:value="${o.code}" th:text="${o.label}">Ja</option>
 		</select>
-		<input th:unless="${f.hasOptions()}" th:type="${f.kind.name() == 'DATE'} ? 'date' : 'text'" th:field="*{__${path}__}"
+		<input th:unless="${f.hasOptions()}" th:type="${f.kind.name() == 'DATE'} ? 'date' : 'text'" th:id="${helpId + 'input-' + index + '-' + f.key}" th:field="*{__${path}__}"
 			   th:attr="maxlength=${f.maxLength},list=${f.suggestions.isEmpty()} ? null : ${helpId + 'list-' + index + '-' + f.key}"
 			   th:classappend="${#fields.hasErrors(path)} ? 'invalid'"
 			   th:attrappend="aria-describedby=${f.help != null} ? ${helpId + index + '-' + f.key}">

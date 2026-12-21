@@ -33,7 +33,7 @@
 				<button type="submit" name="action" th:value="'remove:' + ${s.index}" class="link danger"
 						th:attr="aria-label='Remove ' + ${type.label} + ' ' + ${s.count}">Remove</button>
 			</div>
-			<input type="hidden" th:field="*{rows[__${s.index}__].pk}">
+			<input type="hidden" th:id="${section.anchor + '-pk-' + s.index}" th:field="*{rows[__${s.index}__].pk}">
 			<div class="row">
 				<th:block th:replace="~{episodes/parts :: entryFields(${type.fields}, ${s.index}, ${section.anchor + '-'})}"></th:block>
 			</div>

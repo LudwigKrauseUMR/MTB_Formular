@@ -95,7 +95,8 @@
 	<a th:if="${type.subTypes.isEmpty()}" th:href="@{/episodes/{pk}/parts/{slug}(pk=${navigation.pk},slug=${type.slug})}"
 	   th:classappend="${current == 'part:' + type.slug} ? 'current'">
 		<span th:text="${type.label}">Vortherapie</span> <span class="count" th:text="${navigation.count(type)}">0</span></a>
-	<details th:unless="${type.subTypes.isEmpty()}">
+	<!--/* MTB-131: open on the part's own page, so its sections are one click away. */-->
+	<details th:unless="${type.subTypes.isEmpty()}" th:open="${current == 'part:' + type.slug}">
 		<summary><a th:href="@{/episodes/{pk}/parts/{slug}(pk=${navigation.pk},slug=${type.slug})}"
 					th:classappend="${current == 'part:' + type.slug} ? 'current'">
 			<span th:text="${type.label}">NGS-Bericht</span> <span class="count" th:text="${navigation.count(type)}">0</span></a></summary>
