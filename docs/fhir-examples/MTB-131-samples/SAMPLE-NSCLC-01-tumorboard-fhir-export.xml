@@ -1,0 +1,1555 @@
+<Bundle xmlns="http://hl7.org/fhir">
+   <type value="collection"></type>
+   <timestamp value="2026-12-21T13:48:21.170+00:00"></timestamp>
+   <entry>
+      <fullUrl value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></fullUrl>
+      <resource>
+         <Patient xmlns="http://hl7.org/fhir">
+            <id value="517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient"></profile>
+            </meta>
+            <identifier>
+               <type>
+                  <coding>
+                     <system value="http://terminology.hl7.org/CodeSystem/v2-0203"></system>
+                     <code value="MR"></code>
+                  </coding>
+               </type>
+               <system value="urn:mtb-formular:patient-id"></system>
+               <value value="SAMPLE-NSCLC-01"></value>
+            </identifier>
+            <gender value="female"></gender>
+            <birthDate value="1959-02-03"></birthDate>
+            <deceasedBoolean value="false"></deceasedBoolean>
+            <address>
+               <city>
+                  <extension url="http://fhir.de/StructureDefinition/destatis/ags">
+                     <valueCoding>
+                        <system value="http://fhir.de/sid/destatis/ags"></system>
+                        <code value="13004000"></code>
+                     </valueCoding>
+                  </extension>
+               </city>
+            </address>
+            <managingOrganization>
+               <type value="Organization"></type>
+               <identifier>
+                  <value value="UMR"></value>
+               </identifier>
+               <display value="Universitätsmedizin Rostock"></display>
+            </managingOrganization>
+         </Patient>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:325cadc9-f412-414c-8457-6f1fc477e2b2"></fullUrl>
+      <resource>
+         <Condition xmlns="http://hl7.org/fhir">
+            <id value="325cadc9-f412-414c-8457-6f1fc477e2b2"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-diagnose-primaertumor"></profile>
+            </meta>
+            <extension url="http://hl7.org/fhir/StructureDefinition/condition-assertedDate">
+               <valueDateTime value="2025-06-17"></valueDateTime>
+            </extension>
+            <identifier>
+               <system value="urn:mtb-formular:diagnosis-id"></system>
+               <value value="325cadc9-f412-414c-8457-6f1fc477e2b2"></value>
+            </identifier>
+            <category>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="55342001"></code>
+                  <display value="Neoplastic disease"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://fhir.de/CodeSystem/bfarm/icd-10-gm"></system>
+                  <version value="2026"></version>
+                  <code value="C34.1"></code>
+                  <display value="Bösartige Neubildung: Oberlappen (-Bronchus)"></display>
+               </coding>
+            </code>
+            <bodySite>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/icd-o-3"></system>
+                  <version value="2019"></version>
+                  <code value="C34.1"></code>
+                  <display value="Lungenoberlappen"></display>
+               </coding>
+            </bodySite>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <recordedDate value="2025-06-17"></recordedDate>
+            <stage>
+               <summary>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="T2a"></code>
+                  </coding>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="N2"></code>
+                  </coding>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="M0"></code>
+                  </coding>
+                  <text value="Staging (clinical) 2025-06-30: T2a N2 M0 (version 8)"></text>
+               </summary>
+               <type>
+                  <text value="TNM clinical"></text>
+               </type>
+            </stage>
+            <stage>
+               <summary>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="T2a"></code>
+                  </coding>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="N2"></code>
+                  </coding>
+                  <coding>
+                     <system value="https://www.uicc.org/resources/tnm"></system>
+                     <code value="M1b"></code>
+                  </coding>
+                  <text value="Staging (clinical) 2026-08-12: T2a N2 M1b (version 8)"></text>
+               </summary>
+               <type>
+                  <text value="TNM clinical"></text>
+               </type>
+            </stage>
+            <stage>
+               <summary>
+                  <coding>
+                     <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/CodeSystem/mii-cs-onko-grading"></system>
+                     <code value="3"></code>
+                  </coding>
+                  <text value="Grading 2025-06-24"></text>
+               </summary>
+               <type>
+                  <text value="Grading"></text>
+               </type>
+            </stage>
+            <stage>
+               <assessment>
+                  <reference value="urn:uuid:ab03abe7-040f-3621-bc23-6404a0ffba55"></reference>
+               </assessment>
+               <type>
+                  <coding>
+                     <system value="https://nih-ncpi.github.io/ncpi-fhir-ig/CodeSystem-ncit.html"></system>
+                     <code value="C19251"></code>
+                     <display value="Stage at Diagnosis"></display>
+                  </coding>
+                  <text value="Tumorausbreitung Erstdiagnose"></text>
+               </type>
+            </stage>
+            <stage>
+               <assessment>
+                  <reference value="urn:uuid:55285ac1-9707-313f-95d4-e12982808a15"></reference>
+               </assessment>
+               <type>
+                  <coding>
+                     <system value="http://snomed.info/sct"></system>
+                     <code value="93771000119109"></code>
+                     <display value="Diagnosis deferred"></display>
+                  </coding>
+                  <text value="Tumorausbreitung MTB"></text>
+               </type>
+            </stage>
+            <evidence>
+               <detail>
+                  <type value="DiagnosticReport"></type>
+                  <identifier>
+                     <value value="HIST-2025-05211"></value>
+                  </identifier>
+                  <display value="Befund HIST-2025-05211"></display>
+               </detail>
+               <detail>
+                  <type value="DiagnosticReport"></type>
+                  <identifier>
+                     <value value="MOL-2026-00342"></value>
+                  </identifier>
+                  <display value="Befund MOL-2026-00342"></display>
+               </detail>
+            </evidence>
+            <note>
+               <text value="Adenokarzinom, PD-L1 TPS 5 %. Progress unter Chemoimmuntherapie, ossäre Metastase."></text>
+            </note>
+            <note>
+               <text value="NGS-Panel: KRAS G12C."></text>
+            </note>
+         </Condition>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:ab03abe7-040f-3621-bc23-6404a0ffba55"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="ab03abe7-040f-3621-bc23-6404a0ffba55"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-tumorausbreitung"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="473302008"></code>
+                  <display value="Aware of diagnosis"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="371508000"></code>
+                  <display value="Tumor stage"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <effectiveDateTime value="2025-06-30"></effectiveDateTime>
+            <valueCodeableConcept>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="255127006"></code>
+                  <display value="Local tumor spread"></display>
+               </coding>
+            </valueCodeableConcept>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:55285ac1-9707-313f-95d4-e12982808a15"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="55285ac1-9707-313f-95d4-e12982808a15"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-tumorausbreitung"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="93771000119109"></code>
+                  <display value="Diagnosis deferred"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="371508000"></code>
+                  <display value="Tumor stage"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <effectiveDateTime value="2026-08-27"></effectiveDateTime>
+            <valueCodeableConcept>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="128462008"></code>
+                  <display value="Metastases"></display>
+               </coding>
+            </valueCodeableConcept>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:496b709d-6210-38f3-b8f7-f166e12193e0"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="496b709d-6210-38f3-b8f7-f166e12193e0"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-consent-given"></profile>
+            </meta>
+            <status value="final"></status>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="105511-0"></code>
+                  <display value="Was consent given"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <valueCodeableConcept>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="373066001"></code>
+                  <display value="Yes"></display>
+               </coding>
+            </valueCodeableConcept>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:956635f1-275b-32dd-b95d-ffff8bee406f"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="956635f1-275b-32dd-b95d-ffff8bee406f"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/StructureDefinition/mii-pr-onko-allgemeiner-leistungszustand-ecog"></profile>
+            </meta>
+            <status value="final"></status>
+            <code>
+               <coding>
+                  <system value="http://snomed.info/sct"></system>
+                  <code value="423740007"></code>
+               </coding>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="89262-0"></code>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <effectiveDateTime value="2026-05-04"></effectiveDateTime>
+            <valueCodeableConcept>
+               <coding>
+                  <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/CodeSystem/mii-cs-onko-allgemeiner-leistungszustand-ecog"></system>
+                  <code value="1"></code>
+               </coding>
+            </valueCodeableConcept>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:f460f5c0-4f45-36ce-8216-f56cb97b3a2a"></fullUrl>
+      <resource>
+         <Specimen xmlns="http://hl7.org/fhir">
+            <id value="f460f5c0-4f45-36ce-8216-f56cb97b3a2a"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/StructureDefinition/mii-pr-onko-specimen"></profile>
+            </meta>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+         </Specimen>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:f706df6c-2849-38c0-b145-50e83560b7ea"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="f706df6c-2849-38c0-b145-50e83560b7ea"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-tumorzellgehalt"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="93356-4"></code>
+                  <display value="Cells with cytogenetic abnormality [#] in Blood or Tissue by Molecular genetics method"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <valueQuantity>
+               <value value="45.000000"></value>
+               <unit value="percent"></unit>
+               <system value="http://unitsofmeasure.org"></system>
+               <code value="%"></code>
+            </valueQuantity>
+            <method>
+               <coding>
+                  <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-bestimmungsmethode-tumorzellgehalt"></system>
+                  <code value="histologic"></code>
+               </coding>
+            </method>
+            <specimen>
+               <reference value="urn:uuid:f460f5c0-4f45-36ce-8216-f56cb97b3a2a"></reference>
+            </specimen>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:32fa2d84-d389-3f9f-8a71-e199849ac00f"></fullUrl>
+      <resource>
+         <Specimen xmlns="http://hl7.org/fhir">
+            <id value="32fa2d84-d389-3f9f-8a71-e199849ac00f"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-onko/StructureDefinition/mii-pr-onko-specimen"></profile>
+            </meta>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+         </Specimen>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:3e4d65b0-ea76-3587-87dd-65f4091df95d"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="3e4d65b0-ea76-3587-87dd-65f4091df95d"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-tumorzellgehalt"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="93356-4"></code>
+                  <display value="Cells with cytogenetic abnormality [#] in Blood or Tissue by Molecular genetics method"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <valueQuantity>
+               <value value="38.000000"></value>
+               <unit value="percent"></unit>
+               <system value="http://unitsofmeasure.org"></system>
+               <code value="%"></code>
+            </valueQuantity>
+            <method>
+               <coding>
+                  <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-bestimmungsmethode-tumorzellgehalt"></system>
+                  <code value="bioinformatic"></code>
+               </coding>
+            </method>
+            <specimen>
+               <reference value="urn:uuid:32fa2d84-d389-3f9f-8a71-e199849ac00f"></reference>
+            </specimen>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:c6fe1692-d350-3106-9667-090451632a82"></fullUrl>
+      <resource>
+         <DiagnosticReport xmlns="http://hl7.org/fhir">
+            <id value="c6fe1692-d350-3106-9667-090451632a82"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-ngs-bericht"></profile>
+            </meta>
+            <extension url="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-ex-mtb-ngs-bericht-genomic-study">
+               <valueReference>
+                  <reference value="urn:uuid:e746d703-db4d-38c7-8460-0868c4e1e27b"></reference>
+               </valueReference>
+            </extension>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v2-0074"></system>
+                  <code value="GE"></code>
+                  <display value="Genetics"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="51969-4"></code>
+                  <display value="Genetic analysis report"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <issued value="2026-05-20T00:00:00.000+00:00"></issued>
+            <result>
+               <reference value="urn:uuid:2af26b9f-336f-3773-b7b7-7d2fff333ba9"></reference>
+            </result>
+         </DiagnosticReport>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:e746d703-db4d-38c7-8460-0868c4e1e27b"></fullUrl>
+      <resource>
+         <Procedure xmlns="http://hl7.org/fhir">
+            <id value="e746d703-db4d-38c7-8460-0868c4e1e27b"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-genomic-study"></profile>
+            </meta>
+            <extension url="http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomic-study-analysis-ext">
+               <valueReference>
+                  <reference value="urn:uuid:d55cd725-a2fe-3041-b803-60889a0dd5ab"></reference>
+               </valueReference>
+            </extension>
+            <status value="completed"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <note>
+               <text value="NGS-Metadaten: Panel-Sequenzierung (DNA), Referenzgenom GRCh38"></text>
+            </note>
+         </Procedure>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:d55cd725-a2fe-3041-b803-60889a0dd5ab"></fullUrl>
+      <resource>
+         <Procedure xmlns="http://hl7.org/fhir">
+            <id value="d55cd725-a2fe-3041-b803-60889a0dd5ab"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-genomic-study-analysis"></profile>
+            </meta>
+            <extension url="http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomic-study-analysis-metrics">
+               <extension url="read-depth">
+                  <valueQuantity>
+                     <value value="850"></value>
+                     <unit value="x"></unit>
+                     <system value="http://unitsofmeasure.org"></system>
+                     <code value="1"></code>
+                  </valueQuantity>
+               </extension>
+               <extension url="sequencing-coverage">
+                  <valueQuantity>
+                     <value value="99.1"></value>
+                     <unit value="%"></unit>
+                     <system value="http://unitsofmeasure.org"></system>
+                     <code value="%"></code>
+                  </valueQuantity>
+               </extension>
+               <extension url="metrics-description">
+                  <valueString value="Sequencing Read Type: Paired-end; Read-Länge: 150 bp; Lückenstatistik: 0.8; Paired-end, Read-Länge 150 bp, mittlere Abdeckung 850x"></valueString>
+               </extension>
+            </extension>
+            <status value="completed"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+         </Procedure>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:2af26b9f-336f-3773-b7b7-7d2fff333ba9"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="2af26b9f-336f-3773-b7b7-7d2fff333ba9"></id>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v2-0074"></system>
+                  <code value="GE"></code>
+                  <display value="Genetics"></display>
+               </coding>
+            </category>
+            <code>
+               <text value="NGS-Ergebnisse"></text>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <hasMember>
+               <reference value="urn:uuid:5833a463-f9d9-3f7a-816e-0c8770169fa5"></reference>
+            </hasMember>
+            <hasMember>
+               <reference value="urn:uuid:1da199ca-3700-3f56-b47e-b89000a27ae4"></reference>
+            </hasMember>
+            <hasMember>
+               <reference value="urn:uuid:b09101a4-4164-3ce3-9613-29465ea1cfcf"></reference>
+            </hasMember>
+            <hasMember>
+               <reference value="urn:uuid:ceb27249-4bd5-380c-9e10-946e97f79596"></reference>
+            </hasMember>
+            <hasMember>
+               <reference value="urn:uuid:af0a959f-905f-377f-bddb-1d39808b32b9"></reference>
+            </hasMember>
+            <hasMember>
+               <reference value="urn:uuid:7ed9c46f-a8af-3a4c-afea-8d4dd00e80e6"></reference>
+            </hasMember>
+            <component>
+               <code>
+                  <coding>
+                     <system value="http://loinc.org"></system>
+                     <code value="69548-6"></code>
+                     <display value="Genetic variant assessment"></display>
+                  </coding>
+                  <text value="Einfache Variante"></text>
+               </code>
+               <valueString value="EGFR Exon-19-Deletion p.E746_A750del"></valueString>
+            </component>
+            <component>
+               <code>
+                  <coding>
+                     <system value="http://loinc.org"></system>
+                     <code value="69548-6"></code>
+                     <display value="Genetic variant assessment"></display>
+                  </coding>
+                  <text value="RNA-Fusion"></text>
+               </code>
+               <valueString value="nicht bestimmt (DNA-Panel)"></valueString>
+            </component>
+            <component>
+               <code>
+                  <coding>
+                     <system value="http://loinc.org"></system>
+                     <code value="69548-6"></code>
+                     <display value="Genetic variant assessment"></display>
+                  </coding>
+                  <text value="DNA-Fusion"></text>
+               </code>
+               <valueString value="keine nachgewiesen"></valueString>
+            </component>
+            <component>
+               <code>
+                  <coding>
+                     <system value="http://loinc.org"></system>
+                     <code value="69548-6"></code>
+                     <display value="Genetic variant assessment"></display>
+                  </coding>
+                  <text value="Copy-Number-Variante"></text>
+               </code>
+               <valueString value="EGFR-Amplifikation"></valueString>
+            </component>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:5833a463-f9d9-3f7a-816e-0c8770169fa5"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="5833a463-f9d9-3f7a-816e-0c8770169fa5"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-mutationslast"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"></system>
+                  <code value="biomarker-category"></code>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="94076-7"></code>
+                  <display value="Mutations/Megabase [# Ratio] in Tumor"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <valueQuantity>
+               <value value="5.1"></value>
+               <unit value="Mutations/Megabase"></unit>
+               <system value="http://unitsofmeasure.org"></system>
+               <code value="1/1000000{Base}"></code>
+            </valueQuantity>
+            <interpretation>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation"></system>
+                  <code value="L"></code>
+                  <display value="Low"></display>
+               </coding>
+            </interpretation>
+            <note>
+               <text value="5.1 Mut/Mb, niedrig"></text>
+            </note>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:1da199ca-3700-3f56-b47e-b89000a27ae4"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="1da199ca-3700-3f56-b47e-b89000a27ae4"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-hrd-score"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v2-0074"></system>
+                  <code value="GE"></code>
+                  <display value="Genetics"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"></system>
+                  <code value="biomarker-category"></code>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="107286-7"></code>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <valueInteger value="9"></valueInteger>
+            <interpretation>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation"></system>
+                  <code value="L"></code>
+                  <display value="Low"></display>
+               </coding>
+            </interpretation>
+            <note>
+               <text value="9, niedrig"></text>
+            </note>
+            <component>
+               <code>
+                  <coding>
+                     <system value="https://nih-ncpi.github.io/ncpi-fhir-ig/CodeSystem-ncit.html"></system>
+                     <code value="C18016"></code>
+                     <display value="Loss of Heterozygosity"></display>
+                  </coding>
+               </code>
+               <valueInteger value="4"></valueInteger>
+            </component>
+            <component>
+               <code>
+                  <coding>
+                     <system value="https://nih-ncpi.github.io/ncpi-fhir-ig/CodeSystem-ncit.html"></system>
+                     <code value="C129774"></code>
+                     <display value="Telomeric Allelic Imbalance Region"></display>
+                  </coding>
+               </code>
+               <valueInteger value="2"></valueInteger>
+            </component>
+            <component>
+               <code>
+                  <coding>
+                     <system value="https://nih-ncpi.github.io/ncpi-fhir-ig/CodeSystem-ncit.html"></system>
+                     <code value="C120466"></code>
+                     <display value="Large-Scale State Transition"></display>
+                  </coding>
+               </code>
+               <valueInteger value="3"></valueInteger>
+            </component>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:b09101a4-4164-3ce3-9613-29465ea1cfcf"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="b09101a4-4164-3ce3-9613-29465ea1cfcf"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-brcaness"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v2-0074"></system>
+                  <code value="GE"></code>
+                  <display value="Genetics"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"></system>
+                  <code value="biomarker-category"></code>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-molekulare-biomarker"></system>
+                  <code value="brcaness"></code>
+                  <display value="BRCAness"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <valueQuantity>
+               <value value="0.04"></value>
+               <unit value="Score"></unit>
+               <system value="http://unitsofmeasure.org"></system>
+               <code value="1"></code>
+            </valueQuantity>
+            <interpretation>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation"></system>
+                  <code value="L"></code>
+                  <display value="Low"></display>
+               </coding>
+            </interpretation>
+            <note>
+               <text value="nicht nachgewiesen"></text>
+            </note>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:ceb27249-4bd5-380c-9e10-946e97f79596"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="ceb27249-4bd5-380c-9e10-946e97f79596"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-mikrosatelliteninstabilitaet"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"></system>
+                  <code value="biomarker-category"></code>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="81695-9"></code>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <valueQuantity>
+               <value value="0.9"></value>
+               <unit value="%"></unit>
+               <system value="http://unitsofmeasure.org"></system>
+               <code value="%"></code>
+            </valueQuantity>
+            <interpretation>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="LA14122-8"></code>
+                  <display value="Stable"></display>
+               </coding>
+            </interpretation>
+            <note>
+               <text value="MSS"></text>
+            </note>
+            <method>
+               <coding>
+                  <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-msi-method-type"></system>
+                  <code value="bioinformatic"></code>
+                  <display value="Sequenzierung"></display>
+               </coding>
+            </method>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:af0a959f-905f-377f-bddb-1d39808b32b9"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="af0a959f-905f-377f-bddb-1d39808b32b9"></id>
+            <meta>
+               <profile value="http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/variant"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v2-0074"></system>
+                  <code value="GE"></code>
+                  <display value="Genetics"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="69548-6"></code>
+                  <display value="Genetic variant assessment"></display>
+               </coding>
+               <text value="RNA-Seq"></text>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <dataAbsentReason>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/data-absent-reason"></system>
+                  <code value="unknown"></code>
+                  <display value="Unknown"></display>
+               </coding>
+            </dataAbsentReason>
+            <note>
+               <text value="nicht bestimmt (DNA-Panel)"></text>
+            </note>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:7ed9c46f-a8af-3a4c-afea-8d4dd00e80e6"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="7ed9c46f-a8af-3a4c-afea-8d4dd00e80e6"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-ploidie"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"></system>
+                  <code value="biomarker-category"></code>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="https://nih-ncpi.github.io/ncpi-fhir-ig/CodeSystem-ncit.html"></system>
+                  <code value="C18303"></code>
+                  <display value="DNA Ploidy Analysis"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <valueQuantity>
+               <value value="2.3"></value>
+            </valueQuantity>
+            <interpretation>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation"></system>
+                  <code value="I"></code>
+                  <display value="Intermediate"></display>
+               </coding>
+            </interpretation>
+            <note>
+               <text value="2.3"></text>
+            </note>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:581b2379-2528-3a6a-950c-681533be2283"></fullUrl>
+      <resource>
+         <DiagnosticReport xmlns="http://hl7.org/fhir">
+            <id value="581b2379-2528-3a6a-950c-681533be2283"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-ngs-bericht"></profile>
+            </meta>
+            <extension url="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-ex-mtb-ngs-bericht-genomic-study">
+               <valueReference>
+                  <reference value="urn:uuid:a3a8d645-1464-3b4a-8fd3-9e17d0044ecb"></reference>
+               </valueReference>
+            </extension>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v2-0074"></system>
+                  <code value="GE"></code>
+                  <display value="Genetics"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="51969-4"></code>
+                  <display value="Genetic analysis report"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <issued value="2026-05-27T00:00:00.000+00:00"></issued>
+            <result>
+               <reference value="urn:uuid:50dcccc7-624c-31cb-96f5-e2b244b6a04d"></reference>
+            </result>
+         </DiagnosticReport>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:a3a8d645-1464-3b4a-8fd3-9e17d0044ecb"></fullUrl>
+      <resource>
+         <Procedure xmlns="http://hl7.org/fhir">
+            <id value="a3a8d645-1464-3b4a-8fd3-9e17d0044ecb"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-genomic-study"></profile>
+            </meta>
+            <extension url="http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomic-study-analysis-ext">
+               <valueReference>
+                  <reference value="urn:uuid:59684189-242c-3776-9282-76ecf474825c"></reference>
+               </valueReference>
+            </extension>
+            <status value="completed"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <note>
+               <text value="NGS-Metadaten: RNA-Panel"></text>
+            </note>
+         </Procedure>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:59684189-242c-3776-9282-76ecf474825c"></fullUrl>
+      <resource>
+         <Procedure xmlns="http://hl7.org/fhir">
+            <id value="59684189-242c-3776-9282-76ecf474825c"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-genomic-study-analysis"></profile>
+            </meta>
+            <extension url="http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomic-study-analysis-metrics">
+               <extension url="read-depth">
+                  <valueQuantity>
+                     <value value="120"></value>
+                     <unit value="x"></unit>
+                     <system value="http://unitsofmeasure.org"></system>
+                     <code value="1"></code>
+                  </valueQuantity>
+               </extension>
+               <extension url="sequencing-coverage">
+                  <valueQuantity>
+                     <value value="96.4"></value>
+                     <unit value="%"></unit>
+                     <system value="http://unitsofmeasure.org"></system>
+                     <code value="%"></code>
+                  </valueQuantity>
+               </extension>
+               <extension url="metrics-description">
+                  <valueString value="Sequencing Read Type: Paired-end; Read-Länge: 100 bp; Lückenstatistik: 0.8; Paired-end, Read-Länge 100 bp, 25 Mio. Reads"></valueString>
+               </extension>
+            </extension>
+            <status value="completed"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+         </Procedure>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:50dcccc7-624c-31cb-96f5-e2b244b6a04d"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="50dcccc7-624c-31cb-96f5-e2b244b6a04d"></id>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v2-0074"></system>
+                  <code value="GE"></code>
+                  <display value="Genetics"></display>
+               </coding>
+            </category>
+            <code>
+               <text value="NGS-Ergebnisse"></text>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <hasMember>
+               <reference value="urn:uuid:732d3396-7bd7-31e6-aa2c-2de7879e0524"></reference>
+            </hasMember>
+            <hasMember>
+               <reference value="urn:uuid:630f6e09-eb6c-3138-8844-305af8a264fc"></reference>
+            </hasMember>
+            <hasMember>
+               <reference value="urn:uuid:9118af08-26f2-350c-ac63-2565b09a7e0a"></reference>
+            </hasMember>
+            <hasMember>
+               <reference value="urn:uuid:d11c7886-38c1-3202-9820-c8ef80bfc8ad"></reference>
+            </hasMember>
+            <hasMember>
+               <reference value="urn:uuid:da857b13-72fe-3e05-a0e7-cd50fec1d835"></reference>
+            </hasMember>
+            <hasMember>
+               <reference value="urn:uuid:c4871afe-fe20-3134-af22-6b4648f13b0e"></reference>
+            </hasMember>
+            <component>
+               <code>
+                  <coding>
+                     <system value="http://loinc.org"></system>
+                     <code value="69548-6"></code>
+                     <display value="Genetic variant assessment"></display>
+                  </coding>
+                  <text value="Einfache Variante"></text>
+               </code>
+               <valueString value="EGFR Exon-19-Deletion auf RNA-Ebene bestätigt"></valueString>
+            </component>
+            <component>
+               <code>
+                  <coding>
+                     <system value="http://loinc.org"></system>
+                     <code value="69548-6"></code>
+                     <display value="Genetic variant assessment"></display>
+                  </coding>
+                  <text value="RNA-Fusion"></text>
+               </code>
+               <valueString value="keine ALK-, ROS1- oder RET-Fusion nachgewiesen"></valueString>
+            </component>
+            <component>
+               <code>
+                  <coding>
+                     <system value="http://loinc.org"></system>
+                     <code value="69548-6"></code>
+                     <display value="Genetic variant assessment"></display>
+                  </coding>
+                  <text value="DNA-Fusion"></text>
+               </code>
+               <valueString value="nicht bestimmt (RNA-Panel)"></valueString>
+            </component>
+            <component>
+               <code>
+                  <coding>
+                     <system value="http://loinc.org"></system>
+                     <code value="69548-6"></code>
+                     <display value="Genetic variant assessment"></display>
+                  </coding>
+                  <text value="Copy-Number-Variante"></text>
+               </code>
+               <valueString value="nicht bestimmt (RNA-Panel)"></valueString>
+            </component>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:732d3396-7bd7-31e6-aa2c-2de7879e0524"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="732d3396-7bd7-31e6-aa2c-2de7879e0524"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-mutationslast"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"></system>
+                  <code value="biomarker-category"></code>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="94076-7"></code>
+                  <display value="Mutations/Megabase [# Ratio] in Tumor"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <dataAbsentReason>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/data-absent-reason"></system>
+                  <code value="unknown"></code>
+                  <display value="Unknown"></display>
+               </coding>
+            </dataAbsentReason>
+            <note>
+               <text value="nicht bestimmt (RNA-Panel)"></text>
+            </note>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:630f6e09-eb6c-3138-8844-305af8a264fc"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="630f6e09-eb6c-3138-8844-305af8a264fc"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-hrd-score"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v2-0074"></system>
+                  <code value="GE"></code>
+                  <display value="Genetics"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"></system>
+                  <code value="biomarker-category"></code>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="107286-7"></code>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <dataAbsentReason>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/data-absent-reason"></system>
+                  <code value="unknown"></code>
+                  <display value="Unknown"></display>
+               </coding>
+            </dataAbsentReason>
+            <note>
+               <text value="nicht bestimmt (RNA-Panel)"></text>
+            </note>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:9118af08-26f2-350c-ac63-2565b09a7e0a"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="9118af08-26f2-350c-ac63-2565b09a7e0a"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-brcaness"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v2-0074"></system>
+                  <code value="GE"></code>
+                  <display value="Genetics"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"></system>
+                  <code value="biomarker-category"></code>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-molekulare-biomarker"></system>
+                  <code value="brcaness"></code>
+                  <display value="BRCAness"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <dataAbsentReason>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/data-absent-reason"></system>
+                  <code value="unknown"></code>
+                  <display value="Unknown"></display>
+               </coding>
+            </dataAbsentReason>
+            <note>
+               <text value="nicht bestimmt (RNA-Panel)"></text>
+            </note>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:d11c7886-38c1-3202-9820-c8ef80bfc8ad"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="d11c7886-38c1-3202-9820-c8ef80bfc8ad"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-mikrosatelliteninstabilitaet"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"></system>
+                  <code value="biomarker-category"></code>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="81695-9"></code>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <dataAbsentReason>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/data-absent-reason"></system>
+                  <code value="unknown"></code>
+                  <display value="Unknown"></display>
+               </coding>
+            </dataAbsentReason>
+            <note>
+               <text value="nicht bestimmt (RNA-Panel)"></text>
+            </note>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:da857b13-72fe-3e05-a0e7-cd50fec1d835"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="da857b13-72fe-3e05-a0e7-cd50fec1d835"></id>
+            <meta>
+               <profile value="http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/variant"></profile>
+            </meta>
+            <identifier>
+               <value value="RNA-NSCLC-1"></value>
+            </identifier>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/v2-0074"></system>
+                  <code value="GE"></code>
+                  <display value="Genetics"></display>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="http://loinc.org"></system>
+                  <code value="69548-6"></code>
+                  <display value="Genetic variant assessment"></display>
+               </coding>
+               <text value="RNA-Seq"></text>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <note>
+               <text value="EGFR überexprimiert"></text>
+            </note>
+            <component>
+               <code>
+                  <coding>
+                     <system value="http://loinc.org"></system>
+                     <code value="48018-6"></code>
+                  </coding>
+                  <text value="Gen"></text>
+               </code>
+               <valueCodeableConcept>
+                  <text value="EGFR"></text>
+               </valueCodeableConcept>
+            </component>
+            <component>
+               <code>
+                  <coding>
+                     <system value="http://loinc.org"></system>
+                     <code value="81252-9"></code>
+                  </coding>
+                  <text value="Ensembl-ID"></text>
+               </code>
+               <valueCodeableConcept>
+                  <text value="ENSG00000146648"></text>
+               </valueCodeableConcept>
+            </component>
+            <component>
+               <code>
+                  <coding>
+                     <system value="http://loinc.org"></system>
+                     <code value="81252-9"></code>
+                  </coding>
+                  <text value="Entrez-ID"></text>
+               </code>
+               <valueCodeableConcept>
+                  <text value="1956"></text>
+               </valueCodeableConcept>
+            </component>
+            <component>
+               <code>
+                  <text value="Transcript ID"></text>
+               </code>
+               <valueCodeableConcept>
+                  <text value="ENST00000275493"></text>
+               </valueCodeableConcept>
+            </component>
+            <component>
+               <code>
+                  <text value="Transcripts per million"></text>
+               </code>
+               <valueRatio>
+                  <numerator>
+                     <value value="268.300000"></value>
+                  </numerator>
+                  <denominator>
+                     <value value="1000000"></value>
+                  </denominator>
+               </valueRatio>
+            </component>
+            <component>
+               <code>
+                  <text value="Tissue corrected expression"></text>
+               </code>
+               <valueBoolean value="true"></valueBoolean>
+            </component>
+            <component>
+               <code>
+                  <text value="Raw counts"></text>
+               </code>
+               <valueQuantity>
+                  <value value="9720"></value>
+               </valueQuantity>
+            </component>
+            <component>
+               <code>
+                  <text value="Library size"></text>
+               </code>
+               <valueQuantity>
+                  <value value="25000000"></value>
+               </valueQuantity>
+            </component>
+            <component>
+               <code>
+                  <text value="Cohort ranking"></text>
+               </code>
+               <valueQuantity>
+                  <value value="8"></value>
+               </valueQuantity>
+            </component>
+         </Observation>
+      </resource>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:c4871afe-fe20-3134-af22-6b4648f13b0e"></fullUrl>
+      <resource>
+         <Observation xmlns="http://hl7.org/fhir">
+            <id value="c4871afe-fe20-3134-af22-6b4648f13b0e"></id>
+            <meta>
+               <profile value="https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/StructureDefinition/mii-pr-mtb-ploidie"></profile>
+            </meta>
+            <status value="final"></status>
+            <category>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/observation-category"></system>
+                  <code value="laboratory"></code>
+                  <display value="Laboratory"></display>
+               </coding>
+            </category>
+            <category>
+               <coding>
+                  <system value="http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"></system>
+                  <code value="biomarker-category"></code>
+               </coding>
+            </category>
+            <code>
+               <coding>
+                  <system value="https://nih-ncpi.github.io/ncpi-fhir-ig/CodeSystem-ncit.html"></system>
+                  <code value="C18303"></code>
+                  <display value="DNA Ploidy Analysis"></display>
+               </coding>
+            </code>
+            <subject>
+               <reference value="urn:uuid:517b53fa-c64f-3fd2-a153-80ecd4cd9bb5"></reference>
+            </subject>
+            <dataAbsentReason>
+               <coding>
+                  <system value="http://terminology.hl7.org/CodeSystem/data-absent-reason"></system>
+                  <code value="unknown"></code>
+                  <display value="Unknown"></display>
+               </coding>
+            </dataAbsentReason>
+            <note>
+               <text value="nicht bestimmt (RNA-Panel)"></text>
+            </note>
+         </Observation>
+      </resource>
+   </entry>
+</Bundle>
