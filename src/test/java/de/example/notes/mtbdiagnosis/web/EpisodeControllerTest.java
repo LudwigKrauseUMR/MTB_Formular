@@ -231,6 +231,27 @@ class EpisodeControllerTest {
 			.containsEntry("tumorzellgehaltWert", "0.7");
 	}
 
+	/** MTB-129: the NGS-Bericht has one text field per direct part of the model and is marked as exported. */
+	@Test
+	void ngsBerichtHasATextFieldForEveryDirectPart() throws Exception {
+		when(episodes.getParts(5L, EpisodePartType.NGS_BERICHT))
+			.thenReturn(List.of(new EpisodePartRow(1L, Map.of("tmb", "5.1 Mut/Mb"))));
+
+		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn()
+			.getResponse().getContentAsString();
+
+		for (String key : List.of("erstellungsdatum", "ngsQc", "ngsMetadaten", "tmb", "hrdScore", "brcaness", "msi",
+				"einfacheVariante", "rnaSeq", "rnaFusion", "dnaFusion", "ploidie", "cnv")) {
+			assertThat(html).contains("name=\"rows[0].values[" + key + "]\"");
+		}
+		assertThat(html).contains("value=\"5.1 Mut/Mb\"", "mii-pr-mtb-ngs-bericht");
+
+		mvc.perform(post("/episodes/5/parts/ngs-bericht").param("action", "save")
+			.param("rows[0].values[tmb]", "x".repeat(4001)))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string(containsString("TMB: at most 4000 characters.")));
+	}
+
 	@Test
 	void valuesThatDoNotFitTheirKindAnswer400() throws Exception {
 		mvc.perform(post("/episodes/5/parts/vortherapie").param("action", "save")

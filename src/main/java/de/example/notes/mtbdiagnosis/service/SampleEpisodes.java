@@ -14,7 +14,7 @@ import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
  * MTB-122: example episode data for the sample cases of {@link SampleData} (fictitious): Anmeldedatum and entries for
  * every first-degree part, entered as the strings of the simple forms. Codes are plain codes (MV64e style), not
  * checked against MII value sets yet. MTB-125: Einwilligung (SNOMED yes/no), ECOG (with its score) and Probe
- * (Tumorzellgehalt in %, method code) are valid for their FHIR profiles.
+ * (Tumorzellgehalt in %, method code) are valid for their FHIR profiles. MTB-129: NGS-Bericht with simple texts.
  */
 final class SampleEpisodes {
 
@@ -41,7 +41,19 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "bioinformatic", "tumorzellgehaltWert", "65")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "MGMT-Methylierung")
-			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-09-30")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-09-30",
+					"ngsQc", "Paired-end, Read-Länge 150 bp",
+					"ngsMetadaten", "Panel-Sequenzierung, Referenzgenom GRCh38",
+					"tmb", "3.2 Mut/Mb, niedrig",
+					"hrdScore", "12, niedrig",
+					"brcaness", "nicht nachgewiesen",
+					"msi", "MSS",
+					"einfacheVariante", "TERT c.-124C>T",
+					"rnaSeq", "EGFR überexprimiert",
+					"rnaFusion", "keine nachgewiesen",
+					"dnaFusion", "keine nachgewiesen",
+					"ploidie", "2.1",
+					"cnv", "EGFR-Amplifikation; CDKN2A/B-Deletion")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-10-08", "protokollauszug",
 					"Rezidiv eines IDH-Wildtyp-Glioblastoms; keine zielgerichtete Option, Studieneinschluss prüfen.",
 					"statusBegruendung", "Keine Therapieempfehlung mit ausreichender Evidenz.")
@@ -57,8 +69,14 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "45")
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "bioinformatic", "tumorzellgehaltWert", "38")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
-			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-20")
-			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-27")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-20",
+					"ngsMetadaten", "Panel-Sequenzierung (DNA), Referenzgenom GRCh38",
+					"tmb", "5.1 Mut/Mb, niedrig",
+					"msi", "MSS",
+					"einfacheVariante", "EGFR Exon-19-Deletion p.E746_A750del")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-27",
+					"ngsMetadaten", "RNA-Panel",
+					"rnaFusion", "keine ALK-, ROS1- oder RET-Fusion nachgewiesen")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-06-03", "protokollauszug",
 					"EGFR Exon-19-Deletion nachgewiesen; Empfehlung Osimertinib.", "statusBegruendung",
 					"Therapieempfehlung ausgesprochen.")
@@ -73,7 +91,10 @@ final class SampleEpisodes {
 			.add(EpisodePartType.ECOG, "datum", "2026-03-16", "allgemeinerLeistungszustand", "0")
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "60")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
-			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-04-01")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-04-01",
+					"tmb", "4.4 Mut/Mb, niedrig",
+					"msi", "MSS",
+					"einfacheVariante", "BRAF p.V600E")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-04-09", "protokollauszug",
 					"BRAF V600E, MSS; Empfehlung Encorafenib + Cetuximab.", "statusBegruendung",
 					"Therapieempfehlung ausgesprochen.")
@@ -91,7 +112,10 @@ final class SampleEpisodes {
 			.add(EpisodePartType.ECOG, "datum", "2026-03-30", "allgemeinerLeistungszustand", "3")
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "80")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
-			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2025-11-28")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2025-11-28",
+					"tmb", "2.8 Mut/Mb, niedrig",
+					"hrdScore", "18, niedrig",
+					"einfacheVariante", "PIK3CA p.H1047R")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2025-12-04", "protokollauszug",
 					"PIK3CA H1047R; Empfehlung Alpelisib + Fulvestrant.", "statusBegruendung",
 					"Therapieempfehlung ausgesprochen.")

@@ -63,7 +63,7 @@ public class MtbFhirExportService {
 
 	/**
 	 * The diagnosis {@code pk} and its patient as FHIR resources in a collection Bundle; MTB-125: with the Einwilligung,
-	 * ECOG and Probe entries of the diagnosis' episode of care.
+	 * ECOG, Probe and NGS-Bericht (MTB-129) entries of the diagnosis' episode of care.
 	 */
 	@Transactional(readOnly = true)
 	public Bundle toBundle(Long pk) {
@@ -81,7 +81,8 @@ public class MtbFhirExportService {
 
 	/**
 	 * MTB-128: the whole Molekulares Tumorboard (episode of care) {@code episodePk} as a collection Bundle: its patient,
-	 * every diagnosis (oldest first) with its Tumorausbreitung and WHO grade, and the Einwilligung, ECOG and Probe
+	 * every diagnosis (oldest first) with its Tumorausbreitung and WHO grade, and the Einwilligung, ECOG, Probe
+	 * and NGS-Bericht (MTB-129)
 	 * entries, with the same resources and ids as the diagnosis export. Vortherapie and the other parts have no FHIR
 	 * mapping yet. Throws {@link EpisodeNotFoundException} for an unknown episode.
 	 */

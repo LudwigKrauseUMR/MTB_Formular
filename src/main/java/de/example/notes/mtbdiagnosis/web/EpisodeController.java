@@ -134,7 +134,8 @@ public class EpisodeController {
 
 	/**
 	 * MTB-128: the FHIR export of the Molekulares Tumorboard: the contents under Allgemein that have a FHIR mapping
-	 * (patient, diagnoses with Tumorausbreitung and WHO grade, Einwilligung, ECOG, Probe).
+	 * (patient, diagnoses with Tumorausbreitung and WHO grade, Einwilligung, ECOG, Probe) and,
+	 * MTB-129, the NGS-Berichte.
 	 */
 	@GetMapping("/{pk}/fhir.xml")
 	ResponseEntity<byte[]> exportFhirXml(@PathVariable Long pk) {
@@ -157,7 +158,7 @@ public class EpisodeController {
 		String label = "Molekulares Tumorboard " + navigation.patientId()
 				+ (navigation.anmeldedatum() == null ? "" : " " + navigation.anmeldedatum().format(DAY));
 		model.addAttribute("subject", label);
-		model.addAttribute("subjectText", "this Molekulares Tumorboard (patient, diagnoses, Einwilligung, ECOG, Probe)");
+		model.addAttribute("subjectText", "this Molekulares Tumorboard (patient, diagnoses, Einwilligung, ECOG, Probe, NGS-Bericht)");
 		model.addAttribute("backUrl", AllgemeinPage.url(pk, null));
 		model.addAttribute("backLabel", "Back to Allgemein");
 		model.addAttribute("againUrl", "/episodes/" + pk + "/validation");

@@ -21,7 +21,7 @@
 		</div>
 	</div>
 	<p class="muted">FHIR export and validation contain the patient, every diagnosis (with Tumorausbreitung and WHO
-		grade), Einwilligung, ECOG and Probe. Vortherapie has no FHIR mapping yet and is not exported.</p>
+		grade), Einwilligung, ECOG and Probe, and the NGS-Berichte. Vortherapie has no FHIR mapping yet and is not exported.</p>
 
 	<h2 class="part-title" id="tumorboard">Molekulares Tumorboard</h2>
 	<form th:object="${tumorboardForm}" method="post" novalidate th:action="@{/episodes/{pk}(pk=${pk})} + '#tumorboard'">
