@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -31,6 +32,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import de.example.notes.mtbdiagnosis.dto.FhirValidationResult;
+import de.example.notes.mtbdiagnosis.dto.FhirValidationIssue;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeForm;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodeNavigation;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
@@ -108,7 +111,7 @@ class EpisodeControllerTest {
 		when(episodes.create(any())).thenReturn(7L);
 
 		mvc.perform(post("/episodes").param("patientId", " P-7 ").param("anmeldedatum", "2026-12-01"))
-			.andExpect(redirectedUrl("/episodes/7"))
+			.andExpect(redirectedUrl("/episodes/7/allgemein"))
 			.andExpect(flash().attribute("message", "Molekulares Tumorboard saved."));
 
 		ArgumentCaptor<EpisodeForm> form = ArgumentCaptor.forClass(EpisodeForm.class);
@@ -125,9 +128,17 @@ class EpisodeControllerTest {
 		verify(episodes, never()).create(any());
 	}
 
+	/** MTB-128: the Molekulares Tumorboard opens on its Allgemein page; the contents overview is gone. */
 	@Test
-	void detailShowsTheTreeWithEveryFirstDegreePart() throws Exception {
-		String html = mvc.perform(get("/episodes/5")).andExpect(status().isOk()).andReturn().getResponse()
+	void episodeOpensOnItsAllgemeinPage() throws Exception {
+		mvc.perform(get("/episodes/5")).andExpect(redirectedUrl("/episodes/5/allgemein"));
+		mvc.perform(get("/episodes/99")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void treeShowsEveryFirstDegreePart() throws Exception {
+		stubDiagnosis11();
+		String html = mvc.perform(get("/episodes/5/allgemein")).andExpect(status().isOk()).andReturn().getResponse()
 			.getContentAsString();
 
 		int start = html.indexOf("<nav class=\"toc tree\"");
@@ -137,6 +148,7 @@ class EpisodeControllerTest {
 			String link = type.isAllgemein() ? "/episodes/5/allgemein#" : "/episodes/5/parts/";
 			assertThat(tree).as(type.name()).contains("href=\"" + link + type.getSlug() + "\"");
 		}
+		assertThat(tree).as("MTB-128: the Tumorboard link leads to Allgemein").doesNotContain("href=\"/episodes/5\"");
 		assertThat(tree).contains("href=\"/episodes/5/allgemein\"", "href=\"/mtb-diagnoses/11\"",
 				"href=\"/mtb-diagnoses/11/edit#grading\"", "href=\"/mtb-diagnoses/new?episode=5\"");
 		assertThat(tree).as("model order: Einwilligung, Diagnose, Vortherapie")
@@ -153,7 +165,7 @@ class EpisodeControllerTest {
 			.andExpect(content().string(containsString("readonly")));
 
 		mvc.perform(post("/episodes/5").param("patientId", "OTHER").param("anmeldedatum", "2026-10-01"))
-			.andExpect(redirectedUrl("/episodes/5"));
+			.andExpect(redirectedUrl("/episodes/5/allgemein"));
 
 		ArgumentCaptor<EpisodeForm> form = ArgumentCaptor.forClass(EpisodeForm.class);
 		verify(episodes).update(eq(5L), form.capture());
@@ -330,9 +342,12 @@ class EpisodeControllerTest {
 		assertThat(content).containsSubsequence("id=\"tumorboard\"", "name=\"anmeldedatum\"", "id=\"einwilligung\"",
 				"id=\"diagnose\"", "id=\"diagnosis-11\"", "id=\"vortherapie\"", "value=\"Temozolomid\"", "id=\"ecog\"",
 				"<option value=\"2\" selected=\"selected\">", "id=\"probe\"");
-		assertThat(content).as("the diagnosis' content is open, with unique section ids")
-			.contains("id=\"diagnosis-11-grading\"", "id=\"diagnosis-11-notes\"", "C34.1", "href=\"/mtb-diagnoses/11/edit\"")
-			.doesNotContain("<details");
+		assertThat(content).as("MTB-128: the diagnosis is open for editing, with unique section ids")
+			.contains("id=\"diagnosis-11-grading\"", "id=\"diagnosis-11-notes\"", "action=\"/mtb-diagnoses/11\"",
+					"name=\"diagnosis.code.code\"", "value=\"C34.1\"", "value=\"save:grading\"")
+			.doesNotContain("<details", "Cancel");
+		assertThat(content).as("MTB-128: FHIR export and validation of the Tumorboard")
+			.contains("href=\"/episodes/5/fhir.xml\"", "href=\"/episodes/5/validation\"", "Vortherapie has no FHIR mapping yet");
 		assertThat(content).as("each part form returns to its section")
 			.contains("action=\"/episodes/5/parts/ecog#ecog\"", "action=\"/episodes/5/parts/probe#probe\"",
 					"action=\"/episodes/5#tumorboard\"", "name=\"back\" value=\"allgemein\"")
@@ -344,6 +359,48 @@ class EpisodeControllerTest {
 	@Test
 	void allgemeinOfUnknownEpisodeIs404() throws Exception {
 		mvc.perform(get("/episodes/99/allgemein")).andExpect(status().isNotFound());
+	}
+
+	/** MTB-128: the FHIR export of the whole Molekulares Tumorboard. */
+	@Test
+	void tumorboardFhirExportDownloadsXmlFile() throws Exception {
+		byte[] xml = "<Bundle xmlns=\"http://hl7.org/fhir\"/>".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+		when(fhirExport.exportEpisodeXml(5L)).thenReturn(new de.example.notes.mtbdiagnosis.service.FhirXmlExport("MTB-tumorboard-5.xml", xml));
+
+		mvc.perform(get("/episodes/5/fhir.xml"))
+			.andExpect(status().isOk())
+			.andExpect(header().string("Content-Type", "application/fhir+xml;charset=UTF-8"))
+			.andExpect(header().string("Content-Disposition", "attachment; filename=\"MTB-tumorboard-5.xml\""))
+			.andExpect(content().bytes(xml));
+		when(fhirExport.exportEpisodeXml(99L)).thenThrow(new EpisodeNotFoundException(99L));
+		mvc.perform(get("/episodes/99/fhir.xml")).andExpect(status().isNotFound());
+	}
+
+	/** MTB-128: the Tumorboard's export checked by the MII FHIR validator. */
+	@Test
+	void tumorboardValidationListsTheValidatorIssues() throws Exception {
+		when(fhirValidation.validateEpisode(5L)).thenReturn(new FhirValidationResult("http://localhost:8083/validateResource",
+				null, List.of(new FhirValidationIssue("error", "Bundle.entry[1].resource.code", "Code not in value set"))));
+
+		mvc.perform(get("/episodes/5/validation"))
+			.andExpect(status().isOk())
+			.andExpect(view().name("mtb-diagnoses/validation"))
+			.andExpect(content().string(containsString("FHIR validation Molekulares Tumorboard P-5 22.09.2026")))
+			.andExpect(content().string(containsString("Not valid.")))
+			.andExpect(content().string(containsString("Code not in value set")))
+			.andExpect(content().string(containsString("href=\"/episodes/5/allgemein\"")))
+			.andExpect(content().string(containsString("href=\"/episodes/5/fhir.xml\"")));
+	}
+
+	@Test
+	void tumorboardValidationWithoutValidatorAnswers502() throws Exception {
+		when(fhirValidation.validateEpisode(5L)).thenReturn(FhirValidationResult.unavailable("http://v/validateResource",
+				"The FHIR validator is not reachable at http://v/validateResource. Is it running?"));
+
+		mvc.perform(get("/episodes/5/validation"))
+			.andExpect(status().isBadGateway())
+			.andExpect(content().string(containsString("The FHIR validator is not reachable")));
+		mvc.perform(get("/episodes/99/validation")).andExpect(status().isNotFound());
 	}
 
 	/** MTB-127: saving a part on the Allgemein page goes back there, at the part's section. */

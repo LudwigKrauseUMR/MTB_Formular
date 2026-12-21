@@ -1,5 +1,8 @@
 package de.example.notes.mtbdiagnosis.web;
 
+import de.example.notes.mtbdiagnosis.domain.StagingMethodCode;
+import de.example.notes.mtbdiagnosis.domain.GuidelineTreatmentStatusCode;
+import de.example.notes.mtbdiagnosis.domain.DiagnosisTypeCode;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -224,5 +227,17 @@ final class DiagnosisFormSupport {
 
 	private static boolean isEmpty(String s) {
 		return s == null || s.isBlank();
+	}
+
+	/** MTB-128: the reference data of the diagnosis form (code lists, labels, system hints, value suggestions). */
+	static void addReferenceData(org.springframework.ui.Model model) {
+		model.addAttribute("typeCodes", DiagnosisTypeCode.values());
+		model.addAttribute("guidelineStatuses", GuidelineTreatmentStatusCode.values());
+		model.addAttribute("stagingMethods", StagingMethodCode.values());
+		model.addAttribute("typeLabels", PatientBinding.labels(DiagnosisTypeCode.values()));
+		model.addAttribute("guidelineLabels", PatientBinding.labels(GuidelineTreatmentStatusCode.values()));
+		model.addAttribute("stagingLabels", PatientBinding.labels(StagingMethodCode.values()));
+		model.addAttribute("systemHints", SYSTEM_HINTS);
+		model.addAttribute("suggestions", ValueSuggestions.ALL);
 	}
 }

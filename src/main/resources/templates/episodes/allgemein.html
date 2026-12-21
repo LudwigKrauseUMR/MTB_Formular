@@ -10,11 +10,21 @@
 	<nav th:replace="~{navigation :: tree(${patientNavigation}, ${navigation}, 'allgemein', null, false)}"></nav>
 	<div class="content allgemein">
 	<div th:replace="~{fragments :: flash}"></div>
-	<h1>Allgemein <small class="muted">Molekulares Tumorboard <span th:text="${navigation.patientId}">P-1</span>
-		<span th:if="${navigation.anmeldedatum}" th:text="${#temporals.format(navigation.anmeldedatum, 'dd.MM.yyyy')}">22.09.2026</span></small></h1>
+	<div class="title-row">
+		<h1>Allgemein <small class="muted">Molekulares Tumorboard <span th:text="${navigation.patientId}">P-1</span>
+			<span th:if="${navigation.anmeldedatum}" th:text="${#temporals.format(navigation.anmeldedatum, 'dd.MM.yyyy')}">22.09.2026</span></small></h1>
+		<!--/* MTB-128: FHIR export and validation of the contents under Allgemein that have a FHIR mapping. */-->
+		<div class="actions">
+			<a class="button" th:href="@{/episodes/{pk}/fhir.xml(pk=${pk})}" download>Export FHIR XML</a>
+			<a class="button" th:href="@{/episodes/{pk}/validation(pk=${pk})}"
+			   title="Send the FHIR export of this Molekulares Tumorboard to the MII FHIR validator and show the result">Validate FHIR (MII)</a>
+		</div>
+	</div>
+	<p class="muted">FHIR export and validation contain the patient, every diagnosis (with Tumorausbreitung and WHO
+		grade), Einwilligung, ECOG and Probe. Vortherapie has no FHIR mapping yet and is not exported.</p>
 
 	<h2 class="part-title" id="tumorboard">Molekulares Tumorboard</h2>
-	<form th:object="${form}" method="post" novalidate th:action="@{/episodes/{pk}(pk=${pk})} + '#tumorboard'">
+	<form th:object="${tumorboardForm}" method="post" novalidate th:action="@{/episodes/{pk}(pk=${pk})} + '#tumorboard'">
 		<input type="hidden" name="back" value="allgemein">
 		<section class="card">
 			<div class="row">
@@ -35,12 +45,18 @@
 		<th:block th:if="${it.index == 1}">
 			<h2 class="part-title" id="diagnose">Diagnose <span class="count" th:text="${#lists.size(allgemeinDiagnoses)}">1</span></h2>
 			<p th:if="${#lists.isEmpty(allgemeinDiagnoses)}" class="empty">No diagnosis yet.</p>
-			<article th:each="d : ${allgemeinDiagnoses}" class="allgemein-diagnosis" th:id="'diagnosis-' + ${d.pk}">
+			<!--/* MTB-128: every diagnosis open for editing, with its full form; Save, section saves and row actions
+				 return here. The "Saved." mark only shows in the diagnosis that was saved. */-->
+			<article th:each="d : ${allgemeinDiagnoses}" class="allgemein-diagnosis" th:id="'diagnosis-' + ${d.pk}"
+					 th:with="savedSection=${savedDiagnosis == d.pk ? savedSection : null}">
 				<div class="title-row">
 					<h3>Diagnose <a th:href="@{/mtb-diagnoses/{p}(p=${d.pk})}" th:text="${d.label}">C34.1</a></h3>
-					<a class="button" th:href="@{/mtb-diagnoses/{p}/edit(p=${d.pk})}">Edit</a>
+					<div class="actions">
+						<a class="button secondary" th:href="@{/mtb-diagnoses/{p}/fhir.xml(p=${d.pk})}" download>Export FHIR XML</a>
+						<a class="button secondary" th:href="@{/mtb-diagnoses/{p}/validation(p=${d.pk})}">Validate FHIR (MII)</a>
+					</div>
 				</div>
-				<th:block th:replace="~{mtb-diagnoses/detail :: content(${d.diagnosis}, ${d.tumorausbreitung}, ${d.whoGradZns}, 'diagnosis-' + ${d.pk} + '-')}"></th:block>
+				<form th:replace="~{mtb-diagnoses/form :: diagnosisForm(${d.formName}, ${d.pk}, ${d.idPrefix}, 'allgemein')}"></form>
 			</article>
 			<p><a class="button secondary" th:href="@{/mtb-diagnoses/new(episode=${pk})}">+ New diagnosis</a></p>
 		</th:block>
@@ -51,6 +67,8 @@
 			<code th:text="${type.fhirProfile}">mii-pr-onko-allgemeiner-leistungszustand-ecog</code>.</p>
 		<form th:replace="~{episodes/parts :: partForm(${type}, ${'parts_' + type.name().toLowerCase()}, 'allgemein')}"></form>
 	</th:block>
+	<!--/* The value lists of the diagnosis forms, once for the page. */-->
+	<div th:replace="~{fragments :: datalists}"></div>
 	</div>
 </main>
 </body>
