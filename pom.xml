@@ -98,7 +98,10 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
-			</plugin>
+                                <configuration>
+                                	<jvmArguments>-Xmx1g</jvmArguments>
+                          	</configuration>
+                        </plugin>
 			<!-- Compile the vendored MV64e DTOs from libs/ as a second source root -->
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
