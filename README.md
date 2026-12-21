@@ -108,6 +108,9 @@ NGS-Bericht (MTB-129): the form has one simple text field for each class directl
 model (NGS-QC, NGS-Metadaten, TMB, HRD-Score, BRCAness, MSI, Einfache Variante, RNA-Seq, RNA-/DNA-Fusion, Ploidie,
 CNV). NGS-Berichte are in the FHIR export and validation of the diagnosis and the Molekulares Tumorboard as
 DiagnosticReport `mii-pr-mtb-ngs-bericht`. See `docs/decisions/0022-ngs-bericht-simple-texts-and-fhir-export.md`.
+The NGS-Bericht page has the same "Export FHIR XML" and "Validate FHIR (MII)" buttons as the Allgemein page, and all
+sample NGS-Berichte have a text in every field; samples stored earlier get missing texts at start-up unless they were
+edited (MTB-130).
 
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares

@@ -147,9 +147,19 @@ public class EpisodeController {
 			.body(export.content());
 	}
 
-	/** MTB-128: the Tumorboard's FHIR export, checked by the MII FHIR validator; 502 when it is not reachable. */
+	/**
+	 * MTB-128: the Tumorboard's FHIR export, checked by the MII FHIR validator; 502 when it is not reachable.
+	 * MTB-130: opened from the NGS-Bericht page ({@code back=ngs-bericht}), the result page links back there.
+	 */
 	@GetMapping("/{pk}/validation")
-	String validateFhir(@PathVariable Long pk, Model model, HttpServletResponse response) {
+	String validateFhir(@PathVariable Long pk, @RequestParam(required = false) String back, Model model,
+			HttpServletResponse response) {
+		String ngsBericht = EpisodePartType.NGS_BERICHT.getSlug();
+		boolean fromNgsBericht = ngsBericht.equals(back);
+		if (!fromNgsBericht) {
+			// Rejects any other return page than Allgemein (400).
+			AllgemeinPage.isBack(back);
+		}
 		EpisodeNavigation navigation = service.navigation(pk);
 		FhirValidationResult result = fhirValidation.validateEpisode(pk);
 		if (!result.isAvailable()) {
@@ -159,9 +169,10 @@ public class EpisodeController {
 				+ (navigation.anmeldedatum() == null ? "" : " " + navigation.anmeldedatum().format(DAY));
 		model.addAttribute("subject", label);
 		model.addAttribute("subjectText", "this Molekulares Tumorboard (patient, diagnoses, Einwilligung, ECOG, Probe, NGS-Bericht)");
-		model.addAttribute("backUrl", AllgemeinPage.url(pk, null));
-		model.addAttribute("backLabel", "Back to Allgemein");
-		model.addAttribute("againUrl", "/episodes/" + pk + "/validation");
+		model.addAttribute("backUrl",
+				fromNgsBericht ? "/episodes/" + pk + "/parts/" + ngsBericht : AllgemeinPage.url(pk, null));
+		model.addAttribute("backLabel", fromNgsBericht ? "Back to NGS-Bericht" : "Back to Allgemein");
+		model.addAttribute("againUrl", "/episodes/" + pk + "/validation" + (fromNgsBericht ? "?back=" + ngsBericht : ""));
 		model.addAttribute("exportUrl", "/episodes/" + pk + "/fhir.xml");
 		model.addAttribute("result", result);
 		return VALIDATION_VIEW;

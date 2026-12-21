@@ -7,7 +7,16 @@
 	<nav th:replace="~{navigation :: tree(${patientNavigation}, ${navigation}, 'part:' + ${partType.slug}, null, false)}"></nav>
 	<div class="content">
 	<div th:replace="~{fragments :: flash}"></div>
-	<h1><span th:text="${partType.label}">Vortherapie</span> <small class="muted">Molekulares Tumorboard <span th:text="${navigation.patientId}">P-1</span></small></h1>
+	<div class="title-row">
+		<h1><span th:text="${partType.label}">Vortherapie</span> <small class="muted">Molekulares Tumorboard <span th:text="${navigation.patientId}">P-1</span></small></h1>
+		<!--/* MTB-130: the same FHIR export and validation as on the Allgemein page; the NGS-Berichte are part of it. */-->
+		<div class="actions" th:if="${partType.name() == 'NGS_BERICHT'}">
+			<a class="button" th:href="@{/episodes/{pk}/fhir.xml(pk=${pk})}" download
+			   title="Export the saved data of this Molekulares Tumorboard, including its NGS-Berichte">Export FHIR XML</a>
+			<a class="button" th:href="@{/episodes/{pk}/validation(pk=${pk},back=${partType.slug})}"
+			   title="Send the FHIR export of this Molekulares Tumorboard, including its NGS-Berichte, to the MII FHIR validator and show the result">Validate FHIR (MII)</a>
+		</div>
+	</div>
 	<p class="muted">MII <code th:text="${partType.modelClass}">Vortherapie</code>: simple form with one field per model attribute.
 		<th:block th:if="${partType.exported}">Part of the FHIR export of the Molekulares Tumorboard's diagnoses (MII profile
 			<code th:text="${partType.fhirProfile}">mii-pr-onko-allgemeiner-leistungszustand-ecog</code>).</th:block>

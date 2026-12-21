@@ -14,7 +14,8 @@ import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
  * MTB-122: example episode data for the sample cases of {@link SampleData} (fictitious): Anmeldedatum and entries for
  * every first-degree part, entered as the strings of the simple forms. Codes are plain codes (MV64e style), not
  * checked against MII value sets yet. MTB-125: Einwilligung (SNOMED yes/no), ECOG (with its score) and Probe
- * (Tumorzellgehalt in %, method code) are valid for their FHIR profiles. MTB-129: NGS-Bericht with simple texts.
+ * (Tumorzellgehalt in %, method code) are valid for their FHIR profiles. MTB-129/MTB-130: NGS-Bericht with a simple text
+ * for each of its direct parts.
  */
 final class SampleEpisodes {
 
@@ -70,13 +71,31 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "bioinformatic", "tumorzellgehaltWert", "38")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-20",
+					"ngsQc", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 850x",
 					"ngsMetadaten", "Panel-Sequenzierung (DNA), Referenzgenom GRCh38",
 					"tmb", "5.1 Mut/Mb, niedrig",
+					"hrdScore", "9, niedrig",
+					"brcaness", "nicht nachgewiesen",
 					"msi", "MSS",
-					"einfacheVariante", "EGFR Exon-19-Deletion p.E746_A750del")
+					"einfacheVariante", "EGFR Exon-19-Deletion p.E746_A750del",
+					"rnaSeq", "nicht bestimmt (DNA-Panel)",
+					"rnaFusion", "nicht bestimmt (DNA-Panel)",
+					"dnaFusion", "keine nachgewiesen",
+					"ploidie", "2.3",
+					"cnv", "EGFR-Amplifikation")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-27",
+					"ngsQc", "Paired-end, Read-Länge 100 bp, 25 Mio. Reads",
 					"ngsMetadaten", "RNA-Panel",
-					"rnaFusion", "keine ALK-, ROS1- oder RET-Fusion nachgewiesen")
+					"tmb", "nicht bestimmt (RNA-Panel)",
+					"hrdScore", "nicht bestimmt (RNA-Panel)",
+					"brcaness", "nicht bestimmt (RNA-Panel)",
+					"msi", "nicht bestimmt (RNA-Panel)",
+					"einfacheVariante", "EGFR Exon-19-Deletion auf RNA-Ebene bestätigt",
+					"rnaSeq", "EGFR überexprimiert",
+					"rnaFusion", "keine ALK-, ROS1- oder RET-Fusion nachgewiesen",
+					"dnaFusion", "nicht bestimmt (RNA-Panel)",
+					"ploidie", "nicht bestimmt (RNA-Panel)",
+					"cnv", "nicht bestimmt (RNA-Panel)")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-06-03", "protokollauszug",
 					"EGFR Exon-19-Deletion nachgewiesen; Empfehlung Osimertinib.", "statusBegruendung",
 					"Therapieempfehlung ausgesprochen.")
@@ -92,9 +111,18 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "60")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-04-01",
+					"ngsQc", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 720x",
+					"ngsMetadaten", "Panel-Sequenzierung (DNA und RNA), Referenzgenom GRCh38",
 					"tmb", "4.4 Mut/Mb, niedrig",
+					"hrdScore", "7, niedrig",
+					"brcaness", "nicht nachgewiesen",
 					"msi", "MSS",
-					"einfacheVariante", "BRAF p.V600E")
+					"einfacheVariante", "BRAF p.V600E",
+					"rnaSeq", "keine auffällige Überexpression",
+					"rnaFusion", "keine nachgewiesen",
+					"dnaFusion", "keine nachgewiesen",
+					"ploidie", "2.0",
+					"cnv", "keine relevante Kopienzahlveränderung")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-04-09", "protokollauszug",
 					"BRAF V600E, MSS; Empfehlung Encorafenib + Cetuximab.", "statusBegruendung",
 					"Therapieempfehlung ausgesprochen.")
@@ -113,9 +141,18 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "80")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2025-11-28",
+					"ngsQc", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 780x",
+					"ngsMetadaten", "Panel-Sequenzierung (DNA und RNA), Referenzgenom GRCh38",
 					"tmb", "2.8 Mut/Mb, niedrig",
 					"hrdScore", "18, niedrig",
-					"einfacheVariante", "PIK3CA p.H1047R")
+					"brcaness", "nicht nachgewiesen",
+					"msi", "MSS",
+					"einfacheVariante", "PIK3CA p.H1047R",
+					"rnaSeq", "ESR1 überexprimiert",
+					"rnaFusion", "keine nachgewiesen",
+					"dnaFusion", "keine nachgewiesen",
+					"ploidie", "2.6",
+					"cnv", "CCND1-Amplifikation")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2025-12-04", "protokollauszug",
 					"PIK3CA H1047R; Empfehlung Alpelisib + Fulvestrant.", "statusBegruendung",
 					"Therapieempfehlung ausgesprochen.")
