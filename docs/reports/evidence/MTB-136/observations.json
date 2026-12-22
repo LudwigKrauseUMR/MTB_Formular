@@ -1,0 +1,291 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-136",
+  "initiative": "MTB-136",
+  "issueNumber": 71,
+  "specification": {
+    "digest": "1ba8d7cca0ca0e92e72435864fe7a43566ee4e93a37966e2d0cc0f3b00e60997",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "dd13e1b689625b161fdbcf0e714774f00c097fe2"
+  },
+  "candidate": {
+    "commit": "d8ec8e516a7854a3911829c7dfe312096f490b44",
+    "tree": "626aa4ddab2c74ceb3fd3c6946b8418f687294ca"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "README.md",
+        "change": "modified",
+        "additions": 4,
+        "deletions": 3
+      },
+      {
+        "path": "docs/data-model/mii-mtb-tables.md",
+        "change": "modified",
+        "additions": 8,
+        "deletions": 3
+      },
+      {
+        "path": "docs/decisions/0025-structured-strukturelle-veraenderungen.md",
+        "change": "added",
+        "additions": 45,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-136-fhir-export.xml",
+        "change": "added",
+        "additions": 4911,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-136-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-136-samples/SAMPLE-BC-01-tumorboard-fhir-export.xml",
+        "change": "added",
+        "additions": 1334,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-136-samples/SAMPLE-BC-01-tumorboard-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-136-samples/SAMPLE-CRC-01-tumorboard-fhir-export.xml",
+        "change": "added",
+        "additions": 1195,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-136-samples/SAMPLE-CRC-01-tumorboard-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-136-samples/SAMPLE-GBM-01-tumorboard-fhir-export.xml",
+        "change": "added",
+        "additions": 1980,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-136-samples/SAMPLE-GBM-01-tumorboard-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-136-samples/SAMPLE-NSCLC-01-tumorboard-fhir-export.xml",
+        "change": "added",
+        "additions": 1979,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-136-samples/SAMPLE-NSCLC-01-tumorboard-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/CopyNumberVariante.java",
+        "change": "modified",
+        "additions": 112,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/DnaFusion.java",
+        "change": "modified",
+        "additions": 126,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/DnaFusionPartner.java",
+        "change": "modified",
+        "additions": 17,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/NgsBericht.java",
+        "change": "modified",
+        "additions": 27,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/RnaFusion.java",
+        "change": "modified",
+        "additions": 179,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/domain/tumorboard/RnaFusionPartner.java",
+        "change": "modified",
+        "additions": 17,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/EpisodeNavigation.java",
+        "change": "modified",
+        "additions": 11,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/EpisodePartType.java",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 6
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/ModelNode.java",
+        "change": "modified",
+        "additions": 10,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/NgsPartType.java",
+        "change": "modified",
+        "additions": 110,
+        "deletions": 3
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiMtbRelease.java",
+        "change": "modified",
+        "additions": 19,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/EpisodeService.java",
+        "change": "modified",
+        "additions": 8,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/NgsBerichtFhirMapper.java",
+        "change": "modified",
+        "additions": 239,
+        "deletions": 3
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/NgsBerichtService.java",
+        "change": "modified",
+        "additions": 20,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/SampleEpisodes.java",
+        "change": "modified",
+        "additions": 46,
+        "deletions": 20
+      },
+      {
+        "path": "src/main/resources/static/css/app.css",
+        "change": "modified",
+        "additions": 6,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/episodes/ngs-parts.html",
+        "change": "modified",
+        "additions": 14,
+        "deletions": 4
+      },
+      {
+        "path": "src/main/resources/templates/navigation.html",
+        "change": "modified",
+        "additions": 20,
+        "deletions": 5
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/MtbFhirExportServiceTest.java",
+        "change": "modified",
+        "additions": 1,
+        "deletions": 1
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/NgsBerichtFhirMapperTest.java",
+        "change": "modified",
+        "additions": 67,
+        "deletions": 4
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/NgsBerichtServiceTest.java",
+        "change": "modified",
+        "additions": 75,
+        "deletions": 6
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/SampleDataTest.java",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 2
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/EpisodeControllerTest.java",
+        "change": "modified",
+        "additions": 51,
+        "deletions": 2
+      }
+    ],
+    "count": 36,
+    "additions": 12643,
+    "deletions": 65,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-22T08:23:58.640Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 305079
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 11790
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 3274
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
