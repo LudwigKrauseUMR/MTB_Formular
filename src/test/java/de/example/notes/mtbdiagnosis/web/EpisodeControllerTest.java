@@ -599,4 +599,23 @@ class EpisodeControllerTest {
 			assertThat(html).as(url).containsPattern("/js/scroll-position-[0-9a-f]{32}\\.js");
 		}
 	}
+
+	/** MTB-134: TMB, HRD-Score, BRCAness and MSI are grouped under KomplexeBiomarker in the tree, which is open. */
+	@Test
+	void navigationGroupsTheComplexBiomarkers() throws Exception {
+		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+
+		java.util.regex.Matcher group = java.util.regex.Pattern
+			.compile("<details open=\"open\" class=\"model-group\">\\s*<summary><a href=\"/episodes/5/parts/ngs-bericht#tmb\">"
+					+ "KomplexeBiomarker</a></summary>(.*?)</details>", java.util.regex.Pattern.DOTALL)
+			.matcher(html);
+		assertThat(group.find()).isTrue();
+		assertThat(java.util.regex.Pattern.compile(">([^<]+)</a>").matcher(group.group(1)).results().map(m -> m.group(1)))
+			.containsExactly("TMB", "HRD_Score", "BRCAness", "MSI");
+		assertThat(html).as("the other parts stay outside").containsOnlyOnce(">TMB</a>").contains(">NGS_QC</a>", ">RNA_Seq</a>");
+		assertThat(html.indexOf(">NGS_Metadaten<")).as("in the place of TMB")
+			.isLessThan(html.indexOf(">KomplexeBiomarker<"));
+		assertThat(html.indexOf(">KomplexeBiomarker<")).isLessThan(html.indexOf(">Einfache_Variante<"));
+	}
 }

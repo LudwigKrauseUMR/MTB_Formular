@@ -1,0 +1,111 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-134",
+  "initiative": "MTB-134",
+  "issueNumber": 67,
+  "specification": {
+    "digest": "8225ede92b7492fdb3af6a9e7f7be1fbbb2126b46ffd9d75f6236f084b8d9486",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "9bdf33b0a2b4711800dde38cabb661906a6c25f6"
+  },
+  "candidate": {
+    "commit": "b6b92a65dabd436b1929999a50a8741f95e6c947",
+    "tree": "f85d26e6c5a1ba2428d9fe36142797bd9e9393f2"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "docs/fhir-examples/MTB-134-fhir-export.xml",
+        "change": "added",
+        "additions": 2097,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-134-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/EpisodePartType.java",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/ModelNode.java",
+        "change": "modified",
+        "additions": 8,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/navigation.html",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 3
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/EpisodeControllerTest.java",
+        "change": "modified",
+        "additions": 19,
+        "deletions": 0
+      }
+    ],
+    "count": 6,
+    "additions": 2132,
+    "deletions": 4,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-22T06:24:51.512Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 293558
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 11421
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 1940
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
