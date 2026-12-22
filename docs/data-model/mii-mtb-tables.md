@@ -84,7 +84,7 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_ngs_bericht` | `hrd_score` | NGS_Bericht | HRD_Score | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `brcaness` | NGS_Bericht | BRCAness | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `msi` | NGS_Bericht | MSI | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
-| `mtb_ngs_bericht` | `einfache_variante` | NGS_Bericht | Einfache_Variante | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `einfache_variante` | NGS_Bericht | Einfache_Variante | simple text for the class (MTB-129); unused since MTB-139, moved to `mtb_einfache_variante.bemerkung` | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `rna_seq` | NGS_Bericht | RNA_Seq | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `rna_fusion` | NGS_Bericht | RNA_Fusion | simple text for the class (MTB-129), unused since MTB-136 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `dna_fusion` | NGS_Bericht | DNA_Fusion | simple text for the class (MTB-129), unused since MTB-136 | VARCHAR(4000) |
@@ -135,6 +135,19 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_msi` | `ngs_bericht_pk` | MSI | (aggregation) |  | BIGINT FK |
 | `mtb_einfache_variante` | `interpretation` | Einfache_Variante | Interpretation | Zeichenkette | VARCHAR(4000) |
 | `mtb_einfache_variante` | `ngs_bericht_pk` | Einfache_Variante | (aggregation) |  | BIGINT FK |
+| `mtb_einfache_variante` | `chromosom` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | chromosome-identifier (LOINC LL2938-0) | VARCHAR(255) |
+| `mtb_einfache_variante` | `dna_change` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | representative-coding-hgvs (HGVS c.) | VARCHAR(255) |
+| `mtb_einfache_variante` | `protein_change` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | representative-protein-hgvs (HGVS p.) | VARCHAR(255) |
+| `mtb_einfache_variante` | `transcript_id` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | representative-transcript-ref-seq | VARCHAR(255) |
+| `mtb_einfache_variante` | `ref_allele` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | ref-allele | VARCHAR(255) |
+| `mtb_einfache_variante` | `alt_allele` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | alt-allele | VARCHAR(255) |
+| `mtb_einfache_variante` | `allelic_frequency` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | sample-allelic-frequency (%) | DECIMAL(19,6) |
+| `mtb_einfache_variante` | `read_depth` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | allelic-read-depth | BIGINT |
+| `mtb_einfache_variante` | `dbsnp_id` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | variation-code (dbSNP) | VARCHAR(255) |
+| `mtb_einfache_variante` | `cosmic_id` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | variation-code (COSMIC) | VARCHAR(255) |
+| `mtb_einfache_variante` | `dna_region` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | dna-region | VARCHAR(255) |
+| `mtb_einfache_variante` | `varianten_id` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | Observation.identifier; RNA_Seq link | VARCHAR(255) |
+| `mtb_einfache_variante` | `bemerkung` | Einfache_Variante | (MTB-139, profile mii-pr-mtb-einfache-variante) | Observation.note | VARCHAR(4000) |
 | `mtb_gen_kodierung` | `ensembl_id` | Gen_Kodierung | ENSEMBL_ID | Zeichenkette | VARCHAR(255) |
 | `mtb_gen_kodierung` | `hgnc_id` | Gen_Kodierung | HGNC_ID | Zeichenkette | VARCHAR(255) |
 | `mtb_gen_kodierung` | `symbol` | Gen_Kodierung | Symbol | Zeichenkette | VARCHAR(255) |

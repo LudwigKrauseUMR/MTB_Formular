@@ -5,7 +5,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.function.Function;
+import java.util.Map;
 
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CodeableConcept;
@@ -38,6 +38,7 @@ import de.example.notes.mtbdiagnosis.domain.tumorboard.DnaFusionPartner;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.RnaFusion;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.RnaFusionPartner;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.CopyNumberVariante;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.EinfacheVariante;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsQc;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Ploidie;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.RnaSeq;
@@ -53,7 +54,7 @@ import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
  * <li>TMB, HRD_Score, BRCAness, MSI, Ploidie → one Observation each with its MII profile; RNA_Seq → one Observation per
  * entry with the HL7 profile {@code variant}, because {@code mii-pr-mtb-rna-seq} rejects every component.</li>
  * <li>One Observation "NGS-Ergebnisse" is the report's {@code result}. It lists those Observations in
- * {@code hasMember} and holds the parts that are still simple texts as components. The report does not refer to them
+ * {@code hasMember}; MTB-139: entries that only hold a text are its notes. The report does not refer to them
  * directly: the slices of {@code result} overlap, which the validator rejects.</li>
  * <li>MTB-135: NGS_Metadaten → the Procedure {@code mii-pr-mtb-genomic-study-analysis} of the report (method type,
  * genome build, kits and sequencer as Device {@code genomic-study-device}); NGS_QC (MTB-131) → the same Procedure
@@ -79,13 +80,6 @@ public class NgsBerichtFhirMapper {
 
 	private static final Coding VARIANT_CODE = new Coding(MiiMtbRelease.LOINC, "69548-6", "Genetic variant assessment");
 
-	/** A part that still is a simple text and becomes a component. */
-	private record Finding(String name, Function<NgsBericht, String> text) {
-	}
-
-	private static final List<Finding> FINDINGS = List
-		.of(new Finding("Einfache Variante", NgsBericht::getEinfacheVariante));
-
 	private static final String UCUM = "http://unitsofmeasure.org";
 
 	private static final java.util.regex.Pattern HGNC_ID = java.util.regex.Pattern.compile("(?i)(HGNC:\\d+)\\s*(.*)");
@@ -109,7 +103,8 @@ public class NgsBerichtFhirMapper {
 		}
 		List<Observation> parts = parts(bericht, patientReference);
 		Observation results = results(bericht, parts, patientReference);
-		if (results.hasComponent() || results.hasHasMember()) {
+		// MTB-139: also with notes only (text-only entries, e.g. an Einfache Variante moved from the simple text).
+		if (results.hasComponent() || results.hasHasMember() || results.hasNote()) {
 			resources.add(results);
 			resources.addAll(parts);
 			report.addResult(reference(results));
@@ -274,14 +269,9 @@ public class NgsBerichtFhirMapper {
 	private static Observation results(NgsBericht bericht, List<Observation> parts, String patientReference) {
 		Observation observation = observation("ngs-ergebnisse", bericht.getPk(), null, patientReference, GENETICS);
 		observation.getCode().setText("NGS-Ergebnisse");
-		for (Finding finding : FINDINGS) {
-			String text = finding.text().apply(bericht);
-			if (hasText(text)) {
-				observation.addComponent()
-					.setCode(new CodeableConcept().setText(finding.name()).addCoding(VARIANT_CODE.copy()))
-					.setValue(new StringType(text));
-			}
-		}
+		// MTB-139: Einfache_Variante has its own Observations; an entry with only a text is a note.
+		bericht.getEinfacheVarianten().stream().filter(variante -> !structured(variante)).forEach(variante ->
+				freeText(observation, "Einfache Variante", variante.getBemerkung()));
 		// MTB-136: entries that only hold a text (e.g. "keine nachgewiesen") are notes, not variant Observations.
 		bericht.getDnaFusions().stream().filter(fusion -> !structured(fusion)).forEach(fusion -> freeText(observation,
 				"DNA-Fusion", fusion.getBemerkung()));
@@ -330,8 +320,24 @@ public class NgsBerichtFhirMapper {
 			parts.add(complete(observation, quantity(msi.getWert(), "%", "%"), NgsPartType.MSI, msi.getInterpretation(),
 					msi.getBemerkung()));
 		}
+		// MTB-139: Einfache_Variante comes before RNA_Seq, as in the model; RNA_Seq refers to the variant with its ID.
+		Map<String, Observation> variants = new java.util.LinkedHashMap<>();
+		for (EinfacheVariante variante : bericht.getEinfacheVarianten()) {
+			if (structured(variante)) {
+				Observation observation = einfacheVariante(variante, patientReference);
+				parts.add(observation);
+				if (hasText(variante.getVariantenId())) {
+					variants.putIfAbsent(variante.getVariantenId().strip(), observation);
+				}
+			}
+		}
 		for (RnaSeq rnaSeq : bericht.getRnaSeqs()) {
-			parts.add(rnaSeq(rnaSeq, patientReference));
+			Observation observation = rnaSeq(rnaSeq, patientReference);
+			Observation variant = hasText(rnaSeq.getVariantenId()) ? variants.get(rnaSeq.getVariantenId().strip()) : null;
+			if (variant != null) {
+				observation.addDerivedFrom(reference(variant));
+			}
+			parts.add(observation);
 		}
 		for (Ploidie ploidie : bericht.getPloidien()) {
 			Observation observation = observation("ploidie", ploidie.getPk(), MiiMtbRelease.PLOIDIE_PROFILE, patientReference,
@@ -347,6 +353,88 @@ public class NgsBerichtFhirMapper {
 		bericht.getCopyNumberVarianten().stream().filter(NgsBerichtFhirMapper::structured)
 			.forEach(cnv -> parts.add(copyNumberVariant(cnv, patientReference)));
 		return parts;
+	}
+
+	private static boolean structured(EinfacheVariante v) {
+		return !v.getGenKodierungen().isEmpty() || !v.getPositionsbereiche().isEmpty()
+				|| java.util.stream.Stream.of(v.getChromosom(), v.getDnaChange(), v.getProteinChange(), v.getTranscriptId(),
+						v.getRefAllele(), v.getAltAllele(), v.getDbsnpId(), v.getCosmicId(), v.getDnaRegion(),
+						v.getInterpretation(), v.getVariantenId())
+					.anyMatch(NgsBerichtFhirMapper::hasText)
+				|| v.getAllelicFrequency() != null || v.getReadDepth() != null;
+	}
+
+	/**
+	 * MTB-139: Einfache_Variante as Observation mii-pr-mtb-einfache-variante, with the components and code systems of the
+	 * profile's package example: gene (HGNC, Ensembl), chromosome, transcript, DNA region, exact start-end, HGVS c. and
+	 * p., alleles, allele frequency, read depth, dbSNP and COSMIC; the Interpretation of the model as text (decision 0028).
+	 */
+	private static Observation einfacheVariante(EinfacheVariante v, String patientReference) {
+		Observation observation = variant("einfache-variante", v.getPk(), MiiMtbRelease.EINFACHE_VARIANTE_PROFILE,
+				patientReference, v.getVariantenId(), null);
+		observation.setMethod(new CodeableConcept().addCoding(new Coding(MiiMtbRelease.LOINC, "LA26398-0", "Sequencing")));
+		NgsPartType type = NgsPartType.EINFACHE_VARIANTE;
+		if (hasText(v.getChromosom())) {
+			component(observation, new CodeableConcept().addCoding(loinc("48000-4")),
+					option(type, "chromosom", v.getChromosom()));
+		}
+		for (var gen : v.getGenKodierungen()) {
+			component(observation, new CodeableConcept().addCoding(loinc("48018-6")), gene(gen));
+		}
+		component(observation, new CodeableConcept().addCoding(loinc("51958-7")), transcript(v.getTranscriptId()));
+		if (hasText(v.getDnaRegion())) {
+			component(observation, new CodeableConcept().addCoding(loinc("47999-8")), new StringType(v.getDnaRegion().strip()));
+		}
+		for (var bereich : v.getPositionsbereiche()) {
+			component(observation, new CodeableConcept().addCoding(loinc("81254-5")),
+					range(bereich.getStart(), bereich.getEnde()));
+		}
+		component(observation, new CodeableConcept().addCoding(loinc("48004-6")), coded(MiiMtbRelease.HGVS, v.getDnaChange()));
+		component(observation, new CodeableConcept().addCoding(loinc("48005-3")),
+				coded(MiiMtbRelease.HGVS, v.getProteinChange()));
+		if (hasText(v.getRefAllele())) {
+			component(observation, new CodeableConcept().addCoding(loinc("69547-8")), new StringType(v.getRefAllele().strip()));
+		}
+		if (hasText(v.getAltAllele())) {
+			component(observation, new CodeableConcept().addCoding(loinc("69551-0")), new StringType(v.getAltAllele().strip()));
+		}
+		if (v.getAllelicFrequency() != null) {
+			component(observation, new CodeableConcept().addCoding(loinc("81258-6")),
+					quantity(v.getAllelicFrequency(), "%", "%"));
+		}
+		if (v.getReadDepth() != null) {
+			component(observation, new CodeableConcept().addCoding(loinc("82121-5")),
+					new Quantity().setValue(v.getReadDepth()).setUnit("reads").setSystem(UCUM).setCode("1"));
+		}
+		component(observation, new CodeableConcept().addCoding(loinc("81252-9")), coded(MiiMtbRelease.DBSNP, v.getDbsnpId()));
+		component(observation, new CodeableConcept().addCoding(loinc("81252-9")), coded(MiiMtbRelease.COSMIC, v.getCosmicId()));
+		if (hasText(v.getInterpretation())) {
+			observation.addInterpretation(new CodeableConcept().setText(v.getInterpretation().strip()));
+		}
+		return complete(observation, null, type, null, v.getBemerkung());
+	}
+
+	/** MTB-139: a Gen_Kodierung: HGNC and Ensembl codings, the symbol as display, the name as text. */
+	private static CodeableConcept gene(de.example.notes.mtbdiagnosis.domain.tumorboard.GenKodierung gen) {
+		CodeableConcept concept = new CodeableConcept();
+		String symbol = hasText(gen.getSymbol()) ? gen.getSymbol().strip() : null;
+		if (hasText(gen.getHgncId())) {
+			concept.addCoding(new Coding(MiiMtbRelease.HGNC, gen.getHgncId().strip().toUpperCase(java.util.Locale.ROOT), symbol));
+		}
+		if (hasText(gen.getEnsemblId())) {
+			concept.addCoding(new Coding(MiiMtbRelease.ENSEMBL, gen.getEnsemblId().strip(), symbol));
+		}
+		if (hasText(gen.getNameGen())) {
+			concept.setText(gen.getNameGen().strip());
+		}
+		else if (!concept.hasCoding()) {
+			concept.setText(symbol);
+		}
+		return concept.hasCoding() || concept.hasText() ? concept : null;
+	}
+
+	private static CodeableConcept coded(String system, String code) {
+		return hasText(code) ? new CodeableConcept().addCoding(new Coding(system, code.strip(), null)) : null;
 	}
 
 	private static boolean structured(DnaFusion fusion) {

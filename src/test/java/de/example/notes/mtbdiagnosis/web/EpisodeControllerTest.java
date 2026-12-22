@@ -244,7 +244,7 @@ class EpisodeControllerTest {
 	@Test
 	void ngsBerichtPageShowsEveryStructuredPartOfEachStoredEntry() throws Exception {
 		when(episodes.getParts(5L, EpisodePartType.NGS_BERICHT))
-			.thenReturn(List.of(new EpisodePartRow(7L, Map.of("einfacheVariante", "EGFR-Amplifikation"))));
+			.thenReturn(List.of(new EpisodePartRow(7L, Map.of("erstellungsdatum", "2026-09-30"))));
 		when(ngsBerichte.getAll(5L)).thenReturn(List.of(ngsBericht(7L), ngsBericht(8L)));
 
 		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn()
@@ -253,10 +253,9 @@ class EpisodeControllerTest {
 		for (String key : List.of("rnaFusion", "dnaFusion", "cnv")) {
 			assertThat(html).as("MTB-136: structured now").doesNotContain("name=\"rows[0].values[" + key + "]\"");
 		}
-		for (String key : List.of("erstellungsdatum", "einfacheVariante")) {
-			assertThat(html).contains("name=\"rows[0].values[" + key + "]\"");
-		}
-		assertThat(html).contains("EGFR-Amplifikation", "mii-pr-mtb-ngs-bericht", "NGS-Bericht 1 vom 30.09.2026",
+		assertThat(html).contains("name=\"rows[0].values[erstellungsdatum]\"")
+			.as("MTB-139: structured now").doesNotContain("name=\"rows[0].values[einfacheVariante]\"");
+		assertThat(html).contains("mii-pr-mtb-ngs-bericht", "NGS-Bericht 1 vom 30.09.2026",
 				"NGS-Bericht 2 vom 30.09.2026");
 		for (NgsPartType type : NgsPartType.values()) {
 			assertThat(html).contains("action=\"/episodes/5/ngs-berichte/7/" + type.getSlug() + "#ngs-7-" + type.getSlug() + "\"",
@@ -639,7 +638,9 @@ class EpisodeControllerTest {
 		for (String slug : List.of("ngs-metadaten", "sequenzierkit", "library-praeparationskit", "sequenziergeraet", "ngs-qc")) {
 			assertThat(metadaten).as(slug).contains("/ngs-berichte/7/" + slug + "#");
 		}
-		String biomarker = html.substring(html.indexOf(">Komplexe Biomarker</h3>"), html.indexOf("/ngs-berichte/7/rna-seq#"));
+		// MTB-139: Einfache_Variante follows the group, as in the model.
+		String biomarker = html.substring(html.indexOf(">Komplexe Biomarker</h3>"),
+				html.indexOf("/ngs-berichte/7/einfache-variante#"));
 		assertThat(Pattern.compile("/ngs-berichte/7/([a-z-]+)#").matcher(biomarker).results().map(m -> m.group(1)))
 			.containsExactly("tmb", "hrd-score", "brcaness", "msi");
 		java.util.regex.Matcher group = Pattern.compile("<details open=\"open\" class=\"model-group\">\\s*<summary><a href=\"/episodes/5/parts/"
@@ -707,5 +708,52 @@ class EpisodeControllerTest {
 				"+ Add <span>Sequenziergerät</span>", ">Sequenzierkit 1</h4>")
 			.contains("id=\"ngs-7-sequenzierkit-input-0-hersteller\"", "id=\"ngs-7-sequenziergeraet-input-0-modell\"",
 					"+ Add <span>RNA-Fusion</span>");
+	}
+
+	/** MTB-139: Einfache_Variante has Gen and Positionsbereich boxes, a Save per entry and its subtree in the navigation. */
+	@Test
+	void einfacheVarianteHasGeneAndPositionBoxesAndASavePerEntry() throws Exception {
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(new NgsBerichtParts(7L, java.time.LocalDate.of(2026, 9, 30),
+				Map.of(NgsPartType.EINFACHE_VARIANTE, List.of(
+						new EpisodePartRow(3L, Map.of("genSymbol", "BRAF", "chromosom", "LA21260-7", "positionStart", "140753336")),
+						new EpisodePartRow(4L, Map.of("genSymbol", "TP53")))))));
+
+		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+
+		assertThat(html).contains("<legend>Gen (Gen_Kodierung)</legend>", "<legend>Positionsbereich</legend>",
+				"id=\"ngs-7-einfache-variante-gen-1\"", "id=\"ngs-7-einfache-variante-positionsbereich-0\"",
+				"aria-label=\"Save Einfache Variante 1\"", "aria-label=\"Save Einfache Variante 2\"", "value=\"TP53\"",
+				"value=\"140753336\"", "<option value=\"LA21260-7\" selected=\"selected\">7</option>",
+				"name=\"rows[1].values[genHgncId]\"", "mii-pr-mtb-einfache-variante", "value=\"unklare Signifikanz (VUS)\"");
+		assertThat(html).as("only Einfache_Variante saves per entry").doesNotContain("aria-label=\"Save RNA-Seq 1\"");
+		java.util.regex.Matcher nav = Pattern.compile("<summary><a href=\"/episodes/5/parts/ngs-bericht#einfache-variante\">"
+				+ "Einfache_Variante</a></summary>(.*?)</details>", Pattern.DOTALL).matcher(html);
+		assertThat(nav.find()).isTrue();
+		assertThat(Pattern.compile("#einfache-variante\">([A-Za-z_]+)</a>").matcher(nav.group(1)).results()
+			.map(m -> m.group(1))).containsExactly("Gen_Kodierung", "Positionsbereich");
+	}
+
+	/** MTB-139: an Einfache_Variante is checked and saved with its NGS-Bericht; the page returns to its section. */
+	@Test
+	void einfacheVarianteIsCheckedAndSaved() throws Exception {
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(ngsBericht(7L)));
+
+		mvc.perform(post("/episodes/5/ngs-berichte/7/einfache-variante").param("action", "save")
+			.param("rows[0].values[genSymbol]", "BRAF").param("rows[0].values[dnaChange]", "NM_004333.6:c.1799T>A")
+			.param("rows[0].values[allelicFrequency]", "30.25").param("rows[0].values[positionStart]", "140753336")
+			.param("rows[1].values[genSymbol]", "TP53"))
+			.andExpect(redirectedUrl("/episodes/5/parts/ngs-bericht#ngs-7-einfache-variante"))
+			.andExpect(flash().attribute("message", "Einfache Variante saved."));
+		@SuppressWarnings("unchecked")
+		ArgumentCaptor<List<EpisodePartRow>> rows = ArgumentCaptor.forClass(List.class);
+		verify(ngsBerichte).saveParts(eq(5L), eq(7L), eq(NgsPartType.EINFACHE_VARIANTE), rows.capture());
+		assertThat(rows.getValue()).hasSize(2).first().satisfies(row -> assertThat(row.getValues())
+			.containsEntry("genSymbol", "BRAF").containsEntry("allelicFrequency", "30.25")
+			.containsEntry("positionStart", "140753336"));
+
+		badNgsPart("einfache-variante", "allelicFrequency", "101", "Allelfrequenz (%): enter a number from 0 to 100.");
+		badNgsPart("einfache-variante", "chromosom", "LA99999-9", "Chromosom: choose one of the list.");
+		badNgsPart("einfache-variante", "positionEnde", "x", "Ende: enter a whole number.");
 	}
 }

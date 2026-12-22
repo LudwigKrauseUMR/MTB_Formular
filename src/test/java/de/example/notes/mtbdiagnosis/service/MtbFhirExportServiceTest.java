@@ -227,9 +227,12 @@ class MtbFhirExportServiceTest {
 		Long episode = episodes.episodeOfPatient("P-129");
 		episodes.saveParts(episode, EpisodePartType.NGS_BERICHT, List.of(
 				new EpisodePartRow(null, Map.of("erstellungsdatum", "2026-05-20")),
-				new EpisodePartRow(null, Map.of("einfacheVariante", "keine"))));
+				new EpisodePartRow(null, Map.of("erstellungsdatum", "2026-05-21"))));
 		ngsBerichte.saveParts(episode, ngsBerichte.getAll(episode).get(0).pk(), NgsPartType.TMB,
 				List.of(new EpisodePartRow(null, Map.of("wert", "5.1", "interpretation", "L"))));
+		// MTB-139: a text-only Einfache_Variante (before: the simple text of the report) is a note of the results.
+		ngsBerichte.saveParts(episode, ngsBerichte.getAll(episode).get(1).pk(), NgsPartType.EINFACHE_VARIANTE,
+				List.of(new EpisodePartRow(null, Map.of("bemerkung", "keine"))));
 
 		Bundle bundle = fhirContext.newXmlParser()
 			.parseResource(Bundle.class, new String(export.exportEpisodeXml(episode).content(), StandardCharsets.UTF_8));

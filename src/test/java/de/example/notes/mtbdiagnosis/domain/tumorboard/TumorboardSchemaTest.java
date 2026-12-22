@@ -136,4 +136,17 @@ class TumorboardSchemaTest {
 			.isEqualTo(episode.getPk());
 	}
 
+	/** MTB-139: the columns of mii-pr-mtb-einfache-variante that the logical model lacks. */
+	@Test
+	void einfacheVarianteHasTheColumnsOfItsProfile() {
+		List<String> columns = jdbc.queryForList("SELECT LOWER(COLUMN_NAME) FROM INFORMATION_SCHEMA.COLUMNS "
+				+ "WHERE LOWER(TABLE_NAME) = 'mtb_einfache_variante'", String.class);
+		assertThat(columns).contains("interpretation", "chromosom", "dna_change", "protein_change", "transcript_id",
+				"ref_allele", "alt_allele", "allelic_frequency", "read_depth", "dbsnp_id", "cosmic_id", "dna_region",
+				"varianten_id", "bemerkung", "ngs_bericht_pk");
+		assertThat(jdbc.queryForList("SELECT LOWER(COLUMN_NAME) FROM INFORMATION_SCHEMA.COLUMNS "
+				+ "WHERE LOWER(TABLE_NAME) IN ('mtb_gen_kodierung', 'mtb_positionsbereich')", String.class))
+			.contains("einfache_variante_pk", "hgnc_id", "symbol", "ensembl_id", "name_gen", "start", "ende");
+	}
+
 }

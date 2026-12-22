@@ -18,6 +18,8 @@ import de.example.notes.mtbdiagnosis.dto.episode.NgsPartType;
  * checked against MII value sets yet. MTB-125: Einwilligung (SNOMED yes/no), ECOG (with its score) and Probe
  * (Tumorzellgehalt in %, method code) are valid for their FHIR profiles. MTB-131: NGS-Bericht with
  * structured parts, whose Bemerkung is the simple text of the earlier versions, so {@link SampleData} recognises them.
+ * MTB-139: Einfache_Variante entries (Bemerkung: the earlier simple text); the RNA-Seq of NSCLC and CRC refers to its
+ * variant with the Varianten-ID.
  */
 final class SampleEpisodes {
 
@@ -65,8 +67,15 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "bioinformatic", "tumorzellgehaltWert", "65")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "MGMT-Methylierung")
-			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-09-30",
-					"einfacheVariante", "TERT c.-124C>T")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-09-30")
+			.ngs(NgsPartType.EINFACHE_VARIANTE, "chromosom", "LA21258-1", "dnaChange", "NM_198253.3:c.-124C>T",
+					"proteinChange", "p.?", "transcriptId", "NM_198253.3", "refAllele", "G", "altAllele", "A",
+					"allelicFrequency", "38.5", "readDepth", "612", "dbsnpId", "rs1242535815",
+					"cosmicId", "COSV57205318", "dnaRegion", "Promotor", "interpretation", "pathogen",
+					"variantenId", "GBM-SNV-1", "bemerkung", "TERT c.-124C>T", "genHgncId", "HGNC:11730",
+					"genSymbol", "TERT", "genEnsemblId", "ENSG00000164362",
+					"genName", "telomerase reverse transcriptase", "positionStart", "1295113",
+					"positionEnde", "1295113")
 			.ngs(NgsPartType.DNA_FUSION, "numberReportedReads", "85", "domain5", "FGFR3 Tyrosinkinase-Domäne",
 					"domain3", "TACC3 Coiled-Coil-Domäne", "variantenId", "GBM-SV-1", "partner5Chromosom", "LA21257-3",
 					"partner5Position", "1808661", "partner5Gen", "HGNC:3690 FGFR3", "partner3Chromosom", "LA21257-3",
@@ -122,8 +131,23 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "45")
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "bioinformatic", "tumorzellgehaltWert", "38")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
-			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-20",
-					"einfacheVariante", "EGFR Exon-19-Deletion p.E746_A750del")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-20")
+			.ngs(NgsPartType.EINFACHE_VARIANTE, "chromosom", "LA21260-7", "dnaChange", "NM_005228.5:c.2235_2249del",
+					"proteinChange", "p.(Glu746_Ala750del)", "transcriptId", "NM_005228.5",
+					"refAllele", "AGGAATTAAGAGAAGC", "altAllele", "A", "allelicFrequency", "42.1",
+					"readDepth", "890", "dbsnpId", "rs121913421", "cosmicId", "COSV51765161", "dnaRegion", "Exon 19",
+					"interpretation", "pathogen", "variantenId", "NSCLC-SNV-1",
+					"bemerkung", "EGFR Exon-19-Deletion p.E746_A750del", "genHgncId", "HGNC:3236",
+					"genSymbol", "EGFR", "genEnsemblId", "ENSG00000146648",
+					"genName", "epidermal growth factor receptor", "positionStart", "55174771",
+					"positionEnde", "55174786")
+			.ngs(NgsPartType.EINFACHE_VARIANTE, "chromosom", "LA21270-6", "dnaChange", "NM_000546.6:c.818G>A",
+					"proteinChange", "p.(Arg273His)", "transcriptId", "NM_000546.6", "refAllele", "C",
+					"altAllele", "T", "allelicFrequency", "35.0", "readDepth", "754", "dbsnpId", "rs28934576",
+					"cosmicId", "COSV52661282", "dnaRegion", "Exon 8", "interpretation", "pathogen",
+					"variantenId", "NSCLC-SNV-2", "bemerkung", "TP53-Ko-Mutation", "genHgncId", "HGNC:11998",
+					"genSymbol", "TP53", "genEnsemblId", "ENSG00000141510", "genName", "tumor protein p53",
+					"positionStart", "7673802", "positionEnde", "7673802")
 			.ngs(NgsPartType.DNA_FUSION, "numberReportedReads", "64", "domain5", "CD74 Transmembran-Domäne",
 					"domain3", "NRG1 EGF-ähnliche Domäne", "variantenId", "NSCLC-SV-1", "partner5Chromosom", "LA21258-1",
 					"partner5Position", "150404680", "partner5Gen", "HGNC:1697 CD74", "partner3Chromosom", "LA21261-5",
@@ -156,12 +180,20 @@ final class SampleEpisodes {
 			.ngs(NgsPartType.MSI, "wert", "0.9", "interpretation", "LA14122-8", "methode", "bioinformatic",
 					"bemerkung", "MSS")
 			.ngs(NgsPartType.RNA_SEQ, "gen", "EGFR", "ensemblId", "ENSG00000146648", "entrezId", "1956",
-					"transcriptId", "ENST00000275493", "variantenId", "RNA-NSCLC-0", "transcriptsPerMillion", "210.4",
+					"transcriptId", "ENST00000275493", "variantenId", "NSCLC-SNV-1", "transcriptsPerMillion", "210.4",
 					"tissueCorrectedExpression", "true", "rawCounts", "9800", "librarySize", "28000000", "cohortRanking", "4",
 					"bemerkung", "EGFR erhöht exprimiert")
 			.ngs(NgsPartType.PLOIDIE, "kopienanzahl", "2.3", "interpretation", "I", "bemerkung", "2.3")
-			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-27",
-					"einfacheVariante", "EGFR Exon-19-Deletion auf RNA-Ebene bestätigt")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-27")
+			.ngs(NgsPartType.EINFACHE_VARIANTE, "chromosom", "LA21260-7", "dnaChange", "NM_005228.5:c.2235_2249del",
+					"proteinChange", "p.(Glu746_Ala750del)", "transcriptId", "NM_005228.5",
+					"refAllele", "AGGAATTAAGAGAAGC", "altAllele", "A", "allelicFrequency", "51.3",
+					"readDepth", "1204", "dbsnpId", "rs121913421", "cosmicId", "COSV51765161",
+					"dnaRegion", "Exon 19", "interpretation", "pathogen", "variantenId", "NSCLC-SNV-3",
+					"bemerkung", "EGFR Exon-19-Deletion auf RNA-Ebene bestätigt", "genHgncId", "HGNC:3236",
+					"genSymbol", "EGFR", "genEnsemblId", "ENSG00000146648",
+					"genName", "epidermal growth factor receptor", "positionStart", "55174771",
+					"positionEnde", "55174786")
 			.ngs(NgsPartType.DNA_FUSION, "numberReportedReads", "64", "domain5", "CD74 Transmembran-Domäne",
 					"domain3", "NRG1 EGF-ähnliche Domäne", "variantenId", "NSCLC-SV-3", "partner5Chromosom", "LA21258-1",
 					"partner5Position", "150404680", "partner5Gen", "HGNC:1697 CD74", "partner3Chromosom", "LA21261-5",
@@ -194,7 +226,7 @@ final class SampleEpisodes {
 			.ngs(NgsPartType.MSI, "wert", "1.0", "interpretation", "LA14122-8", "methode", "bioinformatic",
 					"bemerkung", "MSS")
 			.ngs(NgsPartType.RNA_SEQ, "gen", "EGFR", "ensemblId", "ENSG00000146648", "entrezId", "1956",
-					"transcriptId", "ENST00000275493", "variantenId", "RNA-NSCLC-1",
+					"transcriptId", "ENST00000275493", "variantenId", "NSCLC-SNV-3",
 					"transcriptsPerMillion", "268.3", "tissueCorrectedExpression", "true", "rawCounts", "9720",
 					"librarySize", "25000000", "cohortRanking", "8", "bemerkung", "EGFR überexprimiert")
 			.ngs(NgsPartType.PLOIDIE, "kopienanzahl", "2.3", "interpretation", "I", "bemerkung", "2.3")
@@ -212,8 +244,15 @@ final class SampleEpisodes {
 			.add(EpisodePartType.ECOG, "datum", "2026-03-16", "allgemeinerLeistungszustand", "0")
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "60")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
-			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-04-01",
-					"einfacheVariante", "BRAF p.V600E")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-04-01")
+			.ngs(NgsPartType.EINFACHE_VARIANTE, "chromosom", "LA21260-7", "dnaChange", "NM_004333.6:c.1799T>A",
+					"proteinChange", "p.(Val600Glu)", "transcriptId", "NM_004333.6", "refAllele", "A",
+					"altAllele", "T", "allelicFrequency", "30.2", "readDepth", "702", "dbsnpId", "rs113488022",
+					"cosmicId", "COSV56056643", "dnaRegion", "Exon 15", "interpretation", "pathogen",
+					"variantenId", "CRC-SNV-1", "bemerkung", "BRAF p.V600E", "genHgncId", "HGNC:1097",
+					"genSymbol", "BRAF", "genEnsemblId", "ENSG00000157764",
+					"genName", "B-Raf proto-oncogene, serine/threonine kinase", "positionStart", "140753336",
+					"positionEnde", "140753336")
 			.ngs(NgsPartType.DNA_FUSION, "numberReportedReads", "41", "domain5", "PTPRK Signalpeptid",
 					"domain3", "RSPO3 Furin-ähnliche Domäne", "variantenId", "CRC-SV-1", "partner5Chromosom", "LA21259-9",
 					"partner5Position", "128240000", "partner5Gen", "HGNC:9675 PTPRK", "partner3Chromosom", "LA21259-9",
@@ -247,7 +286,7 @@ final class SampleEpisodes {
 			.ngs(NgsPartType.MSI, "wert", "1.5", "interpretation", "LA14122-8", "methode", "bioinformatic",
 					"bemerkung", "MSS")
 			.ngs(NgsPartType.RNA_SEQ, "gen", "BRAF", "ensemblId", "ENSG00000157764", "entrezId", "673", "transcriptId", "ENST00000646891",
-					"variantenId", "RNA-CRC-1", "transcriptsPerMillion", "14.6",
+					"variantenId", "CRC-SNV-1", "transcriptsPerMillion", "14.6",
 					"tissueCorrectedExpression", "false", "rawCounts", "1310", "librarySize", "28000000",
 					"cohortRanking", "54", "bemerkung", "keine auffällige Überexpression")
 			.ngs(NgsPartType.PLOIDIE, "kopienanzahl", "2", "interpretation", "L", "bemerkung", "2.0")
@@ -269,8 +308,15 @@ final class SampleEpisodes {
 			.add(EpisodePartType.ECOG, "datum", "2026-03-30", "allgemeinerLeistungszustand", "3")
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "80")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
-			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2025-11-28",
-					"einfacheVariante", "PIK3CA p.H1047R")
+			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2025-11-28")
+			.ngs(NgsPartType.EINFACHE_VARIANTE, "chromosom", "LA21256-5", "dnaChange", "NM_006218.4:c.3140A>G",
+					"proteinChange", "p.(His1047Arg)", "transcriptId", "NM_006218.4", "refAllele", "A",
+					"altAllele", "G", "allelicFrequency", "27.4", "readDepth", "655", "dbsnpId", "rs121913279",
+					"cosmicId", "COSV55873195", "dnaRegion", "Exon 21", "interpretation", "pathogen",
+					"variantenId", "BC-SNV-1", "bemerkung", "PIK3CA p.H1047R", "genHgncId", "HGNC:8975",
+					"genSymbol", "PIK3CA", "genEnsemblId", "ENSG00000121879",
+					"genName", "phosphatidylinositol-4,5-bisphosphate 3-kinase catalytic subunit alpha",
+					"positionStart", "179234297", "positionEnde", "179234297")
 			.ngs(NgsPartType.DNA_FUSION, "numberReportedReads", "37", "domain5", "ESR1 Ligandenbindende Domäne",
 					"domain3", "CCDC170 Coiled-Coil-Domäne", "variantenId", "BC-SV-1", "partner5Chromosom", "LA21259-9",
 					"partner5Position", "151808000", "partner5Gen", "HGNC:3467 ESR1", "partner3Chromosom", "LA21259-9",
