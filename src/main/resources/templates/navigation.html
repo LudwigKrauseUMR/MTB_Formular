@@ -5,7 +5,8 @@
 <!--/* Left navigation tree. MTB-123: the patient is the root, with all its MTB episodes of care (MTB-122); below
 	 each episode, in the order of the MII MTB logical model, its first-degree parts. Every node down to the level that
 	 has a form is a link; the model's deeper classes (no form yet) are listed without link. Diagnoses open to the
-	 sections of their form. Only the episode shown on the page is open.
+	 sections of their form. MTB-141: every node is collapsed when a page loads; opening one shows only its direct
+	 children (static/js/nav-tree.js closes the sub-levels of a node that is closed).
 	 Parameters: patient (PatientNavigation, null when there is none), navigation (EpisodeNavigation of the episode
 	 shown, or null), current (what the page shows: 'patient', 'patient-edit' (MTB-124), 'episode-new', 'episode', 'allgemein' (MTB-127),
 	 'part:<slug>' or 'diagnosis'), currentDiagnosis (key of the diagnosis shown, or null), sectionsHere (true on the
@@ -14,7 +15,7 @@
 	 aria-label="Patient navigation">
 	<th:block th:if="${patient != null}">
 		<p class="toc-title">Patient</p>
-		<details open>
+		<details>
 			<summary><a th:href="@{/patients/{pk}(pk=${patient.pk})}" th:classappend="${current == 'patient'} ? 'current'">
 				Patient <span th:text="${patient.patientId}">P-1</span></a></summary>
 			<ul>
@@ -40,10 +41,10 @@
 	<p class="toc-save" th:if="${sectionsHere}"><a href="#save">Save ↓</a></p>
 </nav>
 
-<!--/* One episode of care and its subtree (MTB-122); open when it is the episode shown. */-->
-<li th:fragment="episodeNode(e, open, current, currentDiagnosis, sectionsHere)" class="episode-node"
-	th:with="ep=${e.pk}, here=${open ? current : ''}">
-	<details th:open="${open}">
+<!--/* One episode of care and its subtree (MTB-122); shown: it is the episode shown on the page (marks the current entry). */-->
+<li th:fragment="episodeNode(e, shown, current, currentDiagnosis, sectionsHere)" class="episode-node"
+	th:with="ep=${e.pk}, here=${shown ? current : ''}">
+	<details>
 		<!--/* MTB-128: the Molekulares Tumorboard opens on its Allgemein page (no contents overview any more). */-->
 		<summary><a th:href="@{/episodes/{pk}/allgemein(pk=${ep})}"
 					th:text="'Molekulares Tumorboard ' + (${e.anmeldedatum} ? ${#temporals.format(e.anmeldedatum, 'dd.MM.yyyy')} : '(ohne Datum) #' + ${ep})">Molekulares Tumorboard 22.09.2026</a></summary>
@@ -51,23 +52,23 @@
 			<!--/* MTB-127: Einwilligung, Diagnose, Vortherapie, ECOG and Probe are under "Allgemein": one scrollable page
 				 with all their contents; the entries jump to their section there. */-->
 			<li th:with="allgemein=@{/episodes/{pk}/allgemein(pk=${ep})}">
-				<details class="allgemein-node" th:open="${open}">
+				<details class="allgemein-node">
 					<summary><a th:href="${allgemein}" th:classappend="${here == 'allgemein' or here == 'episode'} ? 'current'">Allgemein</a></summary>
 					<ul>
 						<li th:replace="~{navigation :: allgemeinLink(${e.partTypes()[0]}, ${e}, ${allgemein}, ${here})}"></li>
 						<li>
-							<details th:open="${open and (currentDiagnosis != null or current == 'diagnosis' or current == 'allgemein')}">
+							<details>
 								<summary><a th:href="${allgemein} + '#diagnose'">Diagnose</a> <span class="count" th:text="${#lists.size(e.diagnoses)}">0</span></summary>
 								<ul>
 									<li th:each="d : ${e.diagnoses}">
-										<details th:open="${d.pk == currentDiagnosis}">
+										<details>
 											<summary><a th:href="@{/mtb-diagnoses/{pk}(pk=${d.pk})}" th:text="${d.label}"
 														th:classappend="${d.pk == currentDiagnosis} ? 'current'">C34.1</a></summary>
 											<ul th:replace="~{navigation :: diagnosisSections(${(d.pk == currentDiagnosis and sectionsHere) ? '' : '/mtb-diagnoses/' + d.pk + '/edit'})}"></ul>
 										</details>
 									</li>
-									<li th:if="${open and currentDiagnosis == null and current == 'diagnosis'}">
-										<details open>
+									<li th:if="${shown and currentDiagnosis == null and current == 'diagnosis'}">
+										<details>
 											<summary class="current">New diagnosis</summary>
 											<ul th:replace="~{navigation :: diagnosisSections('')}"></ul>
 										</details>
@@ -95,8 +96,8 @@
 	<a th:if="${type.subTypes.isEmpty()}" th:href="@{/episodes/{pk}/parts/{slug}(pk=${navigation.pk},slug=${type.slug})}"
 	   th:classappend="${current == 'part:' + type.slug} ? 'current'">
 		<span th:text="${type.label}">Vortherapie</span> <span class="count" th:text="${navigation.count(type)}">0</span></a>
-	<!--/* MTB-131: open on the part's own page, so its sections are one click away. */-->
-	<details th:unless="${type.subTypes.isEmpty()}" th:open="${current == 'part:' + type.slug}">
+	<!--/* MTB-131: a part with deeper model classes is a collapsible node (MTB-141: collapsed on load). */-->
+	<details th:unless="${type.subTypes.isEmpty()}">
 		<summary><a th:href="@{/episodes/{pk}/parts/{slug}(pk=${navigation.pk},slug=${type.slug})}"
 					th:classappend="${current == 'part:' + type.slug} ? 'current'">
 			<span th:text="${type.label}">NGS-Bericht</span> <span class="count" th:text="${navigation.count(type)}">0</span></a></summary>
@@ -108,7 +109,7 @@
 			<!--/* MTB-136: several NGS-Berichte: each with its own subtree, leading to its own forms. */-->
 			<ul th:if="${several}" class="model-nodes ngs-berichte">
 				<li th:each="b : ${navigation.ngsBerichte}">
-					<details class="model-group" open>
+					<details class="model-group">
 						<summary><a th:href="${page} + '#ngs-' + ${b.pk}" th:text="${b.label}">NGS-Bericht 1 vom 20.05.2026</a></summary>
 						<ul th:replace="~{navigation :: modelNodes(${type.subTypes}, ${page}, 'ngs-' + ${b.pk} + '-')}"></ul>
 					</details>
@@ -131,8 +132,8 @@
 	<li th:each="node : ${nodes}">
 		<a th:if="${node.anchor != null and node.children.isEmpty()}" th:href="${page} + '#' + ${prefix} + ${node.anchor}" th:text="${node.name}">TMB</a>
 		<span th:if="${node.anchor == null and node.children.isEmpty()}" class="no-form" title="No form yet" th:text="${node.name}">TMB</span>
-		<!--/* MTB-134: a group with forms (KomplexeBiomarker) is open and leads to its first part, like Allgemein. */-->
-		<details th:unless="${node.children.isEmpty()}" th:open="${node.anchor != null}" th:classappend="${node.anchor != null} ? 'model-group'">
+		<!--/* MTB-134: a group with forms (KomplexeBiomarker) leads to its box on the page, like Allgemein. */-->
+		<details th:unless="${node.children.isEmpty()}" th:classappend="${node.anchor != null} ? 'model-group'">
 			<summary th:if="${node.anchor != null}"><a th:href="${page} + '#' + ${prefix} + ${node.anchor}" th:text="${node.name}">KomplexeBiomarker</a></summary>
 			<summary th:if="${node.anchor == null}" class="no-form" title="No form yet" th:text="${node.name}">NGS_Metadaten</summary>
 			<ul th:replace="~{navigation :: modelNodes(${node.children}, ${page}, ${prefix})}"></ul>

@@ -1252,7 +1252,7 @@ class MtbDiagnosisControllerTest {
 	}
 
 	@Test
-	void editFormTreeOpensTheCurrentDiagnosisWithSameAnchors() throws Exception {
+	void editFormTreeHasTheCurrentDiagnosisWithSameAnchorsCollapsed() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
 		when(episodes.navigationForDiagnosis(3L)).thenReturn(new EpisodeNavigation(5L, "P-5", null,
 				List.of(new EpisodeNavigation.DiagnosisLink(3L, "C34.1"), new EpisodeNavigation.DiagnosisLink(4L, "C78.0")),
@@ -1261,8 +1261,11 @@ class MtbDiagnosisControllerTest {
 		String html = mvc.perform(get("/mtb-diagnoses/3/edit")).andExpect(status().isOk()).andReturn().getResponse()
 			.getContentAsString();
 
-		assertThat(html).contains("href=\"/episodes/5/allgemein\"", "<details open", "href=\"#grading\"",
-				"href=\"/mtb-diagnoses/4/edit#grading\"");
+		assertThat(html).contains("href=\"/episodes/5/allgemein\"", "href=\"#grading\"",
+				"href=\"/mtb-diagnoses/4/edit#grading\"", "href=\"/mtb-diagnoses/3\" class=\"current\"");
+		// MTB-141: the current diagnosis is marked, but collapsed like every node when the page loads.
+		int start = html.indexOf("<nav class=\"toc tree\"");
+		assertThat(html.substring(start, html.indexOf("</nav>", start))).doesNotContain("<details open");
 		String detail = mvc.perform(get("/mtb-diagnoses/3")).andReturn().getResponse().getContentAsString();
 		assertThat(detail).as("detail page links to the form's sections").contains("href=\"/mtb-diagnoses/3/edit#grading\"")
 			.doesNotContain("href=\"#grading\"");
