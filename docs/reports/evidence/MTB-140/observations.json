@@ -1,0 +1,141 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-140",
+  "initiative": "MTB-140",
+  "issueNumber": 79,
+  "specification": {
+    "digest": "8dc2f1e5cf6ac84fa0b407120c27e7c4ec6e69eff52033eb0d0923c941380536",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "10988d752b06630fa25f0056feb82778c37857ce"
+  },
+  "candidate": {
+    "commit": "4c3821e7f9e3f4b2d187b44f2be3d5558fcf6560",
+    "tree": "525a902ec6266df06b5b216307ac0db9ba558025"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "README.md",
+        "change": "modified",
+        "additions": 1,
+        "deletions": 1
+      },
+      {
+        "path": "docs/decisions/0029-fhir-validation-findings-classified.md",
+        "change": "added",
+        "additions": 48,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-140-baseline-export.xml",
+        "change": "added",
+        "additions": 5617,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-140-baseline-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-140-fhir-export.xml",
+        "change": "added",
+        "additions": 5573,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-140-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/NgsPartType.java",
+        "change": "modified",
+        "additions": 1,
+        "deletions": 1
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/mii/MiiMtbRelease.java",
+        "change": "modified",
+        "additions": 3,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/NgsBerichtFhirMapper.java",
+        "change": "modified",
+        "additions": 24,
+        "deletions": 5
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/NgsBerichtFhirMapperTest.java",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 2
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/RnaSeqFhirMapperTest.java",
+        "change": "added",
+        "additions": 62,
+        "deletions": 0
+      }
+    ],
+    "count": 11,
+    "additions": 11333,
+    "deletions": 9,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-22T12:14:57.877Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 333454
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 12458
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 2566
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
