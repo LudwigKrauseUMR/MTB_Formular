@@ -114,10 +114,12 @@
 	 no form yet. */-->
 <ul th:fragment="modelNodes(nodes, page)" class="model-nodes">
 	<li th:each="node : ${nodes}">
-		<a th:if="${node.anchor != null}" th:href="${page} + '#' + ${node.anchor}" th:text="${node.name}">TMB</a>
+		<a th:if="${node.anchor != null and node.children.isEmpty()}" th:href="${page} + '#' + ${node.anchor}" th:text="${node.name}">TMB</a>
 		<span th:if="${node.anchor == null and node.children.isEmpty()}" class="no-form" title="No form yet" th:text="${node.name}">TMB</span>
-		<details th:unless="${node.children.isEmpty()}">
-			<summary class="no-form" title="No form yet" th:text="${node.name}">NGS_Metadaten</summary>
+		<!--/* MTB-134: a group with forms (KomplexeBiomarker) is open and leads to its first part, like Allgemein. */-->
+		<details th:unless="${node.children.isEmpty()}" th:open="${node.anchor != null}" th:classappend="${node.anchor != null} ? 'model-group'">
+			<summary th:if="${node.anchor != null}"><a th:href="${page} + '#' + ${node.anchor}" th:text="${node.name}">KomplexeBiomarker</a></summary>
+			<summary th:if="${node.anchor == null}" class="no-form" title="No form yet" th:text="${node.name}">NGS_Metadaten</summary>
 			<ul th:replace="~{navigation :: modelNodes(${node.children}, ${page})}"></ul>
 		</details>
 	</li>
