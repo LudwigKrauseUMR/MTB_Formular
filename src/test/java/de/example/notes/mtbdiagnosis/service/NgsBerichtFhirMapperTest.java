@@ -59,11 +59,9 @@ class NgsBerichtFhirMapperTest {
 		assertThat(report.getResult()).as("one result: the profile's slices overlap").singleElement()
 			.satisfies(r -> assertThat(r.getReference()).isEqualTo(url(results)));
 		assertThat(results.getMeta().hasProfile()).isFalse();
-		assertThat(results.getComponent())
-			.extracting(c -> c.getCode().getText() + "=" + c.getValueStringType().getValue())
-			.containsExactly("Einfache Variante=ev");
-		assertThat(results.getNote()).extracting(n -> n.getText()).as("MTB-136: text only")
-			.containsExactly("RNA-Fusion: keine weitere");
+		assertThat(results.getComponent()).as("MTB-139: no simple texts any more").isEmpty();
+		assertThat(results.getNote()).extracting(n -> n.getText()).as("MTB-136/MTB-139: text only")
+			.containsExactly("Einfache Variante: ev", "RNA-Fusion: keine weitere");
 		List<Resource> parts = resources.subList(7, resources.size());
 		assertThat(results.getHasMember()).extracting(Reference::getReference)
 			.containsExactlyElementsOf(parts.stream().map(NgsBerichtFhirMapperTest::url).toList());
@@ -246,7 +244,7 @@ class NgsBerichtFhirMapperTest {
 		add(b, NgsPartType.SEQUENZIERKIT, Map.of("hersteller", "Illumina", "bezeichnung", "NovaSeq S2 Kit"));
 		add(b, NgsPartType.LIBRARY_PRAEPARATIONSKIT, Map.of("hersteller", "Illumina", "bezeichnung", "TSO 500"));
 		add(b, NgsPartType.SEQUENZIERGERAET, Map.of("modell", "NovaSeq 6000", "hersteller", "Illumina"));
-		b.setEinfacheVariante("ev");
+		add(b, NgsPartType.EINFACHE_VARIANTE, Map.of("bemerkung", "ev"));
 		add(b, NgsPartType.RNA_FUSION, Map.of("bemerkung", "keine weitere"));
 		add(b, NgsPartType.NGS_QC, Map.of("sequencingReadType", "Paired-end", "readLaenge", "150", "lueckenstatistik", "0.8",
 				"leseTiefe", "850", "abdeckung", "98.5", "beschreibung", "gut"));

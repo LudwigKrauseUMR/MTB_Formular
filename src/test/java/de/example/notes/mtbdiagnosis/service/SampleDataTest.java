@@ -362,13 +362,13 @@ class SampleDataTest {
 
 		assertThat(samples.completeNgsBerichte()).as("MTB-138: also the edited one, part by part").isEqualTo(3);
 
-		assertThat(ngsBericht(dateOnly)).containsKey("einfacheVariante").doesNotContainValue(null);
+		assertThat(part(dateOnly, NgsPartType.EINFACHE_VARIANTE)).containsEntry("dnaChange", "NM_198253.3:c.-124C>T");
 		assertThat(part(dateOnly, NgsPartType.TMB)).containsEntry("wert", "3.2");
 		assertThat(part(texts, NgsPartType.TMB)).containsEntry("wert", "4.4").containsEntry("bemerkung", "4.4 Mut/Mb, niedrig");
 		assertThat(part(texts, NgsPartType.MSI)).containsEntry("interpretation", "LA14122-8");
 		assertThat(part(edited, NgsPartType.TMB)).containsEntry("bemerkung", "my own value").containsEntry("wert", null);
-		// MTB-138: the edited TMB stays; the NGS-Bericht's own fields (only the date) and the empty MSI get the example.
-		assertThat(ngsBericht(edited).get("einfacheVariante")).isNotNull();
+		// MTB-138: the edited TMB stays; the empty MSI (MTB-139: and Einfache_Variante) get the example.
+		assertThat(part(edited, NgsPartType.EINFACHE_VARIANTE)).as("MTB-139").containsEntry("genSymbol", "PIK3CA");
 		assertThat(part(edited, NgsPartType.MSI)).containsEntry("interpretation", "LA14122-8");
 		assertThat(samples.completeNgsBerichte()).as("done once").isZero();
 	}

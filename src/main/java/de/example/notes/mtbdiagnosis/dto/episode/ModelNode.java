@@ -33,6 +33,13 @@ public record ModelNode(String name, String anchor, List<ModelNode> children) {
 
 	/** MTB-136: a part whose model child is edited in the part's own form, so it leads to the same section. */
 	static ModelNode withChild(NgsPartType type, String child) {
-		return new ModelNode(type.getModelClass(), type.getSlug(), List.of(new ModelNode(child, type.getSlug(), List.of())));
+		return withChildren(type, child);
+	}
+
+	/** MTB-139: a part with several model children edited in its form (Einfache_Variante: Gen_Kodierung, Positionsbereich). */
+	static ModelNode withChildren(NgsPartType type, String... children) {
+		return new ModelNode(type.getModelClass(), type.getSlug(), java.util.Arrays.stream(children)
+			.map(child -> new ModelNode(child, type.getSlug(), List.of()))
+			.toList());
 	}
 }

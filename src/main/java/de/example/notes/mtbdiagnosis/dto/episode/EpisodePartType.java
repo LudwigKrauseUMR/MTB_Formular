@@ -66,16 +66,17 @@ public enum EpisodePartType implements PartDefinition {
 
 	/**
 	 * MTB-129: exported as DiagnosticReport mii-pr-mtb-ngs-bericht. MTB-131: NGS_QC, TMB, HRD_Score, BRCAness, MSI,
-	 * RNA_Seq and Ploidie have structured forms ({@link NgsPartType}), MTB-135 also NGS_Metadaten; the other direct parts
-	 * are one simple text each.
+	 * RNA_Seq and Ploidie have structured forms ({@link NgsPartType}), MTB-135 also NGS_Metadaten, MTB-136 the
+	 * StrukturelleVeraenderungen, MTB-139 Einfache_Variante.
 	 */
 	NGS_BERICHT("ngs-bericht", "NGS-Bericht", "NGS_Bericht",
-			List.of(date("erstellungsdatum", "Erstellungsdatum"), longText("einfacheVariante", "Einfache Variante")),
+			List.of(date("erstellungsdatum", "Erstellungsdatum")),
 			List.of(ModelNode.group(NgsPartType.Group.NGS_METADATEN, NgsPartType.SEQUENZIERKIT,
 					NgsPartType.LIBRARY_PRAEPARATIONSKIT, NgsPartType.SEQUENZIERGERAET, NgsPartType.NGS_QC),
 					ModelNode.group(NgsPartType.Group.KOMPLEXE_BIOMARKER, NgsPartType.TMB, NgsPartType.HRD_SCORE,
 							NgsPartType.BRCANESS, NgsPartType.MSI),
-					of("Einfache_Variante", of("Gen_Kodierung"), of("Positionsbereich")), of(NgsPartType.RNA_SEQ),
+					ModelNode.withChildren(NgsPartType.EINFACHE_VARIANTE, "Gen_Kodierung", "Positionsbereich"),
+					of(NgsPartType.RNA_SEQ),
 					ModelNode.group(NgsPartType.Group.STRUKTURELLE_VERAENDERUNGEN, of(NgsPartType.PLOIDIE),
 							ModelNode.withChild(NgsPartType.DNA_FUSION, "DNA_Fusion_Partner"),
 							ModelNode.withChild(NgsPartType.RNA_FUSION, "RNA_Fusion_Partner"),

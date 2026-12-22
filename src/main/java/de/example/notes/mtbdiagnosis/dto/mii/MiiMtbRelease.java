@@ -122,6 +122,15 @@ public final class MiiMtbRelease {
 
 	public static final String COPY_NUMBER_VARIANT_PROFILE = MTB_PROFILE + "mii-pr-mtb-copy-number-variant";
 
+	/** MTB-139: Einfache_Variante. */
+	public static final String EINFACHE_VARIANTE_PROFILE = MTB_PROFILE + "mii-pr-mtb-einfache-variante";
+
+	/** MTB-139: HGVS nomenclature, as in the package example of mii-pr-mtb-einfache-variante. */
+	public static final String HGVS = "http://varnomen.hgvs.org";
+
+	/** MTB-139: dbSNP, as in the package example of mii-pr-mtb-einfache-variante. */
+	public static final String DBSNP = "http://www.ncbi.nlm.nih.gov/projects/SNP";
+
 	public static final String SEQUENCE_ONTOLOGY = "http://www.sequenceontology.org";
 
 	public static final String HGNC = "http://www.genenames.org/geneId";

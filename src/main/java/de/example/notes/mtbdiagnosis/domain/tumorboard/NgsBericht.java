@@ -63,7 +63,10 @@ public class NgsBericht {
 	@Column(name = "msi", length = 4000)
 	private String msi;
 
-	/** Model: Einfache_Variante, as simple text (MTB-129). */
+	/**
+	 * Model: Einfache_Variante, as simple text (MTB-129); not entered any more, moved to the Bemerkung of an
+	 * {@link EinfacheVariante} at start-up (MTB-139).
+	 */
 	@Column(name = "einfache_variante", length = 4000)
 	private String einfacheVariante;
 
@@ -136,6 +139,11 @@ public class NgsBericht {
 	@OneToMany(mappedBy = "ngsBericht", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("pk")
 	private List<RnaFusion> rnaFusions = new ArrayList<>();
+
+	/** MTB-139: the {@code EinfacheVariante} entries of this NGS-Bericht. */
+	@OneToMany(mappedBy = "ngsBericht", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("pk")
+	private List<EinfacheVariante> einfacheVarianten = new ArrayList<>();
 
 	/** MTB-136: the {@code CopyNumberVariante} entries of this NGS-Bericht (StrukturelleVeraenderungen). */
 	@OneToMany(mappedBy = "ngsBericht", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -296,6 +304,10 @@ public class NgsBericht {
 
 	public List<RnaFusion> getRnaFusions() {
 		return rnaFusions;
+	}
+
+	public List<EinfacheVariante> getEinfacheVarianten() {
+		return einfacheVarianten;
 	}
 
 	public List<CopyNumberVariante> getCopyNumberVarianten() {

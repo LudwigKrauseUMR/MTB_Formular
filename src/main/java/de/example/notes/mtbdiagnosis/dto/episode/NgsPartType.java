@@ -80,6 +80,32 @@ public enum NgsPartType implements PartDefinition {
 					remark())),
 
 	/** Exported with the HL7 profile the MII profile mii-pr-mtb-rna-seq is based on (decision 0023). */
+	/**
+	 * MTB-139: the attributes of the logical model (Gen, Positionsbereich, Interpretation) and the components the
+	 * profile mii-pr-mtb-einfache-variante adds; Gen and Positionsbereich are boxes inside each entry.
+	 */
+	EINFACHE_VARIANTE("einfache-variante", "Einfache Variante", "Einfache_Variante", "mii-pr-mtb-einfache-variante", true,
+			List.of(chromosome("chromosom"),
+					text("dnaChange", "DNA-Veränderung (HGVS c.)")
+						.withHelp("Mit Transkript, z. B. NM_004333.6:c.1799T>A"),
+					text("proteinChange", "Protein-Veränderung (HGVS p.)").withHelp("z. B. p.(Val600Glu)"),
+					transcript("transcriptId"), text("refAllele", "Referenz-Allel").withHelp("z. B. A"),
+					text("altAllele", "Alternatives Allel").withHelp("z. B. T"),
+					decimal("allelicFrequency", "Allelfrequenz (%)").withRange("0", "100").withHelp("z. B. 30.25"),
+					number("readDepth", "Read-Tiefe (Allelic read depth)"),
+					text("dbsnpId", "dbSNP-ID").withHelp("z. B. rs113488022"),
+					text("cosmicId", "COSMIC-ID").withHelp("z. B. COSV56056643"),
+					text("dnaRegion", "DNA-Region").withSuggestions("Exon 15", "Exon 19", "Exon 21", "Intron 1", "Promotor")
+						.withHelp("z. B. Exon 15"),
+					text("interpretation", "Interpretation").withSuggestions("pathogen", "wahrscheinlich pathogen",
+							"unklare Signifikanz (VUS)", "wahrscheinlich benigne", "benigne"),
+					text("variantenId", "Varianten-ID"), remark(),
+					text("genHgncId", "HGNC-ID").withHelp("z. B. HGNC:1097"),
+					text("genSymbol", "Symbol").withHelp("z. B. BRAF"),
+					text("genEnsemblId", "Ensembl-ID").withHelp("z. B. ENSG00000157764"),
+					text("genName", "Name des Gens (Name_Gen)").withHelp("z. B. B-Raf proto-oncogene, serine/threonine kinase"),
+					count("positionStart", "Start"), count("positionEnde", "Ende"))),
+
 	RNA_SEQ("rna-seq", "RNA-Seq", "RNA_Seq", "variant (HL7 Genomics Reporting)", true,
 			List.of(text("gen", "Gen (HGNC-Symbol)").withHelp("Beispiel: EGFR"),
 					text("ensemblId", "Ensembl-ID").withHelp("Beispiel: ENSG00000146648"),
@@ -217,7 +243,7 @@ public enum NgsPartType implements PartDefinition {
 			case NGS_METADATEN, SEQUENZIERKIT, LIBRARY_PRAEPARATIONSKIT, SEQUENZIERGERAET, NGS_QC -> Group.NGS_METADATEN;
 			case TMB, HRD_SCORE, BRCANESS, MSI -> Group.KOMPLEXE_BIOMARKER;
 			case PLOIDIE, DNA_FUSION, RNA_FUSION, COPY_NUMBER_VARIANTE -> Group.STRUKTURELLE_VERAENDERUNGEN;
-			case RNA_SEQ -> null;
+			case EINFACHE_VARIANTE, RNA_SEQ -> null;
 		};
 	}
 
@@ -230,22 +256,45 @@ public enum NgsPartType implements PartDefinition {
 	public record FieldGroup(String label, String slug, List<PartField> fields) {
 	}
 
-	/** MTB-136: the fields in boxes: the entry's own, then the 5' and the 3' partner of a fusion. */
+	/**
+	 * MTB-136: the fields in boxes: the entry's own, then the 5' and the 3' partner of a fusion; MTB-139: the Gen and the
+	 * Positionsbereich of an Einfache_Variante.
+	 */
 	public List<FieldGroup> fieldGroups() {
 		List<FieldGroup> groups = new java.util.ArrayList<>();
-		String side = null;
+		String slug = null;
 		List<PartField> run = null;
 		for (PartField field : getFields()) {
-			String fieldSide = field.key().startsWith("partner5") ? "5" : field.key().startsWith("partner3") ? "3" : null;
-			if (run == null || !java.util.Objects.equals(side, fieldSide)) {
-				side = fieldSide;
+			String[] box = box(field.key());
+			String fieldSlug = box == null ? null : box[1];
+			if (run == null || !java.util.Objects.equals(slug, fieldSlug)) {
+				slug = fieldSlug;
 				run = new java.util.ArrayList<>();
-				groups.add(side == null ? new FieldGroup(null, null, run)
-						: new FieldGroup(side + "'-Fusionspartner (" + getModelClass() + "_Partner)", "partner-" + side, run));
+				groups.add(box == null ? new FieldGroup(null, null, run) : new FieldGroup(box[0], box[1], run));
 			}
 			run.add(field);
 		}
 		return groups;
+	}
+
+	/** Label and slug of the box a field belongs to, or null for the entry's own fields. */
+	private String[] box(String key) {
+		if (key.startsWith("partner5") || key.startsWith("partner3")) {
+			String side = key.substring(7, 8);
+			return new String[] { side + "'-Fusionspartner (" + getModelClass() + "_Partner)", "partner-" + side };
+		}
+		if (this == EINFACHE_VARIANTE && key.startsWith("gen")) {
+			return new String[] { "Gen (Gen_Kodierung)", "gen" };
+		}
+		if (this == EINFACHE_VARIANTE && key.startsWith("position")) {
+			return new String[] { "Positionsbereich", "positionsbereich" };
+		}
+		return null;
+	}
+
+	/** MTB-139: each entry has its own Save button (it saves the whole form, as the one at the end). */
+	public boolean isSavedPerEntry() {
+		return this == EINFACHE_VARIANTE;
 	}
 
 	/** Chromosomes of the LOINC answer list LL2938-0, which the variant profiles require. */

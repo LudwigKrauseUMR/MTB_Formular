@@ -63,9 +63,16 @@
 					</div>
 				</fieldset>
 			</th:block>
+			<!--/* MTB-139: an Einfache_Variante has its own Save (it saves the form, the page stays where it is). */-->
+			<div class="form-actions" th:if="${type.savedPerEntry}">
+				<button type="submit" name="action" value="save"
+						th:attr="aria-label='Save ' + ${type.label} + ' ' + ${s.count}">Save</button>
+			</div>
 		</div>
 		<div class="form-actions">
-			<button type="submit" name="action" value="save">Save</button>
+			<!--/* MTB-139: with a Save per entry, this one is only needed while there is no entry. */-->
+			<button type="submit" name="action" value="save"
+					th:unless="${type.savedPerEntry} and *{!#lists.isEmpty(rows)}">Save</button>
 			<button type="submit" name="action" value="add" class="secondary" th:if="${type.multiple}">+ Add <span th:text="${type.label}">RNA-Seq</span></button>
 		</div>
 	</section>

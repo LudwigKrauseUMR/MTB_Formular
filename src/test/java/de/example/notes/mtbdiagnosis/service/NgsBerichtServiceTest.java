@@ -106,7 +106,7 @@ class NgsBerichtServiceTest {
 		service.saveParts(episode, bericht, NgsPartType.TMB, List.of(new EpisodePartRow(null, Map.of("wert", "5.1"))));
 
 		episodes.saveParts(episode, EpisodePartType.NGS_BERICHT,
-				List.of(new EpisodePartRow(bericht, Map.of("einfacheVariante", "EGFR p.L858R"))));
+				List.of(new EpisodePartRow(bericht, Map.of("erstellungsdatum", "2026-10-01"))));
 		assertThat(service.getAll(episode).get(0).parts().get(NgsPartType.TMB)).hasSize(1);
 
 		episodes.saveParts(episode, EpisodePartType.NGS_BERICHT, List.of());
@@ -233,16 +233,20 @@ class NgsBerichtServiceTest {
 	/** The simple texts entered with MTB-129 are kept as Bemerkung (NGS-QC: Beschreibung) of the structured parts. */
 	@Test
 	void storedTextsAreMovedToTheirPartOnce() {
-		Long episode = episodeWithBericht(Map.of("einfacheVariante", "bleibt"));
+		Long episode = episodeWithBericht(Map.of("erstellungsdatum", "2026-09-30"));
 		jdbc.update("UPDATE mtb_ngs_bericht SET ngs_qc = 'gut', tmb = '5.1 Mut/Mb', hrd_score = 'hrd', brcaness = 'nein', "
 				+ "msi = 'MSS', rna_seq = 'EGFR hoch', ploidie = '2.1', ngs_metadaten = 'Panel', "
-				+ "rna_fusion = 'keine nachgewiesen', dna_fusion = 'nicht bestimmt', cnv = 'EGFR-Amplifikation'");
+				+ "rna_fusion = 'keine nachgewiesen', dna_fusion = 'nicht bestimmt', cnv = 'EGFR-Amplifikation', "
+				+ "einfache_variante = 'BRAF p.V600E'");
 
-		assertThat(service.moveTextsToParts()).isEqualTo(11);
+		assertThat(service.moveTextsToParts()).isEqualTo(12);
 		assertThat(service.moveTextsToParts()).as("done once").isZero();
 
 		Map<NgsPartType, List<EpisodePartRow>> parts = service.getAll(episode).get(0).parts();
 		assertThat(parts.get(NgsPartType.NGS_QC).get(0).getValues()).containsEntry("beschreibung", "gut");
+		assertThat(parts.get(NgsPartType.EINFACHE_VARIANTE)).as("MTB-139: no values parsed from the text").singleElement()
+			.satisfies(row -> assertThat(row.getValues()).containsEntry("bemerkung", "BRAF p.V600E")
+				.containsEntry("genSymbol", null).containsEntry("dnaChange", null));
 		assertThat(parts.get(NgsPartType.TMB).get(0).getValues()).containsEntry("bemerkung", "5.1 Mut/Mb")
 			.containsEntry("wert", null);
 		assertThat(parts.get(NgsPartType.PLOIDIE).get(0).getValues()).containsEntry("bemerkung", "2.1");
@@ -253,7 +257,37 @@ class NgsBerichtServiceTest {
 			.containsEntry("bemerkung", "EGFR-Amplifikation");
 		assertThat(jdbc.queryForMap("SELECT tmb, cnv, einfache_variante FROM mtb_ngs_bericht")).containsEntry("TMB", null)
 			.containsEntry("CNV", null)
-			.containsEntry("EINFACHE_VARIANTE", "bleibt");
+			.containsEntry("EINFACHE_VARIANTE", null);
+	}
+
+	/** MTB-139: Gen and Positionsbereich of an Einfache_Variante are stored in their tables, and only with values. */
+	@Test
+	void einfacheVarianteStoresGeneAndPositionOnlyWithValues() {
+		Long episode = episodeWithBericht(Map.of("erstellungsdatum", "2026-09-30"));
+		Long bericht = service.getAll(episode).get(0).pk();
+		Map<String, String> values = new java.util.HashMap<>(Map.of("chromosom", "LA21260-7", "dnaChange",
+				"NM_004333.6:c.1799T>A", "allelicFrequency", "30.25", "readDepth", "702", "genHgncId", "HGNC:1097",
+				"genSymbol", "BRAF", "genEnsemblId", "ENSG00000157764", "genName", "B-Raf proto-oncogene",
+				"positionStart", "140753336", "positionEnde", "140753336"));
+		service.saveParts(episode, bericht, NgsPartType.EINFACHE_VARIANTE,
+				List.of(new EpisodePartRow(null, values), new EpisodePartRow(null, Map.of("bemerkung", "nur Text"))));
+
+		List<EpisodePartRow> stored = service.getAll(episode).get(0).parts().get(NgsPartType.EINFACHE_VARIANTE);
+		assertThat(stored).hasSize(2);
+		assertThat(stored.get(0).getValues()).containsAllEntriesOf(Map.of("genSymbol", "BRAF", "genHgncId", "HGNC:1097",
+				"positionStart", "140753336", "allelicFrequency", "30.25", "readDepth", "702"));
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM mtb_gen_kodierung WHERE einfache_variante_pk IS NOT NULL",
+				Long.class)).as("none for the text-only entry").isEqualTo(1);
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM mtb_positionsbereich WHERE einfache_variante_pk IS NOT NULL",
+				Long.class)).isEqualTo(1);
+
+		values.keySet().removeIf(key -> key.startsWith("gen") || key.startsWith("position"));
+		service.saveParts(episode, bericht, NgsPartType.EINFACHE_VARIANTE,
+				List.of(new EpisodePartRow(stored.get(0).getPk(), values)));
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM mtb_gen_kodierung", Long.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM mtb_positionsbereich", Long.class)).isZero();
+		assertThat(service.getAll(episode).get(0).parts().get(NgsPartType.EINFACHE_VARIANTE)).singleElement()
+			.satisfies(row -> assertThat(row.getValues()).containsEntry("dnaChange", "NM_004333.6:c.1799T>A"));
 	}
 
 	private Long episodeWithBericht(Map<String, String> values) {
