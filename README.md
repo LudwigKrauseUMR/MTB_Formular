@@ -20,6 +20,9 @@ navigation on the left (sticky; above the form on narrow screens) links to the s
 so there is no need to scroll through the whole page.
 
 Run with `./mvnw spring-boot:run`, then open <http://localhost:8080/> (redirects to `/mtb-diagnoses`).
+Test with `./mvnw test`: tests tagged `fhir` (FHIR mapping, export, validation) are left out unless the profile
+`fhir-tests` is active: `./mvnw test -Pfhir-tests` runs all tests, `./mvnw test -Pfhir-tests -Dgroups=fhir` only the
+FHIR tests (MTB-142, `docs/decisions/0031-fhir-tests-opt-in-profile.md`).
 
 | URL                               | Method | Purpose                                    |
 |-----------------------------------|--------|--------------------------------------------|
