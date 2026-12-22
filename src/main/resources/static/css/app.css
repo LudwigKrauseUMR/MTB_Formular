@@ -108,6 +108,9 @@ button.link:hover { text-decoration: underline; background: none; }
 
 .alert { background: var(--err-bg); color: var(--danger); padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
 .flash { background: var(--ok-bg); color: var(--ok-fg); padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+/* MTB-132: after a save that keeps the position (scroll-position.js), the message is in the corner of the window: it is
+   visible wherever the page is scrolled to, and moves nothing. */
+.position-kept .flash { position: fixed; right: 1rem; bottom: 1rem; z-index: 10; margin: 0; max-width: 24rem; border: 1px solid currentColor; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
 
 .table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .table th, .table td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--border); }

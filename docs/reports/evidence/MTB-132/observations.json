@@ -1,0 +1,117 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-132",
+  "initiative": "MTB-132",
+  "issueNumber": 63,
+  "specification": {
+    "digest": "bad7dfca4f0738ed5636f7f5a057652dd91cfd1646293541a034943ccc2efe10",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "f042935d071ebca3f536310caedeabeb794a80aa"
+  },
+  "candidate": {
+    "commit": "cfcc8418ca9233a98f266574924fde0beee11e4c",
+    "tree": "a6cd036585e5d109f9a393804d5ab248ccf0d8b5"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "docs/decisions/0011-section-save-stays-in-edit-form.md",
+        "change": "modified",
+        "additions": 6,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-132-fhir-export.xml",
+        "change": "added",
+        "additions": 2097,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-132-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/static/css/app.css",
+        "change": "modified",
+        "additions": 3,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/static/js/scroll-position.js",
+        "change": "modified",
+        "additions": 68,
+        "deletions": 7
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/EpisodeControllerTest.java",
+        "change": "modified",
+        "additions": 14,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 13,
+        "deletions": 0
+      }
+    ],
+    "count": 7,
+    "additions": 2202,
+    "deletions": 7,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-21T14:43:22.340Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 268886
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 9573
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 1803
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}

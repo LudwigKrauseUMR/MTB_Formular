@@ -49,3 +49,9 @@ the same scroll position instead of jumping to the top.
   with smooth scrolling switched off, shows the page, and restores once more after `load` (fragment). A
   1 s timeout shows the page in any case. Smooth scrolling stays for the section navigation. This is
   checked in a real browser with Playwright, locally; the Maven build does not run a browser.
+- MTB-132: every save button keeps the position when the next page shows its form again (Allgemein, NGS-Bericht and the
+  other part pages, and any form shown again with errors). The script remembers where the clicked button was in the window
+  and scrolls the new page so that the same button, found by its form's `action`, is there again. `window.scrollY` alone is
+  not exact, because messages above the button change the height of the page. The "saved" message is then shown in the
+  corner of the window, where it is visible and moves nothing. When the next page does not have the form (for example the
+  details after "Save diagnosis"), it starts at the top as before.
