@@ -245,4 +245,27 @@ class MtbDiagnosisWebFlowTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("select.value-picker")));
 	}
+
+	/**
+	 * MTB-133: a browser kept using yesterday's scroll script from its cache, so saving still jumped. Scripts and
+	 * stylesheets are linked with a hash of their content, are served under that name and are checked again on every
+	 * use. Only the whole application has the filter that writes these links, so this is no {@code @WebMvcTest}.
+	 */
+	@Test
+	void scriptsAndStylesheetsAreLinkedByTheirContentSoNoOldCopyIsUsed() throws Exception {
+		String html = mvc.perform(get("/patients")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+		for (String file : java.util.List.of("css/app", "js/value-picker", "js/scroll-position")) {
+			java.util.regex.Matcher link = java.util.regex.Pattern.compile("\"(/" + file + "-([0-9a-f]{32})\\.(?:js|css))\"")
+				.matcher(html);
+			assertThat(link.find()).as(file).isTrue();
+			assertThat(html).as(file).doesNotContain("\"/" + file + ".");
+			mvc.perform(get(link.group(1)))
+				.andExpect(status().isOk())
+				.andExpect(header().string("Cache-Control", "no-cache"))
+				.andExpect(header().string("ETag", "W/\"" + link.group(2) + "\""));
+		}
+		mvc.perform(get("/js/scroll-position.js"))
+			.andExpect(status().isOk())
+			.andExpect(header().string("Cache-Control", "no-cache"));
+	}
 }

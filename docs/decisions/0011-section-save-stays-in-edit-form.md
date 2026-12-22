@@ -55,3 +55,9 @@ the same scroll position instead of jumping to the top.
   not exact, because messages above the button change the height of the page. The "saved" message is then shown in the
   corner of the window, where it is visible and moves nothing. When the next page does not have the form (for example the
   details after "Save diagnosis"), it starts at the top as before.
+- MTB-133: after MTB-132 was merged, a browser kept using the old `scroll-position.js` from its cache. The app sent it
+  without `Cache-Control`, so the browser guessed how long its copy stays fresh (about a tenth of its age). Saving
+  therefore still jumped to the box. Scripts and stylesheets are now linked with a hash of their content
+  (`spring.web.resources.chain.strategy.content`, e.g. `/js/scroll-position-<hash>.js`) and sent with
+  `Cache-Control: no-cache`, so a changed file is used at once. Rejected: a version number in the templates, which someone
+  would have to raise by hand on every change.
