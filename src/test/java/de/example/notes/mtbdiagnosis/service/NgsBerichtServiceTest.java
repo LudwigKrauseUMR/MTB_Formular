@@ -132,13 +132,16 @@ class NgsBerichtServiceTest {
 		service.saveParts(episode, bericht, NgsPartType.SEQUENZIERGERAET,
 				List.of(new EpisodePartRow(null, Map.of("modell", "NovaSeq 6000", "hersteller", "Illumina"))));
 		service.saveParts(episode, bericht, NgsPartType.SEQUENZIERKIT,
-				List.of(new EpisodePartRow(null, Map.of("bezeichnung", "Kit A")), new EpisodePartRow(null, Map.of("bezeichnung", "Kit B"))));
+				List.of(new EpisodePartRow(null, Map.of("bezeichnung", "Kit A"))));
+		assertThatThrownBy(() -> service.saveParts(episode, bericht, NgsPartType.SEQUENZIERKIT,
+				List.of(new EpisodePartRow(null, Map.of("bezeichnung", "Kit A")), new EpisodePartRow(null, Map.of("bezeichnung", "Kit B")))))
+			.as("MTB-137: one per NGS_Metadaten").isInstanceOf(IllegalArgumentException.class);
 
 		Map<NgsPartType, List<EpisodePartRow>> parts = service.getAll(episode).get(0).parts();
 		assertThat(parts.get(NgsPartType.NGS_METADATEN)).as("created for the kits").singleElement()
 			.satisfies(row -> assertThat(row.getValues().values()).containsOnlyNulls());
 		assertThat(parts.get(NgsPartType.SEQUENZIERKIT)).extracting(r -> r.getValues().get("bezeichnung"))
-			.containsExactly("Kit A", "Kit B");
+			.containsExactly("Kit A");
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM mtb_ngs_metadaten", Long.class)).isOne();
 
 		Long metadaten = parts.get(NgsPartType.NGS_METADATEN).get(0).getPk();
@@ -151,7 +154,7 @@ class NgsBerichtServiceTest {
 		service.saveParts(episode, bericht, NgsPartType.NGS_METADATEN, List.of(new EpisodePartRow(metadaten, Map.of())));
 		parts = service.getAll(episode).get(0).parts();
 		assertThat(parts.get(NgsPartType.NGS_METADATEN).get(0).getValues()).as("emptied").containsEntry("referenzgenom", null);
-		assertThat(parts.get(NgsPartType.SEQUENZIERKIT)).as("kept").hasSize(2);
+		assertThat(parts.get(NgsPartType.SEQUENZIERKIT)).as("kept").hasSize(1);
 		assertThat(parts.get(NgsPartType.SEQUENZIERGERAET)).hasSize(1);
 
 		service.saveParts(episode, bericht, NgsPartType.SEQUENZIERKIT, List.of());
@@ -201,12 +204,16 @@ class NgsBerichtServiceTest {
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM mtb_positionsbereich", Long.class)).isZero();
 	}
 
-	/** MTB-136: an NGS-Bericht has at most one NGS-Metadaten and one of each complex biomarker. */
+	/**
+	 * MTB-136: an NGS-Bericht has at most one NGS-Metadaten and one of each complex biomarker; MTB-137: and one
+	 * Sequenzierkit, Library-Präparationskit and Sequenziergerät.
+	 */
 	@Test
 	void ngsMetadatenAndEachComplexBiomarkerOccurOncePerBericht() {
 		Long episode = episodeWithBericht(Map.of("erstellungsdatum", "2026-09-30"));
 		Long bericht = service.getAll(episode).get(0).pk();
-		for (NgsPartType type : List.of(NgsPartType.NGS_METADATEN, NgsPartType.TMB, NgsPartType.HRD_SCORE,
+		for (NgsPartType type : List.of(NgsPartType.NGS_METADATEN, NgsPartType.SEQUENZIERKIT,
+				NgsPartType.LIBRARY_PRAEPARATIONSKIT, NgsPartType.SEQUENZIERGERAET, NgsPartType.TMB, NgsPartType.HRD_SCORE,
 				NgsPartType.BRCANESS, NgsPartType.MSI)) {
 			assertThat(type.isMultiple()).as(type.name()).isFalse();
 			List<EpisodePartRow> two = List.of(new EpisodePartRow(null, Map.of(remarkOf(type), "a")),

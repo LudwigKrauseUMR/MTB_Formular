@@ -1,0 +1,129 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-137",
+  "initiative": "MTB-137",
+  "issueNumber": 73,
+  "specification": {
+    "digest": "ffc5dda46a99813e07acf807621e47792295efc9f8ed96ef4e3f019d09169bde",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "7fe5e2fd7ca7e55d906bd1b19dbc21d35dc9bfbb"
+  },
+  "candidate": {
+    "commit": "1176ba3e2c47d2346bdf8eeb927bf20cb4d37be6",
+    "tree": "0105695f8ad8a585bd70bf874ad2d27de3f960f2"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "README.md",
+        "change": "modified",
+        "additions": 1,
+        "deletions": 1
+      },
+      {
+        "path": "docs/decisions/0024-structured-ngs-metadaten.md",
+        "change": "modified",
+        "additions": 6,
+        "deletions": 0
+      },
+      {
+        "path": "docs/decisions/0026-one-kit-and-sequencer-and-complete-ngs-samples.md",
+        "change": "added",
+        "additions": 30,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/NgsPartType.java",
+        "change": "modified",
+        "additions": 4,
+        "deletions": 4
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/SampleEpisodes.java",
+        "change": "modified",
+        "additions": 72,
+        "deletions": 22
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/NgsBerichtServiceTest.java",
+        "change": "modified",
+        "additions": 12,
+        "deletions": 5
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/SampleDataTest.java",
+        "change": "modified",
+        "additions": 28,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/SearchServiceTest.java",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 2
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/EpisodeControllerTest.java",
+        "change": "modified",
+        "additions": 14,
+        "deletions": 0
+      }
+    ],
+    "count": 9,
+    "additions": 169,
+    "deletions": 34,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-22T09:53:31.127Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 318948
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 9336
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 1880
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}

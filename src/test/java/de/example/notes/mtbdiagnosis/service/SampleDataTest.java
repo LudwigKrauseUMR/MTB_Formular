@@ -189,6 +189,34 @@ class SampleDataTest {
 		assertThat(samples.completeNgsBerichte()).as("nothing missing").isZero();
 	}
 
+	/** MTB-137: every sample NGS-Bericht has one entry of each structured part, with every field filled. */
+	@Test
+	void everySampleNgsBerichtHasExampleDataInEveryFieldOfEveryPart() {
+		samples.loadMissing();
+		samples.loadMissingEpisodeData();
+
+		List<String> gaps = new java.util.ArrayList<>();
+		for (var summary : episodes.findAll()) {
+			for (var bericht : ngsBerichte.getAll(summary.pk())) {
+				for (NgsPartType type : NgsPartType.values()) {
+					List<EpisodePartRow> rows = bericht.parts().getOrDefault(type, List.of());
+					if (rows.isEmpty()) {
+						gaps.add(summary.patientId() + " " + bericht.erstellungsdatum() + " " + type + ": no entry");
+					}
+					for (EpisodePartRow row : rows) {
+						List<String> empty = type.getFields().stream().map(field -> field.key())
+							.filter(key -> row.getValues().get(key) == null || row.getValues().get(key).isBlank())
+							.toList();
+						if (!empty.isEmpty()) {
+							gaps.add(summary.patientId() + " " + bericht.erstellungsdatum() + " " + type + ": " + empty);
+						}
+					}
+				}
+			}
+		}
+		assertThat(gaps).isEmpty();
+	}
+
 	/** MTB-130/MTB-131: samples stored before are completed; an edited NGS-Bericht stays as it is. */
 	@Test
 	void storedSampleNgsBerichteAreCompletedUnlessEdited() {

@@ -694,4 +694,18 @@ class EpisodeControllerTest {
 				"id=\"ngs-8-rna-fusion\"", "id=\"ngs-8-gruppe-komplexe-biomarker\"");
 		assertThat(html).doesNotContain("href=\"/episodes/5/parts/ngs-bericht#tmb\"");
 	}
+
+	/** MTB-137: one Sequenzierkit, Library-Präparationskit and Sequenziergerät per NGS_Metadaten: always one form, no add. */
+	@Test
+	void kitsAndSequencerAreOneEntryEach() throws Exception {
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(ngsBericht(7L)));
+
+		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+
+		assertThat(html).doesNotContain("+ Add <span>Sequenzierkit</span>", "+ Add <span>Library-Präparationskit</span>",
+				"+ Add <span>Sequenziergerät</span>", ">Sequenzierkit 1</h4>")
+			.contains("id=\"ngs-7-sequenzierkit-input-0-hersteller\"", "id=\"ngs-7-sequenziergeraet-input-0-modell\"",
+					"+ Add <span>RNA-Fusion</span>");
+	}
 }

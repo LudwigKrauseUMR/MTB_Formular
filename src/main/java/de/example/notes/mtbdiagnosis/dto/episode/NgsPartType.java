@@ -37,11 +37,11 @@ public enum NgsPartType implements PartDefinition {
 					text("referenzgenom", "Referenzgenom").withSuggestions("GRCh38", "GRCh37")
 						.withHelp("GRCh38 und GRCh37 werden als LOINC-Code exportiert, anderes als Text."),
 					text("fragmentierung", "Fragmentierung"), text("pipeline", "Pipeline (Bioinformatik)"), remark())),
-	SEQUENZIERKIT("sequenzierkit", "Sequenzierkit", "Sequenzierkit", "genomic-study-device", true,
+	SEQUENZIERKIT("sequenzierkit", "Sequenzierkit", "Sequenzierkit", "genomic-study-device", false,
 			List.of(text("hersteller", "Hersteller"), text("bezeichnung", "Bezeichnung"))),
 	LIBRARY_PRAEPARATIONSKIT("library-praeparationskit", "Library-Präparationskit", "Library_Praeperationskit",
-			"genomic-study-device", true, List.of(text("hersteller", "Hersteller"), text("bezeichnung", "Bezeichnung"))),
-	SEQUENZIERGERAET("sequenziergeraet", "Sequenziergerät", "Sequenziergeraet", "genomic-study-device", true,
+			"genomic-study-device", false, List.of(text("hersteller", "Hersteller"), text("bezeichnung", "Bezeichnung"))),
+	SEQUENZIERGERAET("sequenziergeraet", "Sequenziergerät", "Sequenziergeraet", "genomic-study-device", false,
 			List.of(text("modell", "Modell"), text("hersteller", "Hersteller"))),
 	NGS_QC("ngs-qc", "NGS-QC", "NGS_QC", "mii-pr-mtb-genomic-study-analysis", false,
 			List.of(text("sequencingReadType", "Sequencing Read Type").withSuggestions("Paired-end", "Single-end")
@@ -221,7 +221,7 @@ public enum NgsPartType implements PartDefinition {
 		};
 	}
 
-	/** MTB-135: the kits and the sequencer, which belong to the NGS_Metadaten of the report. */
+	/** MTB-135: the kits and the sequencer, which belong to the NGS_Metadaten of the report; MTB-137: one of each. */
 	public boolean isDevice() {
 		return this == SEQUENZIERKIT || this == LIBRARY_PRAEPARATIONSKIT || this == SEQUENZIERGERAET;
 	}

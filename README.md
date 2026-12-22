@@ -106,7 +106,7 @@ grade), Einwilligung, ECOG and Probe. Vortherapie has no FHIR mapping yet. See
 
 NGS-Bericht (MTB-129, MTB-131, MTB-135): below the form of the NGS-Berichte, every stored one has its own forms, grouped
 like the MII MTB model: **NGS-Metadaten** (Art der Sequenzierung, Erstellungsdatum, Referenzgenom, Fragmentierung, Pipeline,
-with Sequenzierkit, Library-Präparationskit, Sequenziergerät and NGS-QC) and **Komplexe Biomarker** (TMB, HRD-Score,
+with one Sequenzierkit, Library-Präparationskit and Sequenziergerät each (MTB-137) and NGS-QC) and **Komplexe Biomarker** (TMB, HRD-Score,
 BRCAness, MSI), RNA-Seq, and **Strukturelle Veränderungen** (MTB-136: Ploidie, DNA-Fusion and RNA-Fusion with their 5' and 3'
 partner, Copy-Number-Variante with position range and affected genes). Value sets are dropdowns; the navigation has the
 same groups, and with several NGS-Berichte one subtree per report. Einfache Variante is still a simple text. NGS-Berichte are in the FHIR export and validation of the diagnosis
