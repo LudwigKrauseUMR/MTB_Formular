@@ -100,7 +100,21 @@
 		<summary><a th:href="@{/episodes/{pk}/parts/{slug}(pk=${navigation.pk},slug=${type.slug})}"
 					th:classappend="${current == 'part:' + type.slug} ? 'current'">
 			<span th:text="${type.label}">NGS-Bericht</span> <span class="count" th:text="${navigation.count(type)}">0</span></a></summary>
-		<ul th:replace="~{navigation :: modelNodes(${type.subTypes}, @{/episodes/{pk}/parts/{slug}(pk=${navigation.pk},slug=${type.slug})})}"></ul>
+		<th:block th:with="page=@{/episodes/{pk}/parts/{slug}(pk=${navigation.pk},slug=${type.slug})},
+				several=${type.name() == 'NGS_BERICHT' and #lists.size(navigation.ngsBerichte) > 1}">
+			<th:block th:unless="${several}">
+				<ul th:replace="~{navigation :: modelNodes(${type.subTypes}, ${page}, '')}"></ul>
+			</th:block>
+			<!--/* MTB-136: several NGS-Berichte: each with its own subtree, leading to its own forms. */-->
+			<ul th:if="${several}" class="model-nodes ngs-berichte">
+				<li th:each="b : ${navigation.ngsBerichte}">
+					<details class="model-group" open>
+						<summary><a th:href="${page} + '#ngs-' + ${b.pk}" th:text="${b.label}">NGS-Bericht 1 vom 20.05.2026</a></summary>
+						<ul th:replace="~{navigation :: modelNodes(${type.subTypes}, ${page}, 'ngs-' + ${b.pk} + '-')}"></ul>
+					</details>
+				</li>
+			</ul>
+		</th:block>
 	</details>
 </li>
 
@@ -112,15 +126,16 @@
 
 <!--/* Model classes below a part (recursive); MTB-131: those with a section on the part's page link to it, the others have
 	 no form yet. */-->
-<ul th:fragment="modelNodes(nodes, page)" class="model-nodes">
+<!--/* MTB-136: prefix goes before each anchor: '' for the first NGS-Bericht, 'ngs-<pk>-' for a given one. */-->
+<ul th:fragment="modelNodes(nodes, page, prefix)" class="model-nodes">
 	<li th:each="node : ${nodes}">
-		<a th:if="${node.anchor != null and node.children.isEmpty()}" th:href="${page} + '#' + ${node.anchor}" th:text="${node.name}">TMB</a>
+		<a th:if="${node.anchor != null and node.children.isEmpty()}" th:href="${page} + '#' + ${prefix} + ${node.anchor}" th:text="${node.name}">TMB</a>
 		<span th:if="${node.anchor == null and node.children.isEmpty()}" class="no-form" title="No form yet" th:text="${node.name}">TMB</span>
 		<!--/* MTB-134: a group with forms (KomplexeBiomarker) is open and leads to its first part, like Allgemein. */-->
 		<details th:unless="${node.children.isEmpty()}" th:open="${node.anchor != null}" th:classappend="${node.anchor != null} ? 'model-group'">
-			<summary th:if="${node.anchor != null}"><a th:href="${page} + '#' + ${node.anchor}" th:text="${node.name}">KomplexeBiomarker</a></summary>
+			<summary th:if="${node.anchor != null}"><a th:href="${page} + '#' + ${prefix} + ${node.anchor}" th:text="${node.name}">KomplexeBiomarker</a></summary>
 			<summary th:if="${node.anchor == null}" class="no-form" title="No form yet" th:text="${node.name}">NGS_Metadaten</summary>
-			<ul th:replace="~{navigation :: modelNodes(${node.children}, ${page})}"></ul>
+			<ul th:replace="~{navigation :: modelNodes(${node.children}, ${page}, ${prefix})}"></ul>
 		</details>
 	</li>
 </ul>

@@ -127,6 +127,21 @@ public class NgsBericht {
 	@OrderBy("pk")
 	private List<Ploidie> ploidien = new ArrayList<>();
 
+	/** MTB-136: the {@code DnaFusion} entries of this NGS-Bericht (StrukturelleVeraenderungen). */
+	@OneToMany(mappedBy = "ngsBericht", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("pk")
+	private List<DnaFusion> dnaFusions = new ArrayList<>();
+
+	/** MTB-136: the {@code RnaFusion} entries of this NGS-Bericht (StrukturelleVeraenderungen). */
+	@OneToMany(mappedBy = "ngsBericht", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("pk")
+	private List<RnaFusion> rnaFusions = new ArrayList<>();
+
+	/** MTB-136: the {@code CopyNumberVariante} entries of this NGS-Bericht (StrukturelleVeraenderungen). */
+	@OneToMany(mappedBy = "ngsBericht", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("pk")
+	private List<CopyNumberVariante> copyNumberVarianten = new ArrayList<>();
+
 	public Long getPk() {
 		return pk;
 	}
@@ -273,5 +288,17 @@ public class NgsBericht {
 
 	public List<NgsMetadaten> getNgsMetadatenEintraege() {
 		return ngsMetadatenEintraege;
+	}
+
+	public List<DnaFusion> getDnaFusions() {
+		return dnaFusions;
+	}
+
+	public List<RnaFusion> getRnaFusions() {
+		return rnaFusions;
+	}
+
+	public List<CopyNumberVariante> getCopyNumberVarianten() {
+		return copyNumberVarianten;
 	}
 }

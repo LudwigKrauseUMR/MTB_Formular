@@ -206,12 +206,12 @@ class SampleDataTest {
 
 		assertThat(samples.completeNgsBerichte()).isEqualTo(2);
 
-		assertThat(ngsBericht(dateOnly)).containsKey("cnv").doesNotContainValue(null);
+		assertThat(ngsBericht(dateOnly)).containsKey("einfacheVariante").doesNotContainValue(null);
 		assertThat(part(dateOnly, NgsPartType.TMB)).containsEntry("wert", "3.2");
 		assertThat(part(texts, NgsPartType.TMB)).containsEntry("wert", "4.4").containsEntry("bemerkung", "4.4 Mut/Mb, niedrig");
 		assertThat(part(texts, NgsPartType.MSI)).containsEntry("interpretation", "LA14122-8");
 		assertThat(part(edited, NgsPartType.TMB)).containsEntry("bemerkung", "my own value").containsEntry("wert", null);
-		assertThat(ngsBericht(edited).get("cnv")).isNull();
+		assertThat(ngsBericht(edited).get("einfacheVariante")).isNull();
 		assertThat(ngsBerichte.getAll(edited).get(0).parts().get(NgsPartType.MSI)).isEmpty();
 		assertThat(samples.completeNgsBerichte()).as("done once").isZero();
 	}

@@ -219,3 +219,9 @@ main.with-toc { grid-template-columns: 250px minmax(0, 1fr); }
 /* MTB-135: groups of parts of an NGS-Bericht (NGS-Metadaten, Komplexe Biomarker). */
 .ngs-group { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--bg); padding: .25rem 1rem .5rem; margin: 1rem 0; }
 .ngs-group-title { color: var(--accent); margin: .75rem 0; font-size: 1.1rem; }
+
+/* MTB-136: the 5' and 3' partner of a fusion inside its entry. */
+.ngs-subpart { border: 1px dashed var(--border); border-radius: 6px; padding: .25rem .75rem .5rem; margin: .5rem 0; }
+.ngs-subpart legend { color: var(--accent); font-weight: 600; padding: 0 .25rem; }
+/* MTB-136: long model names in the deeper NGS-Bericht subtrees wrap instead of being cut off. */
+.toc.tree .model-nodes a, .toc.tree .model-nodes summary, .toc.tree .model-nodes .no-form { overflow-wrap: anywhere; }

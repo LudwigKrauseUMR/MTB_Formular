@@ -61,7 +61,9 @@ class NgsBerichtFhirMapperTest {
 		assertThat(results.getMeta().hasProfile()).isFalse();
 		assertThat(results.getComponent())
 			.extracting(c -> c.getCode().getText() + "=" + c.getValueStringType().getValue())
-			.containsExactly("Einfache Variante=ev", "RNA-Fusion=rna", "DNA-Fusion=dna", "Copy-Number-Variante=cnv");
+			.containsExactly("Einfache Variante=ev");
+		assertThat(results.getNote()).extracting(n -> n.getText()).as("MTB-136: text only")
+			.containsExactly("RNA-Fusion: keine weitere");
 		List<Resource> parts = resources.subList(7, resources.size());
 		assertThat(results.getHasMember()).extracting(Reference::getReference)
 			.containsExactlyElementsOf(parts.stream().map(NgsBerichtFhirMapperTest::url).toList());
@@ -112,6 +114,69 @@ class NgsBerichtFhirMapperTest {
 		assertThat(((CodeableConcept) analysis
 			.getExtensionByUrl(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-genome-build").getValue()).getText())
 			.isEqualTo("T2T-CHM13");
+	}
+
+	/** MTB-136: DNA_Fusion, RNA_Fusion and Copy_Number_Variante with the components of their MII profiles. */
+	@Test
+	void structuralChangesFollowTheirProfiles() {
+		NgsBericht bericht = new NgsBericht();
+		add(bericht, NgsPartType.DNA_FUSION, Map.of("numberReportedReads", "85", "domain5", "Kinase", "variantenId", "SV-1",
+				"partner5Chromosom", "LA21257-3", "partner5Position", "1808661", "partner5Gen", "HGNC:3690 FGFR3",
+				"partner3Chromosom", "LA21257-3", "partner3Position", "1739324", "partner3Gen", "TACC3"));
+		add(bericht, NgsPartType.RNA_FUSION, Map.of("cosmicId", "COSF1171", "effect", "in-frame", "fusionPartner3", "ALK",
+				"partner5Gen", "HGNC:1316 EML4", "partner5TranscriptId", "NM_019063.4", "partner5ExonId", "Exon 13",
+				"partner5TranscriptPosition", "42396490", "partner5Strand", "SO:0002262", "partner3TranscriptId",
+				"ENST00000389048.8", "partner3Strand", "SO:0002263"));
+		add(bericht, NgsPartType.COPY_NUMBER_VARIANTE, Map.of("chromosom", "LA21260-7", "positionStart", "55019017",
+				"positionEnde", "55211628", "betroffeneGene", "HGNC:3236 EGFR", "type", "high-level-gain", "totalCn", "24",
+				"relativeCn", "11.4", "cna", "22", "reportedFocality", "fokal", "copyNumberNeutralLoh", "LA32-8"));
+
+		List<Resource> resources = mapper.resources(bericht, PATIENT);
+		Observation dna = observation(resources, MiiMtbRelease.DNA_FUSION_PROFILE);
+		Observation rna = observation(resources, MiiMtbRelease.RNA_FUSION_PROFILE);
+		Observation cnv = observation(resources, MiiMtbRelease.COPY_NUMBER_VARIANT_PROFILE);
+
+		for (Observation variant : List.of(dna, rna, cnv)) {
+			assertThat(variant.getCode().getCodingFirstRep().getCode()).isEqualTo("69548-6");
+			assertThat(variant.getValueCodeableConcept().getCodingFirstRep().getCode()).isEqualTo("LA9633-4");
+		}
+		assertThat(codes(dna)).containsExactly("82121-5", "five-prime-chromosome", "five-prime-position", "five-prime-gene",
+				"three-prime-chromosome", "three-prime-position", "three-prime-gene");
+		assertThat(dna.getIdentifierFirstRep().getValue()).isEqualTo("SV-1");
+		assertThat(value(dna, "five-prime-gene").getCodingFirstRep().getSystem()).isEqualTo(MiiMtbRelease.HGNC);
+		assertThat(value(dna, "five-prime-gene").getCodingFirstRep().getCode()).isEqualTo("HGNC:3690");
+		assertThat(value(dna, "three-prime-gene").getText()).isEqualTo("TACC3");
+		assertThat(value(dna, "five-prime-chromosome").getCodingFirstRep().getDisplay()).isEqualTo("Chromosome 4");
+		assertThat(dna.getNote()).extracting(n -> n.getText()).containsExactly("5'-Domäne: Kinase");
+
+		assertThat(codes(rna)).containsExactly("five-prime-gene", "five-prime-transcript-id", "five-prime-exon-id",
+				"five-prime-position", "five-prime-strand", "three-prime-gene", "three-prime-transcript-id",
+				"three-prime-strand", "81252-9");
+		assertThat(value(rna, "three-prime-gene").getText()).as("from 3'FusionPartner").isEqualTo("ALK");
+		assertThat(value(rna, "five-prime-transcript-id").getCodingFirstRep().getSystem()).isEqualTo(MiiMtbRelease.REFSEQ);
+		assertThat(value(rna, "three-prime-transcript-id").getCodingFirstRep().getSystem()).isEqualTo(MiiMtbRelease.ENSEMBL);
+		assertThat(value(rna, "three-prime-strand").getCodingFirstRep().getDisplay()).isEqualTo("Crick_strand");
+		assertThat(value(rna, "81252-9").getCodingFirstRep().getSystem()).isEqualTo(MiiMtbRelease.COSMIC);
+
+		assertThat(codes(cnv)).containsExactly("48000-4", "81254-5", "48018-6", "82155-3", "relative-copy-number",
+				"copy-number-allele-a", "type", "copy-number-neutral-loh");
+		assertThat(cnv.getNote()).extracting(n -> n.getText()).containsExactly("Reported focality: fokal");
+		assertThat(value(cnv, "type").getCodingFirstRep().getSystem()).isEqualTo(MiiMtbRelease.BWHC_COPY_NUMBER_VARIANT);
+		assertThat(cnv.getComponent().get(1).getValueRange().getHigh().getValue()).isEqualByComparingTo("55211628");
+	}
+
+	private static Observation observation(List<Resource> resources, String profile) {
+		return resources.stream().filter(r -> r.getMeta().hasProfile(profile)).map(Observation.class::cast).findFirst()
+			.orElseThrow();
+	}
+
+	private static List<String> codes(Observation observation) {
+		return observation.getComponent().stream().map(c -> c.getCode().getCodingFirstRep().getCode()).toList();
+	}
+
+	private static CodeableConcept value(Observation observation, String code) {
+		return observation.getComponent().stream().filter(c -> c.getCode().getCodingFirstRep().getCode().equals(code))
+			.findFirst().orElseThrow().getValueCodeableConcept();
 	}
 
 	@Test
@@ -182,9 +247,7 @@ class NgsBerichtFhirMapperTest {
 		add(b, NgsPartType.LIBRARY_PRAEPARATIONSKIT, Map.of("hersteller", "Illumina", "bezeichnung", "TSO 500"));
 		add(b, NgsPartType.SEQUENZIERGERAET, Map.of("modell", "NovaSeq 6000", "hersteller", "Illumina"));
 		b.setEinfacheVariante("ev");
-		b.setRnaFusion("rna");
-		b.setDnaFusion("dna");
-		b.setCnv("cnv");
+		add(b, NgsPartType.RNA_FUSION, Map.of("bemerkung", "keine weitere"));
 		add(b, NgsPartType.NGS_QC, Map.of("sequencingReadType", "Paired-end", "readLaenge", "150", "lueckenstatistik", "0.8",
 				"leseTiefe", "850", "abdeckung", "98.5", "beschreibung", "gut"));
 		add(b, NgsPartType.TMB, Map.of("wert", "5.1", "interpretation", "L", "bemerkung", "Notiz"));

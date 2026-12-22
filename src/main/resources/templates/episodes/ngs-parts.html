@@ -6,7 +6,8 @@
 	 the other, each with its own Save, like the parts on the Allgemein page. */-->
 <th:block th:fragment="berichte">
 	<p class="muted" th:if="${#lists.isEmpty(ngsBerichte)}">Save an NGS-Bericht first; then its NGS-Metadaten (with kits,
-		sequencer and NGS-QC), the complex biomarkers TMB, HRD-Score, BRCAness and MSI, RNA-Seq and Ploidie can be entered here.</p>
+		sequencer and NGS-QC), the complex biomarkers TMB, HRD-Score, BRCAness and MSI, RNA-Seq and the structural
+		changes (Ploidie, DNA-/RNA-Fusion, Copy-Number-Variante) can be entered here.</p>
 	<article class="allgemein-diagnosis ngs-bericht" th:each="b, n : ${ngsBerichte}" th:id="'ngs-' + ${b.pk}">
 		<h2 class="part-title" th:text="${b.label}">NGS-Bericht 1 vom 30.09.2026</h2>
 		<th:block th:each="g : ${b.groups}">
@@ -50,9 +51,18 @@
 						th:attr="aria-label='Remove ' + ${type.label} + ' ' + ${s.count}">Remove</button>
 			</div>
 			<input type="hidden" th:id="${section.anchor + '-pk-' + s.index}" th:field="*{rows[__${s.index}__].pk}">
-			<div class="row">
-				<th:block th:replace="~{episodes/parts :: entryFields(${type.fields}, ${s.index}, ${section.anchor + '-'})}"></th:block>
-			</div>
+			<!--/* MTB-136: the 5' and 3' partners of a fusion are boxes inside the entry. */-->
+			<th:block th:each="fg : ${type.fieldGroups()}">
+				<div class="row" th:if="${fg.label == null}">
+					<th:block th:replace="~{episodes/parts :: entryFields(${fg.fields}, ${s.index}, ${section.anchor + '-'})}"></th:block>
+				</div>
+				<fieldset class="ngs-subpart" th:if="${fg.label != null}" th:id="${section.anchor + '-' + fg.slug + '-' + s.index}">
+					<legend th:text="${fg.label}">5'-Fusionspartner (RNA_Fusion_Partner)</legend>
+					<div class="row">
+						<th:block th:replace="~{episodes/parts :: entryFields(${fg.fields}, ${s.index}, ${section.anchor + '-'})}"></th:block>
+					</div>
+				</fieldset>
+			</th:block>
 		</div>
 		<div class="form-actions">
 			<button type="submit" name="action" value="save">Save</button>

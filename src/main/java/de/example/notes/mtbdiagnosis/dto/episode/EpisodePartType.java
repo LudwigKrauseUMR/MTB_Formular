@@ -70,17 +70,16 @@ public enum EpisodePartType implements PartDefinition {
 	 * are one simple text each.
 	 */
 	NGS_BERICHT("ngs-bericht", "NGS-Bericht", "NGS_Bericht",
-			List.of(date("erstellungsdatum", "Erstellungsdatum"), longText("einfacheVariante", "Einfache Variante"),
-					longText("rnaFusion", "RNA-Fusion"),
-					longText("dnaFusion", "DNA-Fusion"),
-					longText("cnv", "Copy-Number-Variante (CNV)")),
+			List.of(date("erstellungsdatum", "Erstellungsdatum"), longText("einfacheVariante", "Einfache Variante")),
 			List.of(ModelNode.group(NgsPartType.Group.NGS_METADATEN, NgsPartType.SEQUENZIERKIT,
 					NgsPartType.LIBRARY_PRAEPARATIONSKIT, NgsPartType.SEQUENZIERGERAET, NgsPartType.NGS_QC),
 					ModelNode.group(NgsPartType.Group.KOMPLEXE_BIOMARKER, NgsPartType.TMB, NgsPartType.HRD_SCORE,
 							NgsPartType.BRCANESS, NgsPartType.MSI),
 					of("Einfache_Variante", of("Gen_Kodierung"), of("Positionsbereich")), of(NgsPartType.RNA_SEQ),
-					of("RNA_Fusion", of("RNA_Fusion_Partner")), of("DNA_Fusion", of("DNA_Fusion_Partner")),
-					of(NgsPartType.PLOIDIE), of("Copy_Number_Variante", of("Gen_Kodierung"), of("Positionsbereich")))),
+					ModelNode.group(NgsPartType.Group.STRUKTURELLE_VERAENDERUNGEN, of(NgsPartType.PLOIDIE),
+							ModelNode.withChild(NgsPartType.DNA_FUSION, "DNA_Fusion_Partner"),
+							ModelNode.withChild(NgsPartType.RNA_FUSION, "RNA_Fusion_Partner"),
+							of(NgsPartType.COPY_NUMBER_VARIANTE)))),
 
 	BESCHLUSS_THERAPIEPLAN("beschluss-therapieplan", "MTB-Beschluss / Therapieplan", "MTB_Beschluss_Therapieplan",
 			List.of(date("erstellungsdatum", "Erstellungsdatum"), longText("protokollauszug", "Protokollauszug"),

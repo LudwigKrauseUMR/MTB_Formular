@@ -244,13 +244,16 @@ class EpisodeControllerTest {
 	@Test
 	void ngsBerichtPageShowsEveryStructuredPartOfEachStoredEntry() throws Exception {
 		when(episodes.getParts(5L, EpisodePartType.NGS_BERICHT))
-			.thenReturn(List.of(new EpisodePartRow(7L, Map.of("cnv", "EGFR-Amplifikation"))));
+			.thenReturn(List.of(new EpisodePartRow(7L, Map.of("einfacheVariante", "EGFR-Amplifikation"))));
 		when(ngsBerichte.getAll(5L)).thenReturn(List.of(ngsBericht(7L), ngsBericht(8L)));
 
 		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn()
 			.getResponse().getContentAsString();
 
-		for (String key : List.of("erstellungsdatum", "einfacheVariante", "rnaFusion", "dnaFusion", "cnv")) {
+		for (String key : List.of("rnaFusion", "dnaFusion", "cnv")) {
+			assertThat(html).as("MTB-136: structured now").doesNotContain("name=\"rows[0].values[" + key + "]\"");
+		}
+		for (String key : List.of("erstellungsdatum", "einfacheVariante")) {
 			assertThat(html).contains("name=\"rows[0].values[" + key + "]\"");
 		}
 		assertThat(html).contains("EGFR-Amplifikation", "mii-pr-mtb-ngs-bericht", "NGS-Bericht 1 vom 30.09.2026",
@@ -644,5 +647,51 @@ class EpisodeControllerTest {
 		assertThat(group.find()).isTrue();
 		assertThat(Pattern.compile(">([^<]+)</a>").matcher(group.group(1)).results().map(m -> m.group(1)))
 			.containsExactly("Sequenzierkit", "Library_Praeperationskit", "Sequenziergeraet", "NGS_QC");
+	}
+
+	/** MTB-136: Ploidie, DNA-/RNA-Fusion and CNV are a box; a fusion entry shows its 5' and 3' partner. */
+	@Test
+	void structuralChangesAreAGroupAndFusionsShowTheirPartners() throws Exception {
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(new NgsBerichtParts(7L, java.time.LocalDate.of(2026, 9, 30),
+				Map.of(NgsPartType.RNA_FUSION, List.of(new EpisodePartRow(3L, Map.of("partner5Gen", "HGNC:1316 EML4"))),
+						NgsPartType.COPY_NUMBER_VARIANTE, List.of(new EpisodePartRow(4L, Map.of("chromosom", "LA21270-6")))))));
+
+		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+
+		String group = html.substring(html.indexOf(">Strukturelle Veränderungen</h3>"));
+		assertThat(Pattern.compile("/ngs-berichte/7/([a-z-]+)#").matcher(group).results().map(m -> m.group(1)))
+			.containsExactly("ploidie", "dna-fusion", "rna-fusion", "copy-number-variante");
+		assertThat(html).contains("<legend>5&#39;-Fusionspartner (RNA_Fusion_Partner)</legend>",
+				"<legend>3&#39;-Fusionspartner (RNA_Fusion_Partner)</legend>", "value=\"HGNC:1316 EML4\"",
+				">+ (Watson)</option>", "<option value=\"LA21270-6\" selected=\"selected\">17</option>", ">High-level gain (Amplifikation)</option>",
+				"name=\"rows[0].values[partner3TranscriptId]\"");
+		java.util.regex.Matcher nav = Pattern.compile("<summary><a href=\"/episodes/5/parts/ngs-bericht#gruppe-strukturelle-veraenderungen\">"
+				+ "StrukturelleVeraenderungen</a></summary>(.*?)</details>\\s*</li>\\s*</ul>\\s*</details>", Pattern.DOTALL).matcher(html);
+		assertThat(nav.find()).isTrue();
+		assertThat(Pattern.compile(">([A-Za-z_]+)</a>").matcher(nav.group(1)).results().map(m -> m.group(1)))
+			.containsExactly("Ploidie", "DNA_Fusion", "DNA_Fusion_Partner", "RNA_Fusion", "RNA_Fusion_Partner",
+					"Copy_Number_Variante");
+		assertThat(html).doesNotContain(">Copy_Number_Variante</span>", ">RNA_Fusion</span>");
+	}
+
+	/** MTB-136: with several NGS-Berichte, the navigation has a subtree for each, leading to its own forms. */
+	@Test
+	void navigationHasEachNgsBerichtWhenThereAreSeveral() throws Exception {
+		when(episodes.navigation(5L)).thenReturn(new EpisodeNavigation(5L, "P-5", java.time.LocalDate.of(2026, 9, 22),
+				List.of(), Map.of(EpisodePartType.NGS_BERICHT, 2),
+				List.of(new EpisodeNavigation.NgsBerichtLink(7L, "NGS-Bericht 1 vom 20.05.2026"),
+						new EpisodeNavigation.NgsBerichtLink(8L, "NGS-Bericht 2 vom 27.05.2026"))));
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(ngsBericht(7L), ngsBericht(8L)));
+
+		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+
+		assertThat(html).contains("<a href=\"/episodes/5/parts/ngs-bericht#ngs-7\">NGS-Bericht 1 vom 20.05.2026</a>",
+				"<a href=\"/episodes/5/parts/ngs-bericht#ngs-8\">NGS-Bericht 2 vom 27.05.2026</a>",
+				"href=\"/episodes/5/parts/ngs-bericht#ngs-8-gruppe-komplexe-biomarker\">KomplexeBiomarker</a>",
+				"href=\"/episodes/5/parts/ngs-bericht#ngs-8-rna-fusion\">RNA_Fusion_Partner</a>",
+				"id=\"ngs-8-rna-fusion\"", "id=\"ngs-8-gruppe-komplexe-biomarker\"");
+		assertThat(html).doesNotContain("href=\"/episodes/5/parts/ngs-bericht#tmb\"");
 	}
 }

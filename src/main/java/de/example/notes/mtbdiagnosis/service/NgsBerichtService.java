@@ -19,6 +19,9 @@ import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsMetadaten;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Sequenzierkit;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.LibraryPraeparationskit;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Sequenziergeraet;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.DnaFusion;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.RnaFusion;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.CopyNumberVariante;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsQc;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Ploidie;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.RnaSeq;
@@ -74,7 +77,7 @@ public class NgsBerichtService {
 
 	/**
 	 * Moves the simple texts of NGS-Berichte stored before MTB-131 (columns {@code mtb_ngs_bericht.tmb} and so on; MTB-135
-	 * also {@code ngs_metadaten}) to a
+	 * also {@code ngs_metadaten}; MTB-136 {@code dna_fusion}, {@code rna_fusion}, {@code cnv}) to a
 	 * new entry of their part, as Bemerkung (NGS-QC: Beschreibung), so nothing entered is lost; numbers are not guessed
 	 * from the text. A text whose part already has an entry stays where it is. Returns how many texts were moved.
 	 */
@@ -121,6 +124,10 @@ public class NgsBerichtService {
 			kept = List.of(new EpisodePartRow(metadaten.getPk(), Map.of()));
 		}
 		PartRows.write(parts(bericht, type), kept, type.getFields(), factory(type), "ngsBericht", bericht);
+		// MTB-136: partners and position ranges are stored only with values.
+		bericht.getDnaFusions().forEach(DnaFusion::removeEmptyPartners);
+		bericht.getRnaFusions().forEach(RnaFusion::removeEmptyPartners);
+		bericht.getCopyNumberVarianten().forEach(CopyNumberVariante::removeEmptyPositionsbereiche);
 	}
 
 	/** The NGS_Metadaten of a report (at most one), or null. */
@@ -145,6 +152,9 @@ public class NgsBerichtService {
 	@SuppressWarnings("unchecked")
 	static List<Object> parts(NgsBericht bericht, NgsPartType type) {
 		List<?> parts = switch (type) {
+			case DNA_FUSION -> bericht.getDnaFusions();
+			case RNA_FUSION -> bericht.getRnaFusions();
+			case COPY_NUMBER_VARIANTE -> bericht.getCopyNumberVarianten();
 			case NGS_METADATEN -> bericht.getNgsMetadatenEintraege();
 			case SEQUENZIERKIT -> metadaten(bericht) == null ? List.of() : metadaten(bericht).getSequenzierkits();
 			case LIBRARY_PRAEPARATIONSKIT -> metadaten(bericht) == null ? List.of()
@@ -163,6 +173,9 @@ public class NgsBerichtService {
 
 	private static Supplier<Object> factory(NgsPartType type) {
 		return switch (type) {
+			case DNA_FUSION -> DnaFusion::new;
+			case RNA_FUSION -> RnaFusion::new;
+			case COPY_NUMBER_VARIANTE -> CopyNumberVariante::new;
 			case NGS_METADATEN -> NgsMetadaten::new;
 			case SEQUENZIERKIT -> Sequenzierkit::new;
 			case LIBRARY_PRAEPARATIONSKIT -> LibraryPraeparationskit::new;
@@ -179,6 +192,9 @@ public class NgsBerichtService {
 
 	private static Function<NgsBericht, String> text(NgsPartType type) {
 		return switch (type) {
+			case DNA_FUSION -> NgsBericht::getDnaFusion;
+			case RNA_FUSION -> NgsBericht::getRnaFusion;
+			case COPY_NUMBER_VARIANTE -> NgsBericht::getCnv;
 			case NGS_METADATEN -> NgsBericht::getNgsMetadaten;
 			case SEQUENZIERKIT, LIBRARY_PRAEPARATIONSKIT, SEQUENZIERGERAET -> bericht -> null;
 			case NGS_QC -> NgsBericht::getNgsQc;
@@ -193,6 +209,9 @@ public class NgsBerichtService {
 
 	private static BiConsumer<NgsBericht, String> clearText(NgsPartType type) {
 		return switch (type) {
+			case DNA_FUSION -> NgsBericht::setDnaFusion;
+			case RNA_FUSION -> NgsBericht::setRnaFusion;
+			case COPY_NUMBER_VARIANTE -> NgsBericht::setCnv;
 			case NGS_METADATEN -> NgsBericht::setNgsMetadaten;
 			case SEQUENZIERKIT, LIBRARY_PRAEPARATIONSKIT, SEQUENZIERGERAET -> (bericht, text) -> {
 			};

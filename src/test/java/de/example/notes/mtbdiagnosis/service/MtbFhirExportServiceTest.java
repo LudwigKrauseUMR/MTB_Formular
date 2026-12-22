@@ -227,7 +227,7 @@ class MtbFhirExportServiceTest {
 		Long episode = episodes.episodeOfPatient("P-129");
 		episodes.saveParts(episode, EpisodePartType.NGS_BERICHT, List.of(
 				new EpisodePartRow(null, Map.of("erstellungsdatum", "2026-05-20")),
-				new EpisodePartRow(null, Map.of("rnaFusion", "keine"))));
+				new EpisodePartRow(null, Map.of("einfacheVariante", "keine"))));
 		ngsBerichte.saveParts(episode, ngsBerichte.getAll(episode).get(0).pk(), NgsPartType.TMB,
 				List.of(new EpisodePartRow(null, Map.of("wert", "5.1", "interpretation", "L"))));
 

@@ -107,11 +107,12 @@ grade), Einwilligung, ECOG and Probe. Vortherapie has no FHIR mapping yet. See
 NGS-Bericht (MTB-129, MTB-131, MTB-135): below the form of the NGS-Berichte, every stored one has its own forms, grouped
 like the MII MTB model: **NGS-Metadaten** (Art der Sequenzierung, Erstellungsdatum, Referenzgenom, Fragmentierung, Pipeline,
 with Sequenzierkit, Library-Präparationskit, Sequenziergerät and NGS-QC) and **Komplexe Biomarker** (TMB, HRD-Score,
-BRCAness, MSI), then RNA-Seq and Ploidie. Value sets are dropdowns; the navigation has the same groups. Einfache Variante,
-RNA-/DNA-Fusion and CNV are still one simple text each. NGS-Berichte are in the FHIR export and validation of the diagnosis
+BRCAness, MSI), RNA-Seq, and **Strukturelle Veränderungen** (MTB-136: Ploidie, DNA-Fusion and RNA-Fusion with their 5' and 3'
+partner, Copy-Number-Variante with position range and affected genes). Value sets are dropdowns; the navigation has the
+same groups, and with several NGS-Berichte one subtree per report. Einfache Variante is still a simple text. NGS-Berichte are in the FHIR export and validation of the diagnosis
 and the Molekulares Tumorboard (kits and sequencer as Device), with the "Export FHIR XML" and "Validate FHIR (MII)" buttons
 on the page. Texts entered before become the Bemerkung of their part. See decisions 0022, 0023 and 0024 in
-`docs/decisions/`.
+`docs/decisions/` (MTB-136: 0025).
 
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares

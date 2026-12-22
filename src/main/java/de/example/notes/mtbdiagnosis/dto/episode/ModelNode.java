@@ -25,4 +25,14 @@ public record ModelNode(String name, String anchor, List<ModelNode> children) {
 		return new ModelNode(group.getModelClass(), group.getSlug(),
 				java.util.Arrays.stream(types).map(ModelNode::of).toList());
 	}
+
+	/** MTB-136: a group whose members may have children of their own (DNA_Fusion with DNA_Fusion_Partner). */
+	static ModelNode group(NgsPartType.Group group, ModelNode... children) {
+		return new ModelNode(group.getModelClass(), group.getSlug(), List.of(children));
+	}
+
+	/** MTB-136: a part whose model child is edited in the part's own form, so it leads to the same section. */
+	static ModelNode withChild(NgsPartType type, String child) {
+		return new ModelNode(type.getModelClass(), type.getSlug(), List.of(new ModelNode(child, type.getSlug(), List.of())));
+	}
 }

@@ -9,7 +9,17 @@ import java.util.Map;
  * each first-degree part.
  */
 public record EpisodeNavigation(Long pk, String patientId, LocalDate anmeldedatum, List<DiagnosisLink> diagnoses,
-		Map<EpisodePartType, Integer> partCounts) {
+		Map<EpisodePartType, Integer> partCounts, List<NgsBerichtLink> ngsBerichte) {
+
+	/** Without NGS-Berichte. */
+	public EpisodeNavigation(Long pk, String patientId, LocalDate anmeldedatum, List<DiagnosisLink> diagnoses,
+			Map<EpisodePartType, Integer> partCounts) {
+		this(pk, patientId, anmeldedatum, diagnoses, partCounts, List.of());
+	}
+
+	/** MTB-136: an NGS-Bericht of the episode; the navigation lists them when there are several. */
+	public record NgsBerichtLink(Long pk, String label) {
+	}
 
 	/** A diagnosis of the episode: its key (URL) and a short label. */
 	public record DiagnosisLink(Long pk, String label) {

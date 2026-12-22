@@ -1,5 +1,6 @@
 package de.example.notes.mtbdiagnosis.service;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -99,7 +100,13 @@ public class EpisodeService {
 			.stream()
 			.map(diagnosis -> new EpisodeNavigation.DiagnosisLink(diagnosis.getPk(), label(diagnosis)))
 			.toList();
-		return new EpisodeNavigation(pk, patientId(episode), episode.getAnmeldedatum(), links, counts);
+		List<EpisodeNavigation.NgsBerichtLink> ngs = new ArrayList<>();
+		for (NgsBericht bericht : episode.getNgsBerichte()) {
+			String date = bericht.getErstellungsdatum() == null ? ""
+					: " vom " + java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy").format(bericht.getErstellungsdatum());
+			ngs.add(new EpisodeNavigation.NgsBerichtLink(bericht.getPk(), "NGS-Bericht " + (ngs.size() + 1) + date));
+		}
+		return new EpisodeNavigation(pk, patientId(episode), episode.getAnmeldedatum(), links, counts, ngs);
 	}
 
 	/**

@@ -114,4 +114,23 @@ public final class MiiMtbRelease {
 	public static final String ANALYSIS_METHOD_TYPE_CODE_SYSTEM = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-genomic-analysis-method-type";
 
 	public static final String HL7_METHOD_TYPE_CODE_SYSTEM = "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/genomic-study-method-type-cs";
+
+	// MTB-136: StrukturelleVeraenderungen (DNA-/RNA-Fusion, Copy_Number_Variante).
+	public static final String DNA_FUSION_PROFILE = MTB_PROFILE + "mii-pr-mtb-dna-fusion";
+
+	public static final String RNA_FUSION_PROFILE = MTB_PROFILE + "mii-pr-mtb-rna-fusion";
+
+	public static final String COPY_NUMBER_VARIANT_PROFILE = MTB_PROFILE + "mii-pr-mtb-copy-number-variant";
+
+	public static final String SEQUENCE_ONTOLOGY = "http://www.sequenceontology.org";
+
+	public static final String HGNC = "http://www.genenames.org/geneId";
+
+	public static final String COSMIC = "https://cancer.sanger.ac.uk/cosmic";
+
+	public static final String REFSEQ = "https://www.ncbi.nlm.nih.gov/refseq/";
+
+	public static final String ENSEMBL = "http://www.ensembl.org";
+
+	public static final String BWHC_COPY_NUMBER_VARIANT = "http://bwhc.de/mtb/genetics-copy-number-variant";
 }
