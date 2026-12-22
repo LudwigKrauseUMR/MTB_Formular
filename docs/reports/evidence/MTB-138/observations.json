@@ -1,0 +1,99 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-138",
+  "initiative": "MTB-138",
+  "issueNumber": 75,
+  "specification": {
+    "digest": "9d1f2869d32f03395e7c40c739a6140b97d126b797ccc8b4c868ec79afcf51a7",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "914ca4e84478b2b900a0344908c52877142d1f0a"
+  },
+  "candidate": {
+    "commit": "48553d53ce7139384cd069b37aba5584fb7d7b28",
+    "tree": "fc6b41e47744b33c9be095eaa84a6a975ff00531"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "docs/decisions/0027-every-sample-form-filled-and-stored-samples-completed.md",
+        "change": "added",
+        "additions": 40,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/SampleData.java",
+        "change": "modified",
+        "additions": 202,
+        "deletions": 26
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/service/SampleEpisodes.java",
+        "change": "modified",
+        "additions": 23,
+        "deletions": 2
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/service/SampleDataTest.java",
+        "change": "modified",
+        "additions": 133,
+        "deletions": 4
+      }
+    ],
+    "count": 4,
+    "additions": 398,
+    "deletions": 32,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-22T10:44:14.442Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 330312
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10583
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 2277
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
