@@ -112,7 +112,7 @@ partner, Copy-Number-Variante with position range and affected genes). Value set
 same groups, and with several NGS-Berichte one subtree per report. **Einfache Variante** (MTB-139) has its own entries with Gen and Positionsbereich boxes and a Save per entry; an RNA-Seq entry with the same Varianten-ID refers to it in the FHIR export. NGS-Berichte are in the FHIR export and validation of the diagnosis
 and the Molekulares Tumorboard (kits and sequencer as Device), with the "Export FHIR XML" and "Validate FHIR (MII)" buttons
 on the page. Texts entered before become the Bemerkung of their part. See decisions 0022, 0023 and 0024 in
-`docs/decisions/` (MTB-136: 0025, MTB-139: 0028).
+`docs/decisions/` (MTB-136: 0025, MTB-139: 0028, MTB-140: 0029).
 
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares
