@@ -58,9 +58,9 @@ If the specification cannot be done without changing one of them, stop and tell 
 - One test class: `./mvnw -o -q test -Dtest=MtbDiagnosisControllerTest`
 - Full check (before comforge verify): `./mvnw -B test`
 
-## FHIR export example (every iteration)
+## FHIR export example (only on owners request)
 
-Every ticket commits one FHIR export example that covers the whole data range, and validates it
+On owners request the ticket commits one FHIR export example that covers the whole data range, and validates it
 when the validator is running. Do this in the ticket's checkout, after the implementation and
 before the report (mtb-iteration step 6), and mention the result in the report.
 
