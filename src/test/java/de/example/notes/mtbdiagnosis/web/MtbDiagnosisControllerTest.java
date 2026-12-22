@@ -40,6 +40,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -757,6 +758,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(content().string(containsString("href=\"/mtb-diagnoses/3/fhir.xml\"")));
 	}
 
+	@Tag("fhir")
 	@Test
 	void fhirExportDownloadsXmlFile() throws Exception {
 		byte[] xml = "<Bundle xmlns=\"http://hl7.org/fhir\"/>".getBytes(StandardCharsets.UTF_8);
@@ -769,6 +771,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(content().bytes(xml));
 	}
 
+	@Tag("fhir")
 	@Test
 	void fhirExportOfUnknownDiagnosisReturns404() throws Exception {
 		when(fhirExport.exportXml(99L)).thenThrow(new MtbDiagnosisNotFoundException(99L));
@@ -788,6 +791,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(content().string(containsString("Validate FHIR (MII)")));
 	}
 
+	@Tag("fhir")
 	@Test
 	void validationPageListsTheValidatorIssues() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
@@ -806,6 +810,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(content().string(containsString("href=\"/mtb-diagnoses/3\"")));
 	}
 
+	@Tag("fhir")
 	@Test
 	void validationWithoutErrorsSaysValid() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
@@ -818,6 +823,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(content().string(containsString("The validator reported no issues.")));
 	}
 
+	@Tag("fhir")
 	@Test
 	void validatorNotReachableAnswers502WithExplanation() throws Exception {
 		when(service.get(3L)).thenReturn(TestData.fullDiagnosis("D-3"));
@@ -829,6 +835,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(content().string(containsString("The FHIR validator is not reachable")));
 	}
 
+	@Tag("fhir")
 	@Test
 	void validationOfUnknownDiagnosisReturns404() throws Exception {
 		when(service.get(99L)).thenThrow(new MtbDiagnosisNotFoundException(99L));

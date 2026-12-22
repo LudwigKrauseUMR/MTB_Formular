@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -124,6 +125,7 @@ class MtbDiagnosisWebFlowTest {
 			.andExpect(content().string(containsString("href=\"" + second + "\">C78.0</a>")));
 	}
 
+	@Tag("fhir")
 	@Test
 	void exportStoredDiagnosisAsFhirXml() throws Exception {
 		var params = MtbDiagnosisControllerTest.validParams();
@@ -180,6 +182,7 @@ class MtbDiagnosisWebFlowTest {
 			.getRedirectedUrl();
 	}
 
+	@Tag("fhir")
 	@Test
 	void tumorausbreitungIsStoredShownAndExported() throws Exception {
 		var params = MtbDiagnosisControllerTest.validParams();
@@ -214,6 +217,7 @@ class MtbDiagnosisWebFlowTest {
 			.contains("<effectiveDateTime value=\"2025-09-15\"");
 	}
 
+	@Tag("fhir")
 	@Test
 	void whoGradZnsIsStoredShownAndExported() throws Exception {
 		var params = MtbDiagnosisControllerTest.validParams();

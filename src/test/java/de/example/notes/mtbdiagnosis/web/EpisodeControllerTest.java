@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -352,6 +353,7 @@ class EpisodeControllerTest {
 	}
 
 	/** MTB-130: the NGS-Bericht page has the FHIR buttons of the Allgemein page; validation links back to it. */
+	@Tag("fhir")
 	@Test
 	void ngsBerichtPageExportsAndValidatesFhir() throws Exception {
 		mvc.perform(get("/episodes/5/parts/ngs-bericht"))
@@ -502,6 +504,7 @@ class EpisodeControllerTest {
 	}
 
 	/** MTB-128: the FHIR export of the whole Molekulares Tumorboard. */
+	@Tag("fhir")
 	@Test
 	void tumorboardFhirExportDownloadsXmlFile() throws Exception {
 		byte[] xml = "<Bundle xmlns=\"http://hl7.org/fhir\"/>".getBytes(java.nio.charset.StandardCharsets.UTF_8);
@@ -517,6 +520,7 @@ class EpisodeControllerTest {
 	}
 
 	/** MTB-128: the Tumorboard's export checked by the MII FHIR validator. */
+	@Tag("fhir")
 	@Test
 	void tumorboardValidationListsTheValidatorIssues() throws Exception {
 		when(fhirValidation.validateEpisode(5L)).thenReturn(new FhirValidationResult("http://localhost:8083/validateResource",
@@ -532,6 +536,7 @@ class EpisodeControllerTest {
 			.andExpect(content().string(containsString("href=\"/episodes/5/fhir.xml\"")));
 	}
 
+	@Tag("fhir")
 	@Test
 	void tumorboardValidationWithoutValidatorAnswers502() throws Exception {
 		when(fhirValidation.validateEpisode(5L)).thenReturn(FhirValidationResult.unavailable("http://v/validateResource",

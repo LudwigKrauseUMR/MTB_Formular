@@ -9,6 +9,7 @@ import org.hl7.fhir.r4.model.Condition;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Enumerations.AdministrativeGender;
 import org.hl7.fhir.r4.model.Patient;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import de.example.notes.mtbdiagnosis.TestData;
@@ -16,6 +17,7 @@ import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 import dev.pcvolkmer.mv64e.model.MtbDiagnosis;
 import dev.pcvolkmer.mv64e.model.VitalStatusCoding;
 
+@Tag("fhir")
 class MtbFhirMapperTest {
 
 	final MtbFhirMapper mapper = new MtbFhirMapper();

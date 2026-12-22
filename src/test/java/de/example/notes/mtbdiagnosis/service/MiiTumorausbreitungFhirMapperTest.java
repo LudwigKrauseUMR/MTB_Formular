@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Condition;
 import org.hl7.fhir.r4.model.Observation;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
@@ -14,6 +15,7 @@ import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitung;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungWert;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiTumorausbreitungZeitpunkt;
 
+@Tag("fhir")
 class MiiTumorausbreitungFhirMapperTest {
 
 	private final MiiTumorausbreitungFhirMapper mapper = new MiiTumorausbreitungFhirMapper();

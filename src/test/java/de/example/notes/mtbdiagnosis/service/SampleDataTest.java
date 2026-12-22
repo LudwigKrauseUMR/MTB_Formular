@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.hl7.fhir.r4.model.Bundle;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
@@ -89,6 +90,7 @@ class SampleDataTest {
 		assertThat(repository.count()).isEqualTo(SampleData.cases().size());
 	}
 
+	@Tag("fhir")
 	@Test
 	void everySampleExportsWithTheMiiPrimaryTumourProfile() {
 		samples.loadMissing();
@@ -128,6 +130,7 @@ class SampleDataTest {
 	}
 
 	/** MTB-125: the sample episodes have valid Einwilligung, ECOG and Probe entries, all in the FHIR export. */
+	@Tag("fhir")
 	@Test
 	void sampleEpisodesHaveExportableConsentEcogAndProbe() {
 		samples.loadMissing();

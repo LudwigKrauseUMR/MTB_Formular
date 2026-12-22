@@ -16,6 +16,7 @@ import org.hl7.fhir.r4.model.Procedure;
 import org.hl7.fhir.r4.model.Quantity;
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.Resource;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsBericht;
@@ -24,6 +25,7 @@ import de.example.notes.mtbdiagnosis.dto.episode.NgsPartType;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 
 /** MTB-129/MTB-131: an NGS-Bericht as MII DiagnosticReport with its genomic study and one Observation per part. */
+@Tag("fhir")
 class NgsBerichtFhirMapperTest {
 
 	private static final String PATIENT = "urn:uuid:patient";

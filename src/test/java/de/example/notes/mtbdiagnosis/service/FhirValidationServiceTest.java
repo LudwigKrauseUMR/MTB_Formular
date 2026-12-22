@@ -16,6 +16,7 @@ import java.net.ConnectException;
 import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,7 @@ import ca.uhn.fhir.context.FhirContext;
 import de.example.notes.mtbdiagnosis.dto.FhirValidationResult;
 
 /** The validator is a mock HTTP server; the export is a mock: no Spring context needed. */
+@Tag("fhir")
 class FhirValidationServiceTest {
 
 	static final String URL = "http://validator.test/validateResource";
