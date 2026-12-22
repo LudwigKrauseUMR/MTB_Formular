@@ -79,7 +79,7 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_ish_ergebnis` | `ish_befund_pk` | ISH_Ergebnis | (aggregation) |  | BIGINT FK |
 | `mtb_ngs_bericht` | `erstellungsdatum` | NGS_Bericht | Erstellungsdatum | Datum | DATE |
 | `mtb_ngs_bericht` | `ngs_qc` | NGS_Bericht | NGS_QC | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
-| `mtb_ngs_bericht` | `ngs_metadaten` | NGS_Bericht | NGS_Metadaten | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `ngs_metadaten` | NGS_Bericht | NGS_Metadaten | simple text (MTB-129), unused since MTB-135 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `tmb` | NGS_Bericht | TMB | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `hrd_score` | NGS_Bericht | HRD_Score | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `brcaness` | NGS_Bericht | BRCAness | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
@@ -103,6 +103,7 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_ngs_metadaten` | `erstellungsdatum` | NGS_Metadaten | Erstellungsdatum | Datum | DATE |
 | `mtb_ngs_metadaten` | `referenzgenom` | NGS_Metadaten | Referenzgenom | Zeichenkette | VARCHAR(255) |
 | `mtb_ngs_metadaten` | `pipeline` | NGS_Metadaten | Pipeline | Zeichenkette | VARCHAR(255) |
+| `mtb_ngs_metadaten` | `bemerkung` | NGS_Metadaten | (FHIR note) | Zeichenkette (MTB-135) | VARCHAR(4000) |
 | `mtb_ngs_metadaten` | `ngs_bericht_pk` | NGS_Metadaten | (aggregation) |  | BIGINT FK |
 | `mtb_ngs_metadaten` | `probe_pk` | NGS_Metadaten | Probe (reference) |  | BIGINT FK |
 | `mtb_sequenzierkit` | `hersteller` | Sequenzierkit | Hersteller | Zeichenkette | VARCHAR(255) |

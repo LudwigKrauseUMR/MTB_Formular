@@ -66,18 +66,18 @@ public enum EpisodePartType implements PartDefinition {
 
 	/**
 	 * MTB-129: exported as DiagnosticReport mii-pr-mtb-ngs-bericht. MTB-131: NGS_QC, TMB, HRD_Score, BRCAness, MSI,
-	 * RNA_Seq and Ploidie have structured forms ({@link NgsPartType}); the other direct parts are one simple text each.
+	 * RNA_Seq and Ploidie have structured forms ({@link NgsPartType}), MTB-135 also NGS_Metadaten; the other direct parts
+	 * are one simple text each.
 	 */
 	NGS_BERICHT("ngs-bericht", "NGS-Bericht", "NGS_Bericht",
-			List.of(date("erstellungsdatum", "Erstellungsdatum"), longText("ngsMetadaten", "NGS-Metadaten"),
-					longText("einfacheVariante", "Einfache Variante"),
+			List.of(date("erstellungsdatum", "Erstellungsdatum"), longText("einfacheVariante", "Einfache Variante"),
 					longText("rnaFusion", "RNA-Fusion"),
 					longText("dnaFusion", "DNA-Fusion"),
 					longText("cnv", "Copy-Number-Variante (CNV)")),
-			List.of(of(NgsPartType.NGS_QC),
-					of("NGS_Metadaten", of("Sequenzierkit"), of("Library_Praeperationskit"), of("Sequenziergeraet")),
-					ModelNode.group("KomplexeBiomarker", NgsPartType.TMB, NgsPartType.HRD_SCORE, NgsPartType.BRCANESS,
-							NgsPartType.MSI),
+			List.of(ModelNode.group(NgsPartType.Group.NGS_METADATEN, NgsPartType.SEQUENZIERKIT,
+					NgsPartType.LIBRARY_PRAEPARATIONSKIT, NgsPartType.SEQUENZIERGERAET, NgsPartType.NGS_QC),
+					ModelNode.group(NgsPartType.Group.KOMPLEXE_BIOMARKER, NgsPartType.TMB, NgsPartType.HRD_SCORE,
+							NgsPartType.BRCANESS, NgsPartType.MSI),
 					of("Einfache_Variante", of("Gen_Kodierung"), of("Positionsbereich")), of(NgsPartType.RNA_SEQ),
 					of("RNA_Fusion", of("RNA_Fusion_Partner")), of("DNA_Fusion", of("DNA_Fusion_Partner")),
 					of(NgsPartType.PLOIDIE), of("Copy_Number_Variante", of("Gen_Kodierung"), of("Positionsbereich")))),

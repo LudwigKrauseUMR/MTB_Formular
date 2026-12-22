@@ -105,4 +105,13 @@ public final class MiiMtbRelease {
 
 	private MiiMtbRelease() {
 	}
+
+	// MTB-135: NGS_Metadaten with its kits and the sequencer.
+	public static final String GENOMIC_STUDY_DEVICE_PROFILE = MTB_PROFILE + "genomic-study-device";
+
+	public static final String DEVICE_FUNCTION_CODE_SYSTEM = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-genomicanalysis-devicefunction";
+
+	public static final String ANALYSIS_METHOD_TYPE_CODE_SYSTEM = "https://www.medizininformatik-initiative.de/fhir/ext/modul-mtb/CodeSystem/mii-cs-mtb-genomic-analysis-method-type";
+
+	public static final String HL7_METHOD_TYPE_CODE_SYSTEM = "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/genomic-study-method-type-cs";
 }

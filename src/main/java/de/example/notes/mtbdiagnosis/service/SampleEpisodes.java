@@ -46,11 +46,16 @@ final class SampleEpisodes {
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "MGMT-Methylierung")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-09-30",
-					"ngsMetadaten", "Panel-Sequenzierung, Referenzgenom GRCh38",
 					"einfacheVariante", "TERT c.-124C>T",
 					"rnaFusion", "keine nachgewiesen",
 					"dnaFusion", "keine nachgewiesen",
 					"cnv", "EGFR-Amplifikation; CDKN2A/B-Deletion")
+			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "gene-panel", "erstellungsdatum", "2026-09-28",
+					"referenzgenom", "GRCh38", "fragmentierung", "enzymatisch", "pipeline", "nf-core/sarek 3.4",
+					"bemerkung", "Panel-Sequenzierung, Referenzgenom GRCh38")
+			.ngs(NgsPartType.SEQUENZIERKIT, "hersteller", "Illumina", "bezeichnung", "NovaSeq 6000 S2 Reagent Kit v1.5")
+			.ngs(NgsPartType.LIBRARY_PRAEPARATIONSKIT, "hersteller", "Illumina", "bezeichnung", "TruSight Oncology 500")
+			.ngs(NgsPartType.SEQUENZIERGERAET, "modell", "NovaSeq 6000", "hersteller", "Illumina")
 			.ngs(NgsPartType.NGS_QC, "sequencingReadType", "Paired-end", "readLaenge", "150",
 					"lueckenstatistik", "0.8", "leseTiefe", "900", "abdeckung", "98.5",
 					"beschreibung", "Paired-end, Read-Länge 150 bp")
@@ -81,11 +86,16 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "bioinformatic", "tumorzellgehaltWert", "38")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-20",
-					"ngsMetadaten", "Panel-Sequenzierung (DNA), Referenzgenom GRCh38",
 					"einfacheVariante", "EGFR Exon-19-Deletion p.E746_A750del",
 					"rnaFusion", "nicht bestimmt (DNA-Panel)",
 					"dnaFusion", "keine nachgewiesen",
 					"cnv", "EGFR-Amplifikation")
+			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "gene-panel", "erstellungsdatum", "2026-05-18",
+					"referenzgenom", "GRCh38", "fragmentierung", "enzymatisch", "pipeline", "nf-core/sarek 3.4",
+					"bemerkung", "Panel-Sequenzierung (DNA), Referenzgenom GRCh38")
+			.ngs(NgsPartType.SEQUENZIERKIT, "hersteller", "Illumina", "bezeichnung", "NovaSeq 6000 SP Reagent Kit v1.5")
+			.ngs(NgsPartType.LIBRARY_PRAEPARATIONSKIT, "hersteller", "Illumina", "bezeichnung", "TruSight Oncology 500")
+			.ngs(NgsPartType.SEQUENZIERGERAET, "modell", "NovaSeq 6000", "hersteller", "Illumina")
 			.ngs(NgsPartType.NGS_QC, "sequencingReadType", "Paired-end", "readLaenge", "150",
 					"lueckenstatistik", "0.8", "leseTiefe", "850", "abdeckung", "99.1",
 					"beschreibung", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 850x")
@@ -98,11 +108,16 @@ final class SampleEpisodes {
 			.ngs(NgsPartType.RNA_SEQ, "bemerkung", "nicht bestimmt (DNA-Panel)")
 			.ngs(NgsPartType.PLOIDIE, "kopienanzahl", "2.3", "interpretation", "I", "bemerkung", "2.3")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-27",
-					"ngsMetadaten", "RNA-Panel",
 					"einfacheVariante", "EGFR Exon-19-Deletion auf RNA-Ebene bestätigt",
 					"rnaFusion", "keine ALK-, ROS1- oder RET-Fusion nachgewiesen",
 					"dnaFusion", "nicht bestimmt (RNA-Panel)",
 					"cnv", "nicht bestimmt (RNA-Panel)")
+			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "fusion-detection-panel", "erstellungsdatum", "2026-05-25",
+					"referenzgenom", "GRCh38", "fragmentierung", "enzymatisch", "pipeline", "Archer Analysis 7.1",
+					"bemerkung", "RNA-Panel")
+			.ngs(NgsPartType.SEQUENZIERKIT, "hersteller", "Illumina", "bezeichnung", "NextSeq 500/550 Mid Output Kit v2.5")
+			.ngs(NgsPartType.LIBRARY_PRAEPARATIONSKIT, "hersteller", "Illumina", "bezeichnung", "TruSight RNA Fusion Panel")
+			.ngs(NgsPartType.SEQUENZIERGERAET, "modell", "NextSeq 550", "hersteller", "Illumina")
 			.ngs(NgsPartType.NGS_QC, "sequencingReadType", "Paired-end", "readLaenge", "100",
 					"lueckenstatistik", "0.8", "leseTiefe", "120", "abdeckung", "96.4",
 					"beschreibung", "Paired-end, Read-Länge 100 bp, 25 Mio. Reads")
@@ -130,11 +145,16 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "60")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-04-01",
-					"ngsMetadaten", "Panel-Sequenzierung (DNA und RNA), Referenzgenom GRCh38",
 					"einfacheVariante", "BRAF p.V600E",
 					"rnaFusion", "keine nachgewiesen",
 					"dnaFusion", "keine nachgewiesen",
 					"cnv", "keine relevante Kopienzahlveränderung")
+			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "tngs", "erstellungsdatum", "2026-03-30",
+					"referenzgenom", "GRCh38", "fragmentierung", "Ultraschall", "pipeline", "nf-core/sarek 3.4",
+					"bemerkung", "Panel-Sequenzierung (DNA und RNA), Referenzgenom GRCh38")
+			.ngs(NgsPartType.SEQUENZIERKIT, "hersteller", "Illumina", "bezeichnung", "NovaSeq 6000 S1 Reagent Kit v1.5")
+			.ngs(NgsPartType.LIBRARY_PRAEPARATIONSKIT, "hersteller", "Illumina", "bezeichnung", "TruSight Oncology 500")
+			.ngs(NgsPartType.SEQUENZIERGERAET, "modell", "NovaSeq 6000", "hersteller", "Illumina")
 			.ngs(NgsPartType.NGS_QC, "sequencingReadType", "Paired-end", "readLaenge", "150",
 					"lueckenstatistik", "0.8", "leseTiefe", "720", "abdeckung", "97.8",
 					"beschreibung", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 720x")
@@ -167,11 +187,16 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "80")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2025-11-28",
-					"ngsMetadaten", "Panel-Sequenzierung (DNA und RNA), Referenzgenom GRCh38",
 					"einfacheVariante", "PIK3CA p.H1047R",
 					"rnaFusion", "keine nachgewiesen",
 					"dnaFusion", "keine nachgewiesen",
 					"cnv", "CCND1-Amplifikation")
+			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "tngs", "erstellungsdatum", "2025-11-26",
+					"referenzgenom", "GRCh38", "fragmentierung", "Ultraschall", "pipeline", "nf-core/sarek 3.4",
+					"bemerkung", "Panel-Sequenzierung (DNA und RNA), Referenzgenom GRCh38")
+			.ngs(NgsPartType.SEQUENZIERKIT, "hersteller", "Illumina", "bezeichnung", "NovaSeq 6000 S1 Reagent Kit v1.5")
+			.ngs(NgsPartType.LIBRARY_PRAEPARATIONSKIT, "hersteller", "Illumina", "bezeichnung", "TruSight Oncology 500")
+			.ngs(NgsPartType.SEQUENZIERGERAET, "modell", "NovaSeq 6000", "hersteller", "Illumina")
 			.ngs(NgsPartType.NGS_QC, "sequencingReadType", "Paired-end", "readLaenge", "150",
 					"lueckenstatistik", "0.8", "leseTiefe", "780", "abdeckung", "98.2",
 					"beschreibung", "Paired-end, Read-Länge 150 bp, mittlere Abdeckung 780x")

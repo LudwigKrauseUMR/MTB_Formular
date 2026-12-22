@@ -104,14 +104,14 @@ Tumorboard's contents under Allgemein that have a FHIR mapping: patient, diagnos
 grade), Einwilligung, ECOG and Probe. Vortherapie has no FHIR mapping yet. See
 `docs/decisions/0021-allgemein-editable-diagnoses-and-tumorboard-export.md`.
 
-NGS-Bericht (MTB-129, MTB-131): below the form of the NGS-Berichte, every stored one has its own forms for NGS-QC, TMB,
-HRD-Score, BRCAness, MSI, RNA-Seq and Ploidie, with the fields of the MII MTB model and FHIR profiles and their value sets
-as dropdowns. NGS-Metadaten, Einfache Variante, RNA-/DNA-Fusion and CNV are still one simple text each. NGS-Berichte are
-in the FHIR export and validation of the diagnosis and the Molekulares Tumorboard; the page has the same "Export FHIR
-XML" and "Validate FHIR (MII)" buttons as the Allgemein page. The sample patients have complete examples; samples stored
-earlier are completed at start-up unless they were edited, and texts entered before MTB-131 become the Bemerkung of
-their part. See `docs/decisions/0022-ngs-bericht-simple-texts-and-fhir-export.md` and
-`docs/decisions/0023-structured-ngs-bericht-parts.md`.
+NGS-Bericht (MTB-129, MTB-131, MTB-135): below the form of the NGS-Berichte, every stored one has its own forms, grouped
+like the MII MTB model: **NGS-Metadaten** (Art der Sequenzierung, Erstellungsdatum, Referenzgenom, Fragmentierung, Pipeline,
+with Sequenzierkit, Library-Präparationskit, Sequenziergerät and NGS-QC) and **Komplexe Biomarker** (TMB, HRD-Score,
+BRCAness, MSI), then RNA-Seq and Ploidie. Value sets are dropdowns; the navigation has the same groups. Einfache Variante,
+RNA-/DNA-Fusion and CNV are still one simple text each. NGS-Berichte are in the FHIR export and validation of the diagnosis
+and the Molekulares Tumorboard (kits and sequencer as Device), with the "Export FHIR XML" and "Validate FHIR (MII)" buttons
+on the page. Texts entered before become the Bemerkung of their part. See decisions 0022, 0023 and 0024 in
+`docs/decisions/`.
 
 Tumorausbreitung (MTB-110): the diagnosis form has a "Tumorausbreitung" section for the time points
 "Erstdiagnose" and "MTB" (date + SNOMED value). It follows the MII Kerndatensatzmodul Molekulares

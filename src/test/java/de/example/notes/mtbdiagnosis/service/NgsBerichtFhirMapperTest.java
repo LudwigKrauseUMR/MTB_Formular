@@ -6,6 +6,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
+import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.Coding;
+import org.hl7.fhir.r4.model.Device;
 import org.hl7.fhir.r4.model.DiagnosticReport;
 import org.hl7.fhir.r4.model.Extension;
 import org.hl7.fhir.r4.model.Observation;
@@ -32,8 +35,8 @@ class NgsBerichtFhirMapperTest {
 		List<Resource> resources = mapper.resources(full(), PATIENT);
 
 		assertThat(resources).extracting(Resource::fhirType)
-			.containsExactly("DiagnosticReport", "Procedure", "Procedure", "Observation", "Observation", "Observation",
-					"Observation", "Observation", "Observation", "Observation");
+			.containsExactly("DiagnosticReport", "Procedure", "Procedure", "Device", "Device", "Device", "Observation",
+					"Observation", "Observation", "Observation", "Observation", "Observation", "Observation");
 		DiagnosticReport report = (DiagnosticReport) resources.get(0);
 		assertThat(report.getMeta().hasProfile(MiiMtbRelease.NGS_BERICHT_PROFILE)).isTrue();
 		assertThat(report.getCode().getCodingFirstRep().getCode()).isEqualTo("51969-4");
@@ -43,24 +46,23 @@ class NgsBerichtFhirMapperTest {
 		Procedure study = (Procedure) resources.get(1);
 		Procedure analysis = (Procedure) resources.get(2);
 		assertThat(study.getMeta().hasProfile(MiiMtbRelease.GENOMIC_STUDY_PROFILE)).isTrue();
-		assertThat(study.getNoteFirstRep().getText()).isEqualTo("NGS-Metadaten: meta");
 		assertThat(target(report.getExtensionByUrl(MiiMtbRelease.NGS_BERICHT_GENOMIC_STUDY_EXTENSION))).isEqualTo(url(study));
 		assertThat(target(study.getExtension().get(0))).isEqualTo(url(analysis));
 		assertThat(analysis.getMeta().hasProfile(MiiMtbRelease.GENOMIC_STUDY_ANALYSIS_PROFILE)).isTrue();
-		Extension metrics = analysis.getExtension().get(0);
+		Extension metrics = analysis.getExtensionByUrl(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-metrics");
 		assertThat(((Quantity) metrics.getExtensionByUrl("read-depth").getValue()).getValue()).isEqualByComparingTo("850");
 		assertThat(((Quantity) metrics.getExtensionByUrl("sequencing-coverage").getValue()).getCode()).isEqualTo("%");
 		assertThat(metrics.getExtensionByUrl("metrics-description").getValue().primitiveValue())
 			.isEqualTo("Sequencing Read Type: Paired-end; Read-Länge: 150 bp; Lückenstatistik: 0.8; gut");
 
-		Observation results = (Observation) resources.get(3);
+		Observation results = (Observation) resources.get(6);
 		assertThat(report.getResult()).as("one result: the profile's slices overlap").singleElement()
 			.satisfies(r -> assertThat(r.getReference()).isEqualTo(url(results)));
 		assertThat(results.getMeta().hasProfile()).isFalse();
 		assertThat(results.getComponent())
 			.extracting(c -> c.getCode().getText() + "=" + c.getValueStringType().getValue())
 			.containsExactly("Einfache Variante=ev", "RNA-Fusion=rna", "DNA-Fusion=dna", "Copy-Number-Variante=cnv");
-		List<Resource> parts = resources.subList(4, resources.size());
+		List<Resource> parts = resources.subList(7, resources.size());
 		assertThat(results.getHasMember()).extracting(Reference::getReference)
 			.containsExactlyElementsOf(parts.stream().map(NgsBerichtFhirMapperTest::url).toList());
 		assertThat(parts).extracting(r -> r.getMeta().getProfile().get(0).getValue())
@@ -70,10 +72,52 @@ class NgsBerichtFhirMapperTest {
 		assertThat(parts).allSatisfy(r -> assertThat(((Observation) r).getSubject().getReference()).isEqualTo(PATIENT));
 	}
 
+	/** MTB-135: NGS_Metadaten go into the analysis, kits and sequencer are its devices. */
+	@Test
+	void ngsMetadatenAreInTheAnalysisAndKitsAreDevices() {
+		List<Resource> resources = mapper.resources(full(), PATIENT);
+		Procedure analysis = (Procedure) resources.get(2);
+		CodeableConcept method = (CodeableConcept) analysis
+			.getExtensionByUrl(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-method-type").getValue();
+		assertThat(method.getCodingFirstRep().getSystem()).isEqualTo(MiiMtbRelease.ANALYSIS_METHOD_TYPE_CODE_SYSTEM);
+		assertThat(method.getCodingFirstRep().getCode()).isEqualTo("tngs");
+		CodeableConcept build = (CodeableConcept) analysis
+			.getExtensionByUrl(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-genome-build").getValue();
+		assertThat(build.getCodingFirstRep().getCode()).isEqualTo("LA26806-2");
+		assertThat(analysis.getPerformedDateTimeType().getValueAsString()).isEqualTo("2026-09-28");
+		assertThat(analysis.getNote()).extracting(n -> n.getText())
+			.containsExactly("Fragmentierung: enzymatisch", "Pipeline: nf-core/sarek 3.4", "meta");
+
+		List<Resource> devices = resources.subList(3, 6);
+		assertThat(devices).extracting(d -> ((Device) d).getType().getCodingFirstRep().getCode())
+			.containsExactly("sequencing-kit", "library-preparation-kit", "sequencing-device");
+		assertThat(devices).allSatisfy(d -> assertThat(d.getMeta().hasProfile(MiiMtbRelease.GENOMIC_STUDY_DEVICE_PROFILE)).isTrue());
+		Device sequencer = (Device) devices.get(2);
+		assertThat(sequencer.getManufacturer()).isEqualTo("Illumina");
+		assertThat(sequencer.getDeviceNameFirstRep().getName()).isEqualTo("NovaSeq 6000");
+		List<Extension> uses = analysis.getExtensionsByUrl(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-device");
+		assertThat(uses).hasSize(3).allSatisfy(use -> assertThat(use.getExtensionByUrl("function").getValue()).isNotNull());
+		assertThat(uses).extracting(use -> target(use.getExtensionByUrl("device")))
+			.containsExactlyElementsOf(devices.stream().map(NgsBerichtFhirMapperTest::url).toList());
+	}
+
+	@Test
+	void otherMethodsAndGenomesKeepTheirCodeSystemOrText() {
+		NgsBericht bericht = new NgsBericht();
+		add(bericht, NgsPartType.NGS_METADATEN, Map.of("artSequenzierungCode", "ngs-mps", "referenzgenom", "T2T-CHM13"));
+		Procedure analysis = (Procedure) mapper.resources(bericht, PATIENT).get(2);
+		Coding method = ((CodeableConcept) analysis
+			.getExtensionByUrl(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-method-type").getValue()).getCodingFirstRep();
+		assertThat(method.getSystem()).isEqualTo(MiiMtbRelease.HL7_METHOD_TYPE_CODE_SYSTEM);
+		assertThat(((CodeableConcept) analysis
+			.getExtensionByUrl(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-genome-build").getValue()).getText())
+			.isEqualTo("T2T-CHM13");
+	}
+
 	@Test
 	void valuesAreCodedAsTheProfilesRequire() {
 		List<Resource> resources = mapper.resources(full(), PATIENT);
-		Observation tmb = (Observation) resources.get(4);
+		Observation tmb = (Observation) resources.get(7);
 		assertThat(tmb.getValueQuantity().getCode()).isEqualTo("1/1000000{Base}");
 		assertThat(tmb.getValueQuantity().getValue()).isEqualByComparingTo("5.1");
 		assertThat(tmb.getCode().getCodingFirstRep().getDisplay()).isEqualTo("Mutations/Megabase [# Ratio] in Tumor");
@@ -84,18 +128,18 @@ class NgsBerichtFhirMapperTest {
 		});
 		assertThat(tmb.getNoteFirstRep().getText()).isEqualTo("Notiz");
 
-		Observation hrd = (Observation) resources.get(5);
+		Observation hrd = (Observation) resources.get(8);
 		assertThat(hrd.getValueIntegerType().getValue()).isEqualTo(43);
 		assertThat(hrd.getComponent())
 			.extracting(c -> c.getCode().getCodingFirstRep().getCode() + "=" + c.getValueIntegerType().getValue())
 			.containsExactly("C18016=14", "C129774=12", "C120466=17");
 
-		Observation msi = (Observation) resources.get(7);
+		Observation msi = (Observation) resources.get(10);
 		assertThat(msi.getValueQuantity().getCode()).isEqualTo("%");
 		assertThat(msi.getInterpretationFirstRep().getCodingFirstRep().getSystem()).isEqualTo(MiiMtbRelease.LOINC);
 		assertThat(msi.getMethod().getCodingFirstRep().getSystem()).isEqualTo(MiiMtbRelease.MSI_METHOD_CODE_SYSTEM);
 
-		Observation rna = (Observation) resources.get(8);
+		Observation rna = (Observation) resources.get(11);
 		assertThat(rna.getIdentifierFirstRep().getValue()).isEqualTo("VAR-1");
 		assertThat(rna.getComponent()).extracting(c -> c.getCode().getText())
 			.containsExactly("Gen", "Ensembl-ID", "Entrez-ID", "Transcript ID", "Transcripts per million",
@@ -132,7 +176,11 @@ class NgsBerichtFhirMapperTest {
 	private static NgsBericht full() {
 		NgsBericht b = new NgsBericht();
 		b.setErstellungsdatum(LocalDate.of(2026, 9, 30));
-		b.setNgsMetadaten("meta");
+		add(b, NgsPartType.NGS_METADATEN, Map.of("artSequenzierungCode", "tngs", "erstellungsdatum", "2026-09-28",
+				"referenzgenom", "GRCh38", "fragmentierung", "enzymatisch", "pipeline", "nf-core/sarek 3.4", "bemerkung", "meta"));
+		add(b, NgsPartType.SEQUENZIERKIT, Map.of("hersteller", "Illumina", "bezeichnung", "NovaSeq S2 Kit"));
+		add(b, NgsPartType.LIBRARY_PRAEPARATIONSKIT, Map.of("hersteller", "Illumina", "bezeichnung", "TSO 500"));
+		add(b, NgsPartType.SEQUENZIERGERAET, Map.of("modell", "NovaSeq 6000", "hersteller", "Illumina"));
 		b.setEinfacheVariante("ev");
 		b.setRnaFusion("rna");
 		b.setDnaFusion("dna");

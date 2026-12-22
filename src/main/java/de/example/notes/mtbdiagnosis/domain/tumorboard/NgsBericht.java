@@ -87,6 +87,11 @@ public class NgsBericht {
 	@Column(name = "cnv", length = 4000)
 	private String cnv;
 
+	/** MTB-135: the {@code NgsMetadaten} entries of this NGS-Bericht. */
+	@OneToMany(mappedBy = "ngsBericht", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("pk")
+	private List<NgsMetadaten> ngsMetadatenEintraege = new ArrayList<>();
+
 	/** MTB-131: the {@code NgsQc} entries of this NGS-Bericht. */
 	@OneToMany(mappedBy = "ngsBericht", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("pk")
@@ -264,5 +269,9 @@ public class NgsBericht {
 
 	public List<Ploidie> getPloidien() {
 		return ploidien;
+	}
+
+	public List<NgsMetadaten> getNgsMetadatenEintraege() {
+		return ngsMetadatenEintraege;
 	}
 }

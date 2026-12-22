@@ -21,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -249,7 +250,7 @@ class EpisodeControllerTest {
 		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn()
 			.getResponse().getContentAsString();
 
-		for (String key : List.of("erstellungsdatum", "ngsMetadaten", "einfacheVariante", "rnaFusion", "dnaFusion", "cnv")) {
+		for (String key : List.of("erstellungsdatum", "einfacheVariante", "rnaFusion", "dnaFusion", "cnv")) {
 			assertThat(html).contains("name=\"rows[0].values[" + key + "]\"");
 		}
 		assertThat(html).contains("EGFR-Amplifikation", "mii-pr-mtb-ngs-bericht", "NGS-Bericht 1 vom 30.09.2026",
@@ -257,7 +258,8 @@ class EpisodeControllerTest {
 		for (NgsPartType type : NgsPartType.values()) {
 			assertThat(html).contains("action=\"/episodes/5/ngs-berichte/7/" + type.getSlug() + "#ngs-7-" + type.getSlug() + "\"",
 					"id=\"ngs-8-" + type.getSlug() + "\"", "id=\"" + type.getSlug() + "\"",
-					"href=\"/episodes/5/parts/ngs-bericht#" + type.getSlug() + "\"");
+					(type == NgsPartType.NGS_METADATEN ? "href=\"/episodes/5/parts/ngs-bericht#gruppe-ngs-metadaten\""
+							: "href=\"/episodes/5/parts/ngs-bericht#" + type.getSlug() + "\""));
 			if (!type.isMultiple()) {
 				for (PartField field : type.getFields()) {
 					assertThat(html).as(type + " " + field.key()).contains(">" + field.label() + "</span>");
@@ -607,7 +609,7 @@ class EpisodeControllerTest {
 			.getContentAsString();
 
 		java.util.regex.Matcher group = java.util.regex.Pattern
-			.compile("<details open=\"open\" class=\"model-group\">\\s*<summary><a href=\"/episodes/5/parts/ngs-bericht#tmb\">"
+			.compile("<details open=\"open\" class=\"model-group\">\\s*<summary><a href=\"/episodes/5/parts/ngs-bericht#gruppe-komplexe-biomarker\">"
 					+ "KomplexeBiomarker</a></summary>(.*?)</details>", java.util.regex.Pattern.DOTALL)
 			.matcher(html);
 		assertThat(group.find()).isTrue();
@@ -617,5 +619,30 @@ class EpisodeControllerTest {
 		assertThat(html.indexOf(">NGS_Metadaten<")).as("in the place of TMB")
 			.isLessThan(html.indexOf(">KomplexeBiomarker<"));
 		assertThat(html.indexOf(">KomplexeBiomarker<")).isLessThan(html.indexOf(">Einfache_Variante<"));
+	}
+
+	/** MTB-135: the forms of NGS-Metadaten and Komplexe Biomarker are grouped in boxes, as in the navigation. */
+	@Test
+	void ngsBerichtPageShowsTheGroupsOfItsParts() throws Exception {
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(ngsBericht(7L)));
+
+		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+
+		assertThat(html).contains("<div id=\"gruppe-ngs-metadaten\">", "<section class=\"ngs-group\" id=\"ngs-7-gruppe-ngs-metadaten\"",
+				">NGS-Metadaten</h3>", ">Komplexe Biomarker</h3>", ">Targeted NGS</option>",
+				"<option value=\"GRCh38\">", "action=\"/episodes/5/ngs-berichte/7/sequenziergeraet#ngs-7-sequenziergeraet\"");
+		String metadaten = html.substring(html.indexOf("id=\"ngs-7-gruppe-ngs-metadaten\""), html.indexOf(">Komplexe Biomarker</h3>"));
+		for (String slug : List.of("ngs-metadaten", "sequenzierkit", "library-praeparationskit", "sequenziergeraet", "ngs-qc")) {
+			assertThat(metadaten).as(slug).contains("/ngs-berichte/7/" + slug + "#");
+		}
+		String biomarker = html.substring(html.indexOf(">Komplexe Biomarker</h3>"), html.indexOf("/ngs-berichte/7/rna-seq#"));
+		assertThat(Pattern.compile("/ngs-berichte/7/([a-z-]+)#").matcher(biomarker).results().map(m -> m.group(1)))
+			.containsExactly("tmb", "hrd-score", "brcaness", "msi");
+		java.util.regex.Matcher group = Pattern.compile("<details open=\"open\" class=\"model-group\">\\s*<summary><a href=\"/episodes/5/parts/"
+				+ "ngs-bericht#gruppe-ngs-metadaten\">NGS_Metadaten</a></summary>(.*?)</details>", Pattern.DOTALL).matcher(html);
+		assertThat(group.find()).isTrue();
+		assertThat(Pattern.compile(">([^<]+)</a>").matcher(group.group(1)).results().map(m -> m.group(1)))
+			.containsExactly("Sequenzierkit", "Library_Praeperationskit", "Sequenziergeraet", "NGS_QC");
 	}
 }

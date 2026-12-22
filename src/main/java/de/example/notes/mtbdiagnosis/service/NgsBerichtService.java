@@ -15,6 +15,10 @@ import de.example.notes.mtbdiagnosis.domain.tumorboard.EpisodeOfCare;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.HrdScore;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Msi;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsBericht;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsMetadaten;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.Sequenzierkit;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.LibraryPraeparationskit;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.Sequenziergeraet;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsQc;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Ploidie;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.RnaSeq;
@@ -69,7 +73,8 @@ public class NgsBerichtService {
 	}
 
 	/**
-	 * Moves the simple texts of NGS-Berichte stored before MTB-131 (columns {@code mtb_ngs_bericht.tmb} and so on) to a
+	 * Moves the simple texts of NGS-Berichte stored before MTB-131 (columns {@code mtb_ngs_bericht.tmb} and so on; MTB-135
+	 * also {@code ngs_metadaten}) to a
 	 * new entry of their part, as Bemerkung (NGS-QC: Beschreibung), so nothing entered is lost; numbers are not guessed
 	 * from the text. A text whose part already has an entry stays where it is. Returns how many texts were moved.
 	 */
@@ -96,7 +101,36 @@ public class NgsBerichtService {
 
 	/** Replaces the entries of one part with {@code rows}. */
 	static void write(NgsBericht bericht, NgsPartType type, List<EpisodePartRow> rows) {
-		PartRows.write(parts(bericht, type), rows, type.getFields(), factory(type), "ngsBericht", bericht);
+		NgsMetadaten metadaten = metadaten(bericht);
+		if (type.isDevice()) {
+			// MTB-135: kits and the sequencer belong to the NGS_Metadaten, which are created when needed.
+			if (metadaten == null) {
+				if (rows.isEmpty()) {
+					return;
+				}
+				metadaten = new NgsMetadaten();
+				metadaten.setNgsBericht(bericht);
+				bericht.getNgsMetadatenEintraege().add(metadaten);
+			}
+			PartRows.write(parts(bericht, type), rows, type.getFields(), factory(type), "ngsMetadaten", metadaten);
+			return;
+		}
+		List<EpisodePartRow> kept = rows;
+		if (type == NgsPartType.NGS_METADATEN && rows.isEmpty() && metadaten != null && hasDevices(metadaten)) {
+			// Emptying the NGS_Metadaten form keeps its kits and sequencer: only its own fields are cleared.
+			kept = List.of(new EpisodePartRow(metadaten.getPk(), Map.of()));
+		}
+		PartRows.write(parts(bericht, type), kept, type.getFields(), factory(type), "ngsBericht", bericht);
+	}
+
+	/** The NGS_Metadaten of a report (at most one), or null. */
+	static NgsMetadaten metadaten(NgsBericht bericht) {
+		return bericht.getNgsMetadatenEintraege().isEmpty() ? null : bericht.getNgsMetadatenEintraege().get(0);
+	}
+
+	private static boolean hasDevices(NgsMetadaten metadaten) {
+		return !metadaten.getSequenzierkits().isEmpty() || !metadaten.getLibraryPraeparationskits().isEmpty()
+				|| !metadaten.getSequenziergeraete().isEmpty();
 	}
 
 	/** The free text field of a part. */
@@ -111,6 +145,11 @@ public class NgsBerichtService {
 	@SuppressWarnings("unchecked")
 	static List<Object> parts(NgsBericht bericht, NgsPartType type) {
 		List<?> parts = switch (type) {
+			case NGS_METADATEN -> bericht.getNgsMetadatenEintraege();
+			case SEQUENZIERKIT -> metadaten(bericht) == null ? List.of() : metadaten(bericht).getSequenzierkits();
+			case LIBRARY_PRAEPARATIONSKIT -> metadaten(bericht) == null ? List.of()
+					: metadaten(bericht).getLibraryPraeparationskits();
+			case SEQUENZIERGERAET -> metadaten(bericht) == null ? List.of() : metadaten(bericht).getSequenziergeraete();
 			case NGS_QC -> bericht.getNgsQcs();
 			case TMB -> bericht.getTmbs();
 			case HRD_SCORE -> bericht.getHrdScores();
@@ -124,6 +163,10 @@ public class NgsBerichtService {
 
 	private static Supplier<Object> factory(NgsPartType type) {
 		return switch (type) {
+			case NGS_METADATEN -> NgsMetadaten::new;
+			case SEQUENZIERKIT -> Sequenzierkit::new;
+			case LIBRARY_PRAEPARATIONSKIT -> LibraryPraeparationskit::new;
+			case SEQUENZIERGERAET -> Sequenziergeraet::new;
 			case NGS_QC -> NgsQc::new;
 			case TMB -> Tmb::new;
 			case HRD_SCORE -> HrdScore::new;
@@ -136,6 +179,8 @@ public class NgsBerichtService {
 
 	private static Function<NgsBericht, String> text(NgsPartType type) {
 		return switch (type) {
+			case NGS_METADATEN -> NgsBericht::getNgsMetadaten;
+			case SEQUENZIERKIT, LIBRARY_PRAEPARATIONSKIT, SEQUENZIERGERAET -> bericht -> null;
 			case NGS_QC -> NgsBericht::getNgsQc;
 			case TMB -> NgsBericht::getTmb;
 			case HRD_SCORE -> NgsBericht::getHrdScore;
@@ -148,6 +193,9 @@ public class NgsBerichtService {
 
 	private static BiConsumer<NgsBericht, String> clearText(NgsPartType type) {
 		return switch (type) {
+			case NGS_METADATEN -> NgsBericht::setNgsMetadaten;
+			case SEQUENZIERKIT, LIBRARY_PRAEPARATIONSKIT, SEQUENZIERGERAET -> (bericht, text) -> {
+			};
 			case NGS_QC -> NgsBericht::setNgsQc;
 			case TMB -> NgsBericht::setTmb;
 			case HRD_SCORE -> NgsBericht::setHrdScore;
