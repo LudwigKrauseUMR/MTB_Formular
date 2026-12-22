@@ -596,7 +596,7 @@ class EpisodeControllerTest {
 			List<String> actions = java.util.regex.Pattern.compile("<form[^>]*action=\"([^\"]*)\"").matcher(html).results()
 				.map(form -> form.group(1)).toList();
 			assertThat(actions).as(url).hasSizeGreaterThan(3).doesNotHaveDuplicates();
-			assertThat(html).as(url).contains("/js/scroll-position.js");
+			assertThat(html).as(url).containsPattern("/js/scroll-position-[0-9a-f]{32}\\.js");
 		}
 	}
 }

@@ -985,7 +985,7 @@ class MtbDiagnosisControllerTest {
 			.andExpect(content().string(containsString("list=\"vs-grading\" autocomplete=\"off\" id=\"diagnosis.grading.history0.codes0.code\"")))
 			.andExpect(content().string(containsString("class=\"value-picker\" aria-label=\"Pick a suggested value\" data-value-set=\"tnm-m\"")))
 			.andExpect(content().string(containsString("<option value=\"1\">1 – gut differenziert</option>")))
-			.andExpect(content().string(containsString("/js/value-picker.js")));
+			.andExpect(content().string(matchesPattern("(?s).*/js/value-picker-[0-9a-f]{32}\\.js.*")));
 	}
 
 	@Test
@@ -1044,7 +1044,7 @@ class MtbDiagnosisControllerTest {
 					.contains("name=\"action\" value=\"save:" + sections.group(1) + "\"");
 			}
 			assertThat(ids).as(url).containsExactlyElementsOf(FormSections.IDS);
-			assertThat(html).as(url).contains("/js/scroll-position.js");
+			assertThat(html).as(url).containsPattern("/js/scroll-position-[0-9a-f]{32}\\.js");
 		}
 	}
 
@@ -1141,7 +1141,7 @@ class MtbDiagnosisControllerTest {
 		mvc.perform(postForm("/mtb-diagnoses", params))
 			.andExpect(status().isOk())
 			.andExpect(view().name("mtb-diagnoses/form"))
-			.andExpect(content().string(containsString("/js/scroll-position.js")))
+			.andExpect(content().string(matchesPattern("(?s).*/js/scroll-position-[0-9a-f]{32}\\.js.*")))
 			.andExpect(content().string(containsString("name=\"diagnosis.staging.history[1].date\"")));
 		verify(service, never()).create(any(), any(), any(), any(), any());
 	}
@@ -1180,7 +1180,7 @@ class MtbDiagnosisControllerTest {
 		mvc.perform(postForm("/mtb-diagnoses", params))
 			.andExpect(status().isOk())
 			.andExpect(view().name("mtb-diagnoses/form"))
-			.andExpect(content().string(containsString("/js/scroll-position.js")))
+			.andExpect(content().string(matchesPattern("(?s).*/js/scroll-position-[0-9a-f]{32}\\.js.*")))
 			.andExpect(content().string(containsString("second")))
 			.andExpect(content().string(not(containsString(">first<"))));
 		verify(service, never()).create(any(), any(), any(), any(), any());
@@ -1196,7 +1196,7 @@ class MtbDiagnosisControllerTest {
 		for (String url : List.of("/mtb-diagnoses/new?episode=1", "/mtb-diagnoses/3/edit")) {
 			String html = mvc.perform(get(url)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 			String head = html.substring(0, html.indexOf("</head>"));
-			Matcher script = Pattern.compile("<script[^>]*src=\"[^\"]*/js/scroll-position\\.js\"[^>]*>").matcher(head);
+			Matcher script = Pattern.compile("<script[^>]*src=\"[^\"]*/js/scroll-position-[0-9a-f]{32}\\.js\"[^>]*>").matcher(head);
 			assertThat(script.find()).as(url + ": scroll-position.js in <head>").isTrue();
 			assertThat(script.group()).as(url).doesNotContain("defer").doesNotContain("async");
 		}

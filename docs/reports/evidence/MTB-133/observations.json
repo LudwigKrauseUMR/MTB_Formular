@@ -1,0 +1,123 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-133",
+  "initiative": "MTB-133",
+  "issueNumber": 65,
+  "specification": {
+    "digest": "7e7e170da513242e67c0d659611498d4aa0059b91384df61e6aa797ed1bcf789",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "d661807c665df05610eda47d7a78aeaebdeaea77"
+  },
+  "candidate": {
+    "commit": "85af014ad8f33d3b2fbcba4e1d9cae91a4cf163c",
+    "tree": "8054f794f8402fea8678d7e5529eeb55ac4f82b1"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "docs/decisions/0011-section-save-stays-in-edit-form.md",
+        "change": "modified",
+        "additions": 6,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-133-fhir-export.xml",
+        "change": "added",
+        "additions": 2097,
+        "deletions": 0
+      },
+      {
+        "path": "docs/fhir-examples/MTB-133-fhir-validation.xml",
+        "change": "added",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/application.properties",
+        "change": "modified",
+        "additions": 6,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/EpisodeControllerTest.java",
+        "change": "modified",
+        "additions": 1,
+        "deletions": 1
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 5
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisWebFlowTest.java",
+        "change": "modified",
+        "additions": 23,
+        "deletions": 0
+      },
+      {
+        "path": "src/test/resources/application.properties",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 0
+      }
+    ],
+    "count": 8,
+    "additions": 2144,
+    "deletions": 6,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-22T05:53:00.988Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 285856
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 10728
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 1903
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}
