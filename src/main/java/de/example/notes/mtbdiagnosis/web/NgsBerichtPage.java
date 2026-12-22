@@ -2,7 +2,6 @@ package de.example.notes.mtbdiagnosis.web;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -27,7 +26,14 @@ final class NgsBerichtPage {
 	}
 
 	/** A stored NGS-Bericht: its key, heading and sections. */
-	public record Bericht(Long pk, String label, List<Section> sections) {
+	public record Bericht(Long pk, String label, List<Group> groups) {
+	}
+
+	/**
+	 * MTB-135: a box of parts on the page (NGS-Metadaten, Komplexe Biomarker); {@code slug} is null for parts that stand
+	 * alone, which have no box.
+	 */
+	public record Group(String slug, String label, String anchor, List<Section> sections) {
 	}
 
 	/** The form of one part: its model attribute and the id of its section. */
@@ -62,9 +68,7 @@ final class NgsBerichtPage {
 			}
 			String date = stored.erstellungsdatum() == null ? "" : " vom " + DAY.format(stored.erstellungsdatum());
 			berichte.add(new Bericht(stored.pk(), "NGS-Bericht " + (berichte.size() + 1) + date,
-					Arrays.stream(NgsPartType.values())
-						.map(type -> new Section(type, attribute(stored.pk(), type), anchor(stored.pk(), type)))
-						.toList()));
+					groups(stored.pk())));
 		}
 		model.addAttribute("ngsBerichte", berichte);
 	}
@@ -76,5 +80,23 @@ final class NgsBerichtPage {
 			rows.add(new EpisodePartRow());
 		}
 		return rows;
+	}
+
+	/** The parts in their order; consecutive parts of the same group share one box. */
+	private static List<Group> groups(Long berichtPk) {
+		List<Group> groups = new ArrayList<>();
+		NgsPartType.Group current = null;
+		List<Section> sections = null;
+		for (NgsPartType type : NgsPartType.values()) {
+			if (sections == null || current == null || type.getGroup() != current) {
+				current = type.getGroup();
+				sections = new ArrayList<>();
+				groups.add(current == null ? new Group(null, null, null, sections)
+						: new Group(current.getSlug(), current.getLabel(), "ngs-" + berichtPk + "-" + current.getSlug(),
+								sections));
+			}
+			sections.add(new Section(type, attribute(berichtPk, type), anchor(berichtPk, type)));
+		}
+		return groups;
 	}
 }

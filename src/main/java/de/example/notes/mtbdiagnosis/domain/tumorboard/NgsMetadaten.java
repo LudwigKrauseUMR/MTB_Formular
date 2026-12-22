@@ -1,9 +1,12 @@
 package de.example.notes.mtbdiagnosis.domain.tumorboard;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -12,6 +15,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 import de.example.notes.mtbdiagnosis.domain.CodingValue;
@@ -62,6 +67,25 @@ public class NgsMetadaten {
 	/** Model: Pipeline: Zeichenkette. */
 	@Column(name = "pipeline")
 	private String pipeline;
+
+	/** MTB-135: free text; holds the simple text "NGS-Metadaten" entered before. */
+	@Column(name = "bemerkung", length = 4000)
+	private String bemerkung;
+
+	/** MTB-135: the {@code Sequenzierkit} entries of this NGS_Metadaten. */
+	@OneToMany(mappedBy = "ngsMetadaten", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("pk")
+	private List<Sequenzierkit> sequenzierkits = new ArrayList<>();
+
+	/** MTB-135: the {@code LibraryPraeparationskit} entries of this NGS_Metadaten. */
+	@OneToMany(mappedBy = "ngsMetadaten", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("pk")
+	private List<LibraryPraeparationskit> libraryPraeparationskits = new ArrayList<>();
+
+	/** MTB-135: the {@code Sequenziergeraet} entries of this NGS_Metadaten. */
+	@OneToMany(mappedBy = "ngsMetadaten", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("pk")
+	private List<Sequenziergeraet> sequenziergeraete = new ArrayList<>();
 
 	public Long getPk() {
 		return pk;
@@ -121,5 +145,34 @@ public class NgsMetadaten {
 
 	public void setPipeline(String pipeline) {
 		this.pipeline = pipeline;
+	}
+
+	public String getBemerkung() {
+		return bemerkung;
+	}
+
+	public void setBemerkung(String bemerkung) {
+		this.bemerkung = bemerkung;
+	}
+
+	/** MTB-135: the code of Art_Sequenzierung, for the form; the FHIR export adds its code system. */
+	public String getArtSequenzierungCode() {
+		return artSequenzierung == null ? null : artSequenzierung.getCode();
+	}
+
+	public void setArtSequenzierungCode(String code) {
+		this.artSequenzierung = code == null ? null : new CodingValue(code, null, null, null);
+	}
+
+	public List<Sequenzierkit> getSequenzierkits() {
+		return sequenzierkits;
+	}
+
+	public List<LibraryPraeparationskit> getLibraryPraeparationskits() {
+		return libraryPraeparationskits;
+	}
+
+	public List<Sequenziergeraet> getSequenziergeraete() {
+		return sequenziergeraete;
 	}
 }

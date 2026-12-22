@@ -5,15 +5,31 @@
 <!--/* MTB-131: the structured parts of the stored NGS-Berichte (ngsBerichte, see NgsBerichtPage), all open, one below
 	 the other, each with its own Save, like the parts on the Allgemein page. */-->
 <th:block th:fragment="berichte">
-	<p class="muted" th:if="${#lists.isEmpty(ngsBerichte)}">Save an NGS-Bericht first; then NGS-QC, TMB, HRD-Score, BRCAness,
-		MSI, RNA-Seq and Ploidie can be entered here.</p>
+	<p class="muted" th:if="${#lists.isEmpty(ngsBerichte)}">Save an NGS-Bericht first; then its NGS-Metadaten (with kits,
+		sequencer and NGS-QC), the complex biomarkers TMB, HRD-Score, BRCAness and MSI, RNA-Seq and Ploidie can be entered here.</p>
 	<article class="allgemein-diagnosis ngs-bericht" th:each="b, n : ${ngsBerichte}" th:id="'ngs-' + ${b.pk}">
 		<h2 class="part-title" th:text="${b.label}">NGS-Bericht 1 vom 30.09.2026</h2>
-		<!--/* The navigation tree leads to the sections of the first NGS-Bericht by their plain names. */-->
-		<div th:each="section : ${b.sections}" th:id="${n.first} ? ${section.type.slug}">
-			<form th:replace="~{episodes/ngs-parts :: partForm(${b.pk}, ${section})}"></form>
-		</div>
+		<th:block th:each="g : ${b.groups}">
+			<!--/* MTB-135: the parts of one group (NGS-Metadaten, Komplexe Biomarker) in a box with its name. The navigation
+				 leads to the first NGS-Bericht's boxes and sections by their plain names. */-->
+			<div th:if="${g.slug != null}" th:id="${n.first} ? ${g.slug}">
+				<section class="ngs-group" th:id="${g.anchor}" th:attr="aria-label=${g.label}">
+					<h3 class="ngs-group-title" th:text="${g.label}">NGS-Metadaten</h3>
+					<th:block th:replace="~{episodes/ngs-parts :: sections(${b.pk}, ${n.first}, ${g.sections})}"></th:block>
+				</section>
+			</div>
+			<th:block th:if="${g.slug == null}">
+				<th:block th:replace="~{episodes/ngs-parts :: sections(${b.pk}, ${n.first}, ${g.sections})}"></th:block>
+			</th:block>
+		</th:block>
 	</article>
+</th:block>
+
+<!--/* The forms of some parts of the NGS-Bericht with key bericht; first: the first NGS-Bericht on the page. */-->
+<th:block th:fragment="sections(bericht, first, sections)">
+	<div th:each="section : ${sections}" th:id="${first} ? ${section.type.slug}">
+		<form th:replace="~{episodes/ngs-parts :: partForm(${bericht}, ${section})}"></form>
+	</div>
 </th:block>
 
 <!--/* The form of one part of the NGS-Bericht with key bericht. */-->

@@ -1,6 +1,7 @@
 package de.example.notes.mtbdiagnosis.dto.episode;
 
 import static de.example.notes.mtbdiagnosis.dto.episode.PartField.count;
+import static de.example.notes.mtbdiagnosis.dto.episode.PartField.date;
 import static de.example.notes.mtbdiagnosis.dto.episode.PartField.decimal;
 import static de.example.notes.mtbdiagnosis.dto.episode.PartField.longText;
 import static de.example.notes.mtbdiagnosis.dto.episode.PartField.text;
@@ -13,13 +14,35 @@ import java.util.Optional;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 
 /**
- * MTB-131: the direct parts of an NGS-Bericht with a structured form, in the order of the MII MTB logical model. The
+ * MTB-131: the direct parts of an NGS-Bericht with a structured form (MTB-135: also NGS_Metadaten with its kits and
+ * the sequencer), in the order of the MII MTB logical model. The
  * fields are the model's attributes plus those of the part's FHIR profile (MII MTB 2026.0.1); coded fields offer the
  * profile's value set. The profile {@code mii-pr-mtb-ngs-bericht} allows one TMB, HRD-Score, BRCAness, MSI and Ploidie
  * per report, the study analysis one QC, and any number of RNA-Seq results.
  */
 public enum NgsPartType implements PartDefinition {
 
+	/** MTB-135: Art_Sequenzierung offers the value set mii-vs-mtb-genomic-analysis-method-type (MII codes, HL7 NGS). */
+	NGS_METADATEN("ngs-metadaten", "NGS-Metadaten", "NGS_Metadaten", "mii-pr-mtb-genomic-study-analysis", false,
+			List.of(text("artSequenzierungCode", "Art der Sequenzierung").withOptions(
+					MiiMtbRelease.ANALYSIS_METHOD_TYPE_CODE_SYSTEM, new PartOption("tngs", "Targeted NGS", "Targeted NGS"),
+					new PartOption("gene-panel", "Genpanel", "Genpanel"),
+					new PartOption("fusion-detection-panel", "Fusions-Detektions-Panel", "Fusions-Detektions-Panel"),
+					new PartOption("whole-genom-sequencing", "Whole Genome Sequencing (WGS)", "Whole Genom Sequencing (WGS)"),
+					new PartOption("whole-exom-sequencing", "Whole Exome Sequencing (WES)", "Whole Exom Sequencing (WES)"),
+					new PartOption("rnaseq-transcriptomics", "RNA Sequencing (RNA-Seq)", "RNA Sequencing (RNA-Seq)"),
+					new PartOption("ngs-mps", "NGS / Massively parallel sequencing (HL7)",
+							"Next-Generation (NGS)/Massively parallel sequencing (MPS)")),
+					date("erstellungsdatum", "Erstellungsdatum"),
+					text("referenzgenom", "Referenzgenom").withSuggestions("GRCh38", "GRCh37")
+						.withHelp("GRCh38 und GRCh37 werden als LOINC-Code exportiert, anderes als Text."),
+					text("fragmentierung", "Fragmentierung"), text("pipeline", "Pipeline (Bioinformatik)"), remark())),
+	SEQUENZIERKIT("sequenzierkit", "Sequenzierkit", "Sequenzierkit", "genomic-study-device", true,
+			List.of(text("hersteller", "Hersteller"), text("bezeichnung", "Bezeichnung"))),
+	LIBRARY_PRAEPARATIONSKIT("library-praeparationskit", "Library-Präparationskit", "Library_Praeperationskit",
+			"genomic-study-device", true, List.of(text("hersteller", "Hersteller"), text("bezeichnung", "Bezeichnung"))),
+	SEQUENZIERGERAET("sequenziergeraet", "Sequenziergerät", "Sequenziergeraet", "genomic-study-device", true,
+			List.of(text("modell", "Modell"), text("hersteller", "Hersteller"))),
 	NGS_QC("ngs-qc", "NGS-QC", "NGS_QC", "mii-pr-mtb-genomic-study-analysis", false,
 			List.of(text("sequencingReadType", "Sequencing Read Type").withSuggestions("Paired-end", "Single-end")
 				.withHelp("Vorschläge; das MII-Profil gibt kein Value Set vor."),
@@ -111,6 +134,54 @@ public enum NgsPartType implements PartDefinition {
 	/** Whole number from 0 to the largest FHIR integer. */
 	private static PartField number(String key, String label) {
 		return count(key, label).withRange("0", "2147483647");
+	}
+
+	/**
+	 * MTB-135: groups of parts on the NGS-Bericht page and in the navigation: NGS_Metadaten with its kits, the
+	 * sequencer and the QC (NGS_QC refers to NGS_Metadaten), and the KomplexeBiomarker cluster of the logical model.
+	 */
+	public enum Group {
+
+		NGS_METADATEN("gruppe-ngs-metadaten", "NGS-Metadaten", "NGS_Metadaten"),
+		KOMPLEXE_BIOMARKER("gruppe-komplexe-biomarker", "Komplexe Biomarker", "KomplexeBiomarker");
+
+		private final String slug;
+
+		private final String label;
+
+		private final String modelClass;
+
+		Group(String slug, String label, String modelClass) {
+			this.slug = slug;
+			this.label = label;
+			this.modelClass = modelClass;
+		}
+
+		public String getSlug() {
+			return slug;
+		}
+
+		public String getLabel() {
+			return label;
+		}
+
+		public String getModelClass() {
+			return modelClass;
+		}
+	}
+
+	/** The group of this part, null for one that stands alone (RNA-Seq, Ploidie). */
+	public Group getGroup() {
+		return switch (this) {
+			case NGS_METADATEN, SEQUENZIERKIT, LIBRARY_PRAEPARATIONSKIT, SEQUENZIERGERAET, NGS_QC -> Group.NGS_METADATEN;
+			case TMB, HRD_SCORE, BRCANESS, MSI -> Group.KOMPLEXE_BIOMARKER;
+			case RNA_SEQ, PLOIDIE -> null;
+		};
+	}
+
+	/** MTB-135: the kits and the sequencer, which belong to the NGS_Metadaten of the report. */
+	public boolean isDevice() {
+		return this == SEQUENZIERKIT || this == LIBRARY_PRAEPARATIONSKIT || this == SEQUENZIERGERAET;
 	}
 
 	/** The part type with this URL segment, e.g. {@code hrd-score}. */

@@ -18,10 +18,11 @@ public record ModelNode(String name, String anchor, List<ModelNode> children) {
 	}
 
 	/**
-	 * MTB-134: a group of parts with forms, like KomplexeBiomarker (a cluster of the MII MTB logical model). It leads to
-	 * the section of its first part.
+	 * MTB-134: a group of parts with forms, like KomplexeBiomarker (a cluster of the MII MTB logical model). MTB-135: it
+	 * leads to the box of the group on the page.
 	 */
-	static ModelNode group(String name, NgsPartType... types) {
-		return new ModelNode(name, types[0].getSlug(), java.util.Arrays.stream(types).map(ModelNode::of).toList());
+	static ModelNode group(NgsPartType.Group group, NgsPartType... types) {
+		return new ModelNode(group.getModelClass(), group.getSlug(),
+				java.util.Arrays.stream(types).map(ModelNode::of).toList());
 	}
 }

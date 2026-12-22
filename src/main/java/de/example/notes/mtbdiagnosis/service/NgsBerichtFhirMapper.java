@@ -10,6 +10,8 @@ import java.util.function.Function;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
+import org.hl7.fhir.r4.model.DateTimeType;
+import org.hl7.fhir.r4.model.Device;
 import org.hl7.fhir.r4.model.DiagnosticReport;
 import org.hl7.fhir.r4.model.Extension;
 import org.hl7.fhir.r4.model.IntegerType;
@@ -27,6 +29,10 @@ import de.example.notes.mtbdiagnosis.domain.tumorboard.Brcaness;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.HrdScore;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Msi;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsBericht;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsMetadaten;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.Sequenzierkit;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.LibraryPraeparationskit;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.Sequenziergeraet;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsQc;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Ploidie;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.RnaSeq;
@@ -44,7 +50,8 @@ import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
  * <li>One Observation "NGS-Ergebnisse" is the report's {@code result}. It lists those Observations in
  * {@code hasMember} and holds the parts that are still simple texts as components. The report does not refer to them
  * directly: the slices of {@code result} overlap, which the validator rejects.</li>
- * <li>NGS_Metadaten → note of a Procedure {@code mii-pr-mtb-genomic-study}; NGS_QC → its Procedure
+ * <li>MTB-135: NGS_Metadaten → the Procedure {@code mii-pr-mtb-genomic-study-analysis} of the report (method type,
+ * genome build, kits and sequencer as Device {@code genomic-study-device}); NGS_QC (MTB-131) → the same Procedure
  * {@code mii-pr-mtb-genomic-study-analysis}, in the HL7 metrics extension: the MII QC extension is not allowed on a
  * Procedure by its own definition.</li>
  * </ul>
@@ -80,16 +87,17 @@ public class NgsBerichtFhirMapper {
 		DiagnosticReport report = report(bericht, patientReference);
 		List<Resource> resources = new ArrayList<>();
 		resources.add(report);
-		if (hasText(bericht.getNgsMetadaten()) || !bericht.getNgsQcs().isEmpty()) {
+		NgsMetadaten metadaten = NgsBerichtService.metadaten(bericht);
+		if (metadaten != null || !bericht.getNgsQcs().isEmpty()) {
 			Procedure study = genomicStudy(bericht, patientReference);
 			resources.add(study);
 			report.addExtension(new Extension(MiiMtbRelease.NGS_BERICHT_GENOMIC_STUDY_EXTENSION, reference(study)));
-			for (NgsQc qc : bericht.getNgsQcs()) {
-				Procedure analysis = analysis(qc, patientReference);
-				resources.add(analysis);
-				study.addExtension(new Extension(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-ext",
-						reference(analysis)));
-			}
+			List<Device> devices = metadaten == null ? List.of() : devices(metadaten);
+			Procedure analysis = analysis(bericht, metadaten, devices, patientReference);
+			resources.add(analysis);
+			resources.addAll(devices);
+			study.addExtension(new Extension(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-ext",
+					reference(analysis)));
 		}
 		List<Observation> parts = parts(bericht, patientReference);
 		Observation results = results(bericht, parts, patientReference);
@@ -116,18 +124,109 @@ public class NgsBerichtFhirMapper {
 	}
 
 	private static Procedure genomicStudy(NgsBericht bericht, String patientReference) {
-		Procedure study = procedure("ngs-genomic-study", bericht.getPk(), MiiMtbRelease.GENOMIC_STUDY_PROFILE,
+		return procedure("ngs-genomic-study", bericht.getPk(), MiiMtbRelease.GENOMIC_STUDY_PROFILE, patientReference);
+	}
+
+	/**
+	 * MTB-135: the analysis of the report: NGS_Metadaten (method type, reference genome, date, kits and sequencer as
+	 * devices; Fragmentierung, Pipeline and Bemerkung, which have no element, as notes) and the metrics of its NGS_QC.
+	 */
+	private static Procedure analysis(NgsBericht bericht, NgsMetadaten metadaten, List<Device> devices,
+			String patientReference) {
+		Procedure analysis = procedure("ngs-analysis", bericht.getPk(), MiiMtbRelease.GENOMIC_STUDY_ANALYSIS_PROFILE,
 				patientReference);
-		if (hasText(bericht.getNgsMetadaten())) {
-			study.addNote().setText("NGS-Metadaten: " + bericht.getNgsMetadaten());
+		if (metadaten != null) {
+			if (hasText(metadaten.getArtSequenzierungCode())) {
+				analysis.addExtension(new Extension(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-method-type",
+						new CodeableConcept().addCoding(methodType(metadaten.getArtSequenzierungCode()))));
+			}
+			if (hasText(metadaten.getReferenzgenom())) {
+				analysis.addExtension(new Extension(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-genome-build",
+						genomeBuild(metadaten.getReferenzgenom())));
+			}
+			if (metadaten.getErstellungsdatum() != null) {
+				analysis.setPerformed(new DateTimeType(metadaten.getErstellungsdatum().toString()));
+			}
+			note(analysis, "Fragmentierung", metadaten.getFragmentierung());
+			note(analysis, "Pipeline", metadaten.getPipeline());
+			note(analysis, null, metadaten.getBemerkung());
+			for (Device device : devices) {
+				Extension extension = new Extension(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-device");
+				extension.addExtension(new Extension("device", reference(device)));
+				extension.addExtension(new Extension("function", device.getType().copy()));
+				analysis.addExtension(extension);
+			}
 		}
-		return study;
+		for (NgsQc qc : bericht.getNgsQcs()) {
+			Extension metrics = metrics(qc);
+			if (metrics.hasExtension()) {
+				analysis.addExtension(metrics);
+			}
+		}
+		return analysis;
+	}
+
+	private static void note(Procedure procedure, String label, String text) {
+		if (hasText(text)) {
+			procedure.addNote().setText(label == null ? text : label + ": " + text);
+		}
+	}
+
+	/** The MII codes of mii-vs-mtb-genomic-analysis-method-type, else the HL7 code system it includes. */
+	private static Coding methodType(String code) {
+		boolean mii = List.of("tngs", "gene-panel", "fusion-detection-panel", "whole-genom-sequencing",
+				"whole-exom-sequencing", "rnaseq-transcriptomics").contains(code);
+		String display = NgsPartType.NGS_METADATEN.field("artSequenzierungCode").orElseThrow().options().stream()
+			.filter(option -> option.code().equals(code)).map(PartOption::display).findFirst().orElse(null);
+		return new Coding(mii ? MiiMtbRelease.ANALYSIS_METHOD_TYPE_CODE_SYSTEM : MiiMtbRelease.HL7_METHOD_TYPE_CODE_SYSTEM,
+				code, display);
+	}
+
+	/** LOINC answer list LL1040-6 for the two current builds; any other reference genome as text. */
+	private static CodeableConcept genomeBuild(String text) {
+		String build = text.trim();
+		if (build.equalsIgnoreCase("GRCh38") || build.equalsIgnoreCase("hg38")) {
+			return new CodeableConcept().addCoding(new Coding(MiiMtbRelease.LOINC, "LA26806-2", "GRCh38"));
+		}
+		if (build.equalsIgnoreCase("GRCh37") || build.equalsIgnoreCase("hg19")) {
+			return new CodeableConcept().addCoding(new Coding(MiiMtbRelease.LOINC, "LA14029-5", "GRCh37"));
+		}
+		return new CodeableConcept().setText(build);
+	}
+
+	/** MTB-135: kits and sequencer as Device genomic-study-device, typed by their function. */
+	private static List<Device> devices(NgsMetadaten metadaten) {
+		List<Device> devices = new ArrayList<>();
+		for (Sequenzierkit kit : metadaten.getSequenzierkits()) {
+			devices.add(device("sequencing-kit", "Sequenzier-Kit", kit.getPk(), kit.getHersteller(), kit.getBezeichnung()));
+		}
+		for (LibraryPraeparationskit kit : metadaten.getLibraryPraeparationskits()) {
+			devices.add(device("library-preparation-kit", "Library-Preparation Kit", kit.getPk(), kit.getHersteller(),
+					kit.getBezeichnung()));
+		}
+		for (Sequenziergeraet geraet : metadaten.getSequenziergeraete()) {
+			devices.add(device("sequencing-device", "Sequenziergerät", geraet.getPk(), geraet.getHersteller(),
+					geraet.getModell()));
+		}
+		return devices;
+	}
+
+	private static Device device(String function, String display, Long pk, String manufacturer, String name) {
+		Device device = new Device();
+		device.setId(EpisodePartsFhirMapper.id("ngs-device-" + function, pk));
+		device.getMeta().addProfile(MiiMtbRelease.GENOMIC_STUDY_DEVICE_PROFILE);
+		if (hasText(manufacturer)) {
+			device.setManufacturer(manufacturer);
+		}
+		if (hasText(name)) {
+			device.addDeviceName().setName(name).setType(Device.DeviceNameType.USERFRIENDLYNAME);
+		}
+		device.getType().addCoding(new Coding(MiiMtbRelease.DEVICE_FUNCTION_CODE_SYSTEM, function, display));
+		return device;
 	}
 
 	/** Read type, read length and gap statistics have no place in the HL7 extension except its description. */
-	private static Procedure analysis(NgsQc qc, String patientReference) {
-		Procedure analysis = procedure("ngs-qc", qc.getPk(), MiiMtbRelease.GENOMIC_STUDY_ANALYSIS_PROFILE,
-				patientReference);
+	private static Extension metrics(NgsQc qc) {
 		Extension metrics = new Extension(MiiMtbRelease.GENOMICS_REPORTING + "genomic-study-analysis-metrics");
 		if (qc.getLeseTiefe() != null) {
 			metrics.addExtension(new Extension("read-depth", quantity(qc.getLeseTiefe(), "x", "1")));
@@ -151,10 +250,7 @@ public class NgsBerichtFhirMapper {
 		if (!description.isEmpty()) {
 			metrics.addExtension(new Extension("metrics-description", new StringType(String.join("; ", description))));
 		}
-		if (metrics.hasExtension()) {
-			analysis.addExtension(metrics);
-		}
-		return analysis;
+		return metrics;
 	}
 
 	private static Procedure procedure(String kind, Long pk, String profile, String patientReference) {
