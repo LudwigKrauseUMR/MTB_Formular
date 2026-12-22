@@ -37,3 +37,9 @@ forms. The tables existed since decision 0014; NGS_Metadaten was one simple text
 
 - The column `mtb_ngs_bericht.ngs_metadaten` is no longer used; `mtb_ngs_metadaten` has the new column `bemerkung`.
 - Resource IDs of the analysis change from `ngs-qc:<pk>` to `ngs-analysis:<report pk>`.
+
+## Amendment (MTB-137)
+
+The owner decided: only one Sequenzierkit, one Library_Praeperationskit and one Sequenziergeraet per NGS_Metadaten
+(as the logical model shows them). The forms show one entry each, without "+ Add"; a second entry is rejected. See
+decision 0026.

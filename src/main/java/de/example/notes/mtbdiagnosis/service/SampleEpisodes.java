@@ -52,7 +52,7 @@ final class SampleEpisodes {
 					"partner5Position", "1808661", "partner5Gen", "HGNC:3690 FGFR3", "partner3Chromosom", "LA21257-3",
 					"partner3Position", "1739324", "partner3Gen", "HGNC:11524 TACC3",
 					"bemerkung", "In-frame-Fusion, therapeutisch relevant (FGFR-Inhibitor)")
-			.ngs(NgsPartType.RNA_FUSION, "numberReportedReads", "412", "effect", "in-frame", "fusionPartner5", "FGFR3",
+			.ngs(NgsPartType.RNA_FUSION, "numberReportedReads", "412", "cosmicId", "COSF1348", "effect", "in-frame", "fusionPartner5", "FGFR3",
 					"fusionPartner3", "TACC3", "variantenId", "GBM-SV-2", "partner5Gen", "HGNC:3690 FGFR3",
 					"partner5TranscriptId", "NM_000142.5", "partner5ExonId", "Exon 17", "partner5TranscriptPosition", "1808661",
 					"partner5Strand", "SO:0002262", "partner3Gen", "HGNC:11524 TACC3", "partner3TranscriptId", "NM_006342.3",
@@ -61,7 +61,8 @@ final class SampleEpisodes {
 			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "chromosom", "LA21260-7", "positionStart", "55019017",
 					"positionEnde", "55211628", "betroffeneGene", "HGNC:3236 EGFR", "type", "high-level-gain", "totalCn", "24",
 					"relativeCn", "11.4", "cna", "22", "cnb", "2", "reportedFocality", "100", "copyNumberNeutralLoh", "LA32-8",
-					"variantenId", "GBM-CNV-1")
+					"variantenId", "GBM-CNV-1",
+					"bemerkung", "Fokale Hochamplifikation")
 			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "chromosom", "LA21262-3", "positionStart", "21967752",
 					"positionEnde", "22009313", "betroffeneGene", "HGNC:1787 CDKN2A, HGNC:1788 CDKN2B", "type", "loss",
 					"totalCn", "0", "relativeCn", "0", "cna", "0", "cnb", "0", "reportedFocality", "100",
@@ -103,12 +104,22 @@ final class SampleEpisodes {
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-20",
 					"einfacheVariante", "EGFR Exon-19-Deletion p.E746_A750del")
-			.ngs(NgsPartType.DNA_FUSION, "bemerkung", "keine nachgewiesen")
-			.ngs(NgsPartType.RNA_FUSION, "bemerkung", "nicht bestimmt (DNA-Panel)")
+			.ngs(NgsPartType.DNA_FUSION, "numberReportedReads", "64", "domain5", "CD74 Transmembran-Domäne",
+					"domain3", "NRG1 EGF-ähnliche Domäne", "variantenId", "NSCLC-SV-1", "partner5Chromosom", "LA21258-1",
+					"partner5Position", "150404680", "partner5Gen", "HGNC:1697 CD74", "partner3Chromosom", "LA21261-5",
+					"partner3Position", "32505000", "partner3Gen", "HGNC:7997 NRG1",
+					"bemerkung", "CD74::NRG1, möglicher Resistenzmechanismus")
+			.ngs(NgsPartType.RNA_FUSION, "numberReportedReads", "180", "cosmicId", "COSF2068", "effect", "in-frame",
+					"fusionPartner5", "CD74", "fusionPartner3", "NRG1", "variantenId", "NSCLC-SV-2",
+					"partner5Gen", "HGNC:1697 CD74", "partner5TranscriptId", "NM_001025159.3", "partner5ExonId", "Exon 6",
+					"partner5TranscriptPosition", "150404680", "partner5Strand", "SO:0002263", "partner3Gen", "HGNC:7997 NRG1",
+					"partner3TranscriptId", "NM_013964.5", "partner3ExonId", "Exon 6", "partner3TranscriptPosition", "32505000",
+					"partner3Strand", "SO:0002262", "bemerkung", "CD74::NRG1 auf RNA-Ebene")
 			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "chromosom", "LA21260-7", "positionStart", "55019017",
 					"positionEnde", "55211628", "betroffeneGene", "HGNC:3236 EGFR", "type", "high-level-gain", "totalCn", "8",
 					"relativeCn", "3.5", "cna", "7", "cnb", "1", "reportedFocality", "100", "copyNumberNeutralLoh", "LA32-8",
-					"variantenId", "NSCLC-CNV-1")
+					"variantenId", "NSCLC-CNV-1",
+					"bemerkung", "EGFR-Amplifikation")
 			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "gene-panel", "erstellungsdatum", "2026-05-18",
 					"referenzgenom", "GRCh38", "fragmentierung", "enzymatisch", "pipeline", "nf-core/sarek 3.4",
 					"bemerkung", "Panel-Sequenzierung (DNA), Referenzgenom GRCh38")
@@ -124,13 +135,29 @@ final class SampleEpisodes {
 			.ngs(NgsPartType.BRCANESS, "wert", "0.04", "interpretation", "L", "bemerkung", "nicht nachgewiesen")
 			.ngs(NgsPartType.MSI, "wert", "0.9", "interpretation", "LA14122-8", "methode", "bioinformatic",
 					"bemerkung", "MSS")
-			.ngs(NgsPartType.RNA_SEQ, "bemerkung", "nicht bestimmt (DNA-Panel)")
+			.ngs(NgsPartType.RNA_SEQ, "gen", "EGFR", "ensemblId", "ENSG00000146648", "entrezId", "1956",
+					"transcriptId", "ENST00000275493", "variantenId", "RNA-NSCLC-0", "transcriptsPerMillion", "210.4",
+					"tissueCorrectedExpression", "true", "rawCounts", "9800", "librarySize", "28000000", "cohortRanking", "4",
+					"bemerkung", "EGFR erhöht exprimiert")
 			.ngs(NgsPartType.PLOIDIE, "kopienanzahl", "2.3", "interpretation", "I", "bemerkung", "2.3")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-27",
 					"einfacheVariante", "EGFR Exon-19-Deletion auf RNA-Ebene bestätigt")
-			.ngs(NgsPartType.DNA_FUSION, "bemerkung", "nicht bestimmt (RNA-Panel)")
-			.ngs(NgsPartType.RNA_FUSION, "bemerkung", "keine ALK-, ROS1- oder RET-Fusion nachgewiesen")
-			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "bemerkung", "nicht bestimmt (RNA-Panel)")
+			.ngs(NgsPartType.DNA_FUSION, "numberReportedReads", "64", "domain5", "CD74 Transmembran-Domäne",
+					"domain3", "NRG1 EGF-ähnliche Domäne", "variantenId", "NSCLC-SV-3", "partner5Chromosom", "LA21258-1",
+					"partner5Position", "150404680", "partner5Gen", "HGNC:1697 CD74", "partner3Chromosom", "LA21261-5",
+					"partner3Position", "32505000", "partner3Gen", "HGNC:7997 NRG1",
+					"bemerkung", "CD74::NRG1 aus Bericht 1 übernommen")
+			.ngs(NgsPartType.RNA_FUSION, "numberReportedReads", "356", "cosmicId", "COSF2068", "effect", "in-frame",
+					"fusionPartner5", "CD74", "fusionPartner3", "NRG1", "variantenId", "NSCLC-SV-4",
+					"partner5Gen", "HGNC:1697 CD74", "partner5TranscriptId", "NM_001025159.3", "partner5ExonId", "Exon 6",
+					"partner5TranscriptPosition", "150404680", "partner5Strand", "SO:0002263", "partner3Gen", "HGNC:7997 NRG1",
+					"partner3TranscriptId", "NM_013964.5", "partner3ExonId", "Exon 6", "partner3TranscriptPosition", "32505000",
+					"partner3Strand", "SO:0002262",
+					"bemerkung", "CD74::NRG1 bestätigt; keine ALK-, ROS1- oder RET-Fusion nachgewiesen")
+			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "chromosom", "LA21260-7", "positionStart", "55019017",
+					"positionEnde", "55211628", "betroffeneGene", "HGNC:3236 EGFR", "type", "high-level-gain", "totalCn", "8",
+					"relativeCn", "3.5", "cna", "7", "cnb", "1", "reportedFocality", "100", "copyNumberNeutralLoh", "LA32-8",
+					"variantenId", "NSCLC-CNV-2", "bemerkung", "EGFR-Amplifikation aus Bericht 1 übernommen")
 			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "fusion-detection-panel", "erstellungsdatum", "2026-05-25",
 					"referenzgenom", "GRCh38", "fragmentierung", "enzymatisch", "pipeline", "Archer Analysis 7.1",
 					"bemerkung", "RNA-Panel")
@@ -140,15 +167,17 @@ final class SampleEpisodes {
 			.ngs(NgsPartType.NGS_QC, "sequencingReadType", "Paired-end", "readLaenge", "100",
 					"lueckenstatistik", "0.8", "leseTiefe", "120", "abdeckung", "96.4",
 					"beschreibung", "Paired-end, Read-Länge 100 bp, 25 Mio. Reads")
-			.ngs(NgsPartType.TMB, "bemerkung", "nicht bestimmt (RNA-Panel)")
-			.ngs(NgsPartType.HRD_SCORE, "bemerkung", "nicht bestimmt (RNA-Panel)")
-			.ngs(NgsPartType.BRCANESS, "bemerkung", "nicht bestimmt (RNA-Panel)")
-			.ngs(NgsPartType.MSI, "bemerkung", "nicht bestimmt (RNA-Panel)")
+			.ngs(NgsPartType.TMB, "wert", "5.4", "interpretation", "L", "bemerkung", "5.4 Mut/Mb, niedrig")
+			.ngs(NgsPartType.HRD_SCORE, "wert", "10", "interpretation", "L", "loh", "4", "tai", "3", "lst", "3",
+					"bemerkung", "Summe aus LOH, TAI und LST, niedrig")
+			.ngs(NgsPartType.BRCANESS, "wert", "0.05", "interpretation", "L", "bemerkung", "nicht nachgewiesen")
+			.ngs(NgsPartType.MSI, "wert", "1.0", "interpretation", "LA14122-8", "methode", "bioinformatic",
+					"bemerkung", "MSS")
 			.ngs(NgsPartType.RNA_SEQ, "gen", "EGFR", "ensemblId", "ENSG00000146648", "entrezId", "1956",
 					"transcriptId", "ENST00000275493", "variantenId", "RNA-NSCLC-1",
 					"transcriptsPerMillion", "268.3", "tissueCorrectedExpression", "true", "rawCounts", "9720",
 					"librarySize", "25000000", "cohortRanking", "8", "bemerkung", "EGFR überexprimiert")
-			.ngs(NgsPartType.PLOIDIE, "bemerkung", "nicht bestimmt (RNA-Panel)")
+			.ngs(NgsPartType.PLOIDIE, "kopienanzahl", "2.3", "interpretation", "I", "bemerkung", "2.3")
 			.add(EpisodePartType.BESCHLUSS_THERAPIEPLAN, "erstellungsdatum", "2026-06-03", "protokollauszug",
 					"EGFR Exon-19-Deletion nachgewiesen; Empfehlung Osimertinib.", "statusBegruendung",
 					"Therapieempfehlung ausgesprochen.")
@@ -165,11 +194,21 @@ final class SampleEpisodes {
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-04-01",
 					"einfacheVariante", "BRAF p.V600E")
-			.ngs(NgsPartType.DNA_FUSION, "bemerkung", "keine nachgewiesen")
-			.ngs(NgsPartType.RNA_FUSION, "bemerkung", "keine nachgewiesen")
+			.ngs(NgsPartType.DNA_FUSION, "numberReportedReads", "41", "domain5", "PTPRK Signalpeptid",
+					"domain3", "RSPO3 Furin-ähnliche Domäne", "variantenId", "CRC-SV-1", "partner5Chromosom", "LA21259-9",
+					"partner5Position", "128240000", "partner5Gen", "HGNC:9675 PTPRK", "partner3Chromosom", "LA21259-9",
+					"partner3Position", "127150000", "partner3Gen", "HGNC:20866 RSPO3",
+					"bemerkung", "PTPRK::RSPO3, unklare Signifikanz")
+			.ngs(NgsPartType.RNA_FUSION, "numberReportedReads", "95", "cosmicId", "COSF2161", "effect", "in-frame",
+					"fusionPartner5", "PTPRK", "fusionPartner3", "RSPO3", "variantenId", "CRC-SV-2",
+					"partner5Gen", "HGNC:9675 PTPRK", "partner5TranscriptId", "NM_002844.4", "partner5ExonId", "Exon 1",
+					"partner5TranscriptPosition", "128240000", "partner5Strand", "SO:0002263",
+					"partner3Gen", "HGNC:20866 RSPO3", "partner3TranscriptId", "NM_032784.5", "partner3ExonId", "Exon 2",
+					"partner3TranscriptPosition", "127150000", "partner3Strand", "SO:0002262",
+					"bemerkung", "PTPRK::RSPO3 auf RNA-Ebene")
 			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "chromosom", "LA21273-0", "positionStart", "31000000",
 					"positionEnde", "64444167", "betroffeneGene", "HGNC:11393 AURKA", "type", "low-level-gain", "totalCn", "3",
-					"relativeCn", "1.5", "reportedFocality", "Arm-Level (20q)", "copyNumberNeutralLoh", "LA32-8",
+					"relativeCn", "1.5", "cna", "2", "cnb", "1", "reportedFocality", "Arm-Level (20q)", "copyNumberNeutralLoh", "LA32-8",
 					"variantenId", "CRC-CNV-1",
 					"bemerkung", "keine relevante Kopienzahlveränderung (20q-Zugewinn, nicht therapierelevant)")
 			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "tngs", "erstellungsdatum", "2026-03-30",
@@ -187,7 +226,7 @@ final class SampleEpisodes {
 			.ngs(NgsPartType.BRCANESS, "wert", "0.03", "interpretation", "L", "bemerkung", "nicht nachgewiesen")
 			.ngs(NgsPartType.MSI, "wert", "1.5", "interpretation", "LA14122-8", "methode", "bioinformatic",
 					"bemerkung", "MSS")
-			.ngs(NgsPartType.RNA_SEQ, "gen", "BRAF", "ensemblId", "ENSG00000157764", "entrezId", "673",
+			.ngs(NgsPartType.RNA_SEQ, "gen", "BRAF", "ensemblId", "ENSG00000157764", "entrezId", "673", "transcriptId", "ENST00000646891",
 					"variantenId", "RNA-CRC-1", "transcriptsPerMillion", "14.6",
 					"tissueCorrectedExpression", "false", "rawCounts", "1310", "librarySize", "28000000",
 					"cohortRanking", "54", "bemerkung", "keine auffällige Überexpression")
@@ -211,12 +250,23 @@ final class SampleEpisodes {
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2025-11-28",
 					"einfacheVariante", "PIK3CA p.H1047R")
-			.ngs(NgsPartType.DNA_FUSION, "bemerkung", "keine nachgewiesen")
-			.ngs(NgsPartType.RNA_FUSION, "bemerkung", "keine nachgewiesen")
+			.ngs(NgsPartType.DNA_FUSION, "numberReportedReads", "37", "domain5", "ESR1 Ligandenbindende Domäne",
+					"domain3", "CCDC170 Coiled-Coil-Domäne", "variantenId", "BC-SV-1", "partner5Chromosom", "LA21259-9",
+					"partner5Position", "151808000", "partner5Gen", "HGNC:3467 ESR1", "partner3Chromosom", "LA21259-9",
+					"partner3Position", "151560000", "partner3Gen", "HGNC:21177 CCDC170",
+					"bemerkung", "ESR1::CCDC170, unklare Signifikanz")
+			.ngs(NgsPartType.RNA_FUSION, "numberReportedReads", "120", "cosmicId", "COSF1932", "effect", "in-frame",
+					"fusionPartner5", "ESR1", "fusionPartner3", "CCDC170", "variantenId", "BC-SV-2",
+					"partner5Gen", "HGNC:3467 ESR1", "partner5TranscriptId", "NM_000125.4", "partner5ExonId", "Exon 2",
+					"partner5TranscriptPosition", "151808000", "partner5Strand", "SO:0002262",
+					"partner3Gen", "HGNC:21177 CCDC170", "partner3TranscriptId", "NM_025059.4", "partner3ExonId", "Exon 2",
+					"partner3TranscriptPosition", "151560000", "partner3Strand", "SO:0002262",
+					"bemerkung", "ESR1::CCDC170 auf RNA-Ebene")
 			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "chromosom", "LA21264-9", "positionStart", "69641156",
 					"positionEnde", "69654474", "betroffeneGene", "HGNC:1582 CCND1", "type", "high-level-gain", "totalCn", "12",
 					"relativeCn", "4.6", "cna", "11", "cnb", "1", "reportedFocality", "100", "copyNumberNeutralLoh", "LA32-8",
-					"variantenId", "BC-CNV-1")
+					"variantenId", "BC-CNV-1",
+					"bemerkung", "CCND1-Amplifikation")
 			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "tngs", "erstellungsdatum", "2025-11-26",
 					"referenzgenom", "GRCh38", "fragmentierung", "Ultraschall", "pipeline", "nf-core/sarek 3.4",
 					"bemerkung", "Panel-Sequenzierung (DNA und RNA), Referenzgenom GRCh38")
@@ -232,7 +282,7 @@ final class SampleEpisodes {
 			.ngs(NgsPartType.BRCANESS, "wert", "0.11", "interpretation", "L", "bemerkung", "nicht nachgewiesen")
 			.ngs(NgsPartType.MSI, "wert", "1.1", "interpretation", "LA14122-8", "methode", "bioinformatic",
 					"bemerkung", "MSS")
-			.ngs(NgsPartType.RNA_SEQ, "gen", "ESR1", "ensemblId", "ENSG00000091831", "entrezId", "2099",
+			.ngs(NgsPartType.RNA_SEQ, "gen", "ESR1", "ensemblId", "ENSG00000091831", "entrezId", "2099", "transcriptId", "ENST00000206249",
 					"variantenId", "RNA-BC-1", "transcriptsPerMillion", "187.9", "tissueCorrectedExpression", "true",
 					"rawCounts", "11240", "librarySize", "30000000", "cohortRanking", "6",
 					"bemerkung", "ESR1 überexprimiert")

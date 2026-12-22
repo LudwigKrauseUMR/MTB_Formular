@@ -126,8 +126,8 @@ class SearchServiceTest {
 			assertThat(hit.field()).isEqualTo("NGS-Bericht: RNA-Seq: Gen (HGNC-Symbol)");
 			assertThat(hit.link()).matches("/episodes/\\d+/parts/ngs-bericht#ngs-\\d+-rna-seq");
 		});
-		assertThat(search.search("ngs-bericht.msi.interpretation", "stabil").hits()).as("dropdown choice by label")
-			.hasSize(4).allSatisfy(hit -> assertThat(hit.value()).isEqualTo("Stabil (LA14122-8)"));
+		assertThat(search.search("ngs-bericht.msi.interpretation", "stabil").hits()).as("dropdown choice by label; MTB-137: every sample NGS-Bericht")
+			.hasSize(5).allSatisfy(hit -> assertThat(hit.value()).isEqualTo("Stabil (LA14122-8)"));
 	}
 
 	@Test
