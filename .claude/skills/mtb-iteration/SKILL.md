@@ -34,6 +34,9 @@ and from `docs/reports/` and add 1 (three digits at least, e.g. `MTB-104`). Say 
   `npx comforge spec publish MTB-<n> --title "MTB-<n> <short title>" --body-file .comforge-work/MTB-<n>-spec.md --execute --agent`
   and take `issueNumber` from the result.
 
+- Note whether the issue contains the line `FHIR-Export: yes`. Say it to the owner in one line
+  ("FHIR export example: requested" / "not requested"). Only with that line does step 5a run.
+
 The published specification is the requirement. Do not widen it. Anything you think is missing
 goes into the report's limitations and next steps, not into the code.
 
@@ -46,7 +49,9 @@ The result's `checkout` is your working directory for code, tests, commits and t
 
 1. `npx comforge knowledge search "<topic of the spec>" --agent` and read relevant decisions and
    earlier reports (`docs/decisions/`, `docs/reports/`). Follow them or explain in the report why not.
-2. Implement in small steps. After each working step, run only the tests affected (./mvnw -q test -Dtest=<TestClass>), then commit. The full build runs in comforge verify. 
+2. Implement in small steps. After each working step, run only the tests affected
+   (`./mvnw -o -q test -Dtest=<TestClass> -DexcludedGroups=fhir`, without the exclusion if the
+   step changes FHIR code), then commit. The full build runs in comforge verify.
    Commit after each working step. Every commit message ends with a blank line and `Ticket: MTB-<n>`.
 3. A design decision that outlives this ticket (a new library, a pattern, a data model choice) gets
    a short record `docs/decisions/NNNN-<slug>.md` (Context, Decision, Rejected alternatives,
@@ -60,6 +65,11 @@ From the primary clone: `npx comforge verify MTB-<n> --agent`. It runs `./mvnw -
 `FAIL`: read which command failed, fix it in the checkout, commit, verify again. Do not weaken a
 test, a rule or a check to pass.
 
+## 5a. FHIR export example (only if requested)
+
+Only if the issue contains `FHIR-Export: yes`: follow "FHIR export example and validation" in
+CLAUDE.md, then `npx comforge verify MTB-<n> --agent` again. Otherwise skip this step entirely.
+
 ## 6. Report (knowledge for the next iterations)
 
 From the primary clone:
@@ -67,7 +77,7 @@ From the primary clone:
 2. `npx comforge report generate MTB-<n> --type implementation --title "MTB-<n> <short title>" --agent`
 3. In the checkout, write every narrative section of `docs/reports/MTB-<n>-report.md`: what was
    built and why, design decisions and rejected alternatives, how the spec maps to code and tests,
-   limitations, suggested next steps. Leave the machine-filled regions as they are.
+   limitations, suggested next steps, FHIR export example (requested and result, or "not requested"). Leave the machine-filled regions as they are.
 4. `npx comforge report manifest MTB-<n> --agent`
 5. Commit the report and evidence in the checkout (trailer!), then
    `npx comforge verify MTB-<n> --agent` and `npx comforge report verify MTB-<n> --agent`.
