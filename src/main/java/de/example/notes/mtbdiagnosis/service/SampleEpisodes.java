@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartRow;
 import de.example.notes.mtbdiagnosis.dto.episode.EpisodePartType;
@@ -24,6 +25,25 @@ final class SampleEpisodes {
 	record SampleEpisode(LocalDate anmeldedatum, Map<EpisodePartType, List<EpisodePartRow>> parts,
 			List<Map<NgsPartType, List<EpisodePartRow>>> ngsParts) {
 	}
+
+	/**
+	 * MTB-138: the remarks that earlier versions of the examples stored as the only value of a structured NGS part
+	 * (directly, or as an NGS-Bericht text moved into the part by MTB-131/MTB-136). A stored part with only such a
+	 * remark is an outdated example, which {@link SampleData#completeNgsBerichte()} replaces.
+	 */
+	static final Map<NgsPartType, Set<String>> EARLIER_REMARKS = Map.of(
+			NgsPartType.TMB, Set.of("nicht bestimmt (RNA-Panel)"),
+			NgsPartType.HRD_SCORE, Set.of("nicht bestimmt (RNA-Panel)"),
+			NgsPartType.BRCANESS, Set.of("nicht bestimmt (RNA-Panel)"),
+			NgsPartType.MSI, Set.of("nicht bestimmt (RNA-Panel)"),
+			NgsPartType.PLOIDIE, Set.of("nicht bestimmt (RNA-Panel)"),
+			NgsPartType.RNA_SEQ, Set.of("nicht bestimmt (DNA-Panel)"),
+			NgsPartType.DNA_FUSION, Set.of("keine nachgewiesen", "nicht bestimmt (RNA-Panel)"),
+			NgsPartType.RNA_FUSION, Set.of("keine nachgewiesen", "nicht bestimmt (DNA-Panel)",
+					"keine ALK-, ROS1- oder RET-Fusion nachgewiesen"),
+			NgsPartType.COPY_NUMBER_VARIANTE, Set.of("nicht bestimmt (RNA-Panel)", "EGFR-Amplifikation",
+					"EGFR-Amplifikation; CDKN2A/B-Deletion", "CCND1-Amplifikation",
+					"keine relevante Kopienzahlveränderung"));
 
 	private SampleEpisodes() {
 	}
@@ -91,7 +111,7 @@ final class SampleEpisodes {
 					"Rezidiv eines IDH-Wildtyp-Glioblastoms; keine zielgerichtete Option, Studieneinschluss prüfen.",
 					"statusBegruendung", "Keine Therapieempfehlung mit ausreichender Evidenz.")
 			.add(EpisodePartType.FOLLOWUP, "erfassungsdatum", "2026-12-10", "followUpStatus", "no-therapy",
-					"grundNichtUmsetzung", "no-indication", "systemischeTherapie", "none")
+					"grundNichtUmsetzung", "no-indication")
 			.build());
 		episodes.put("SAMPLE-NSCLC-01", new Builder(LocalDate.of(2026, 5, 4))
 			.add(EpisodePartType.EINWILLIGUNG, "status", "373066001")
@@ -243,7 +263,8 @@ final class SampleEpisodes {
 					"2024-03-04", "enddatum", "2025-09-29", "wirkstoffe", "Letrozol, Palbociclib",
 					"systemischeTherapieEndeGrund", "progression", "typKategorie", "Endokrine Therapie + CDK4/6")
 			.add(EpisodePartType.VORTHERAPIE, "zulassungsstatus", "approved", "therapielinie", "2", "startdatum",
-					"2025-10-06", "wirkstoffe", "Paclitaxel", "typKategorie", "Chemotherapie")
+					"2025-10-06", "enddatum", "2026-02-16", "wirkstoffe", "Paclitaxel", "systemischeTherapieEndeGrund",
+					"progression", "typKategorie", "Chemotherapie")
 			.add(EpisodePartType.ECOG, "datum", "2025-11-10", "allgemeinerLeistungszustand", "1")
 			.add(EpisodePartType.ECOG, "datum", "2026-03-30", "allgemeinerLeistungszustand", "3")
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "80")
