@@ -1,5 +1,10 @@
 package de.example.notes.mtbdiagnosis.domain.tumorboard;
 
+import java.util.List;
+import java.util.ArrayList;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -41,6 +46,15 @@ public class DnaFusion {
 	/** Model: Varianten_ID: Zeichenkette. */
 	@Column(name = "varianten_id")
 	private String variantenId;
+
+	/** MTB-136: free text, e.g. "keine nachgewiesen"; holds the simple text entered before MTB-136. */
+	@Column(name = "bemerkung", length = 4000)
+	private String bemerkung;
+
+	/** MTB-136: the 5' and the 3' partner, at most one on each side ({@link DnaFusionPartner#getSeite()}). */
+	@OneToMany(mappedBy = "dnaFusion", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("pk")
+	private List<DnaFusionPartner> partner = new ArrayList<>();
 
 	public Long getPk() {
 		return pk;
@@ -84,5 +98,117 @@ public class DnaFusion {
 
 	public void setVariantenId(String variantenId) {
 		this.variantenId = variantenId;
+	}
+
+	public String getBemerkung() {
+		return bemerkung;
+	}
+
+	public void setBemerkung(String bemerkung) {
+		this.bemerkung = bemerkung;
+	}
+
+	public List<DnaFusionPartner> getPartner() {
+		return partner;
+	}
+
+	/** The partner on side {@code seite} ("5" or "3"), or null. */
+	public DnaFusionPartner partner(String seite) {
+		return partner.stream().filter(p -> seite.equals(p.getSeite())).findFirst().orElse(null);
+	}
+
+	/** The partner on side {@code seite} to store {@code value} in; created only for a value. */
+	private DnaFusionPartner partnerFor(String seite, Object value) {
+		DnaFusionPartner p = partner(seite);
+		if (p == null && value != null) {
+			p = new DnaFusionPartner();
+			p.setDnaFusion(this);
+			p.setSeite(seite);
+			partner.add(p);
+		}
+		return p;
+	}
+
+	/** MTB-136: drops partners without any value, after the form was saved. */
+	public void removeEmptyPartners() {
+		partner.removeIf(DnaFusionPartner::isEmpty);
+	}
+
+	/** MTB-136: chromosom of the 5' partner, for the form. */
+	public String getPartner5Chromosom() {
+		DnaFusionPartner p = partner("5");
+		return p == null ? null : p.getChromosom();
+	}
+
+	public void setPartner5Chromosom(String value) {
+		DnaFusionPartner p = partnerFor("5", value);
+		if (p != null) {
+			p.setChromosom(value);
+		}
+	}
+
+	/** MTB-136: position of the 5' partner, for the form. */
+	public Long getPartner5Position() {
+		DnaFusionPartner p = partner("5");
+		return p == null ? null : p.getPosition();
+	}
+
+	public void setPartner5Position(Long value) {
+		DnaFusionPartner p = partnerFor("5", value);
+		if (p != null) {
+			p.setPosition(value);
+		}
+	}
+
+	/** MTB-136: gen of the 5' partner, for the form. */
+	public String getPartner5Gen() {
+		DnaFusionPartner p = partner("5");
+		return p == null ? null : p.getGen();
+	}
+
+	public void setPartner5Gen(String value) {
+		DnaFusionPartner p = partnerFor("5", value);
+		if (p != null) {
+			p.setGen(value);
+		}
+	}
+
+	/** MTB-136: chromosom of the 3' partner, for the form. */
+	public String getPartner3Chromosom() {
+		DnaFusionPartner p = partner("3");
+		return p == null ? null : p.getChromosom();
+	}
+
+	public void setPartner3Chromosom(String value) {
+		DnaFusionPartner p = partnerFor("3", value);
+		if (p != null) {
+			p.setChromosom(value);
+		}
+	}
+
+	/** MTB-136: position of the 3' partner, for the form. */
+	public Long getPartner3Position() {
+		DnaFusionPartner p = partner("3");
+		return p == null ? null : p.getPosition();
+	}
+
+	public void setPartner3Position(Long value) {
+		DnaFusionPartner p = partnerFor("3", value);
+		if (p != null) {
+			p.setPosition(value);
+		}
+	}
+
+	/** MTB-136: gen of the 3' partner, for the form. */
+	public String getPartner3Gen() {
+		DnaFusionPartner p = partner("3");
+		return p == null ? null : p.getGen();
+	}
+
+	public void setPartner3Gen(String value) {
+		DnaFusionPartner p = partnerFor("3", value);
+		if (p != null) {
+			p.setGen(value);
+		}
 	}
 }

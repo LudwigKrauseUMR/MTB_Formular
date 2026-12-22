@@ -26,6 +26,10 @@ public class DnaFusionPartner {
 	@JoinColumn(name = "dna_fusion_pk")
 	private DnaFusion dnaFusion;
 
+	/** MTB-136: the side of the partner in the fusion, "5" (5') or "3" (3'). */
+	@Column(name = "seite", length = 1)
+	private String seite;
+
 	/** Model: Fusion_Partner_Chromosom: Zeichenkette. */
 	@Column(name = "chromosom")
 	private String chromosom;
@@ -72,5 +76,18 @@ public class DnaFusionPartner {
 
 	public void setGen(String gen) {
 		this.gen = gen;
+	}
+
+	public String getSeite() {
+		return seite;
+	}
+
+	public void setSeite(String seite) {
+		this.seite = seite;
+	}
+
+	/** MTB-136: true when no value of the partner is given. */
+	public boolean isEmpty() {
+		return chromosom == null && position == null && gen == null;
 	}
 }

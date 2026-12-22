@@ -46,10 +46,26 @@ final class SampleEpisodes {
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "MGMT-Methylierung")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-09-30",
-					"einfacheVariante", "TERT c.-124C>T",
-					"rnaFusion", "keine nachgewiesen",
-					"dnaFusion", "keine nachgewiesen",
-					"cnv", "EGFR-Amplifikation; CDKN2A/B-Deletion")
+					"einfacheVariante", "TERT c.-124C>T")
+			.ngs(NgsPartType.DNA_FUSION, "numberReportedReads", "85", "domain5", "FGFR3 Tyrosinkinase-Domäne",
+					"domain3", "TACC3 Coiled-Coil-Domäne", "variantenId", "GBM-SV-1", "partner5Chromosom", "LA21257-3",
+					"partner5Position", "1808661", "partner5Gen", "HGNC:3690 FGFR3", "partner3Chromosom", "LA21257-3",
+					"partner3Position", "1739324", "partner3Gen", "HGNC:11524 TACC3",
+					"bemerkung", "In-frame-Fusion, therapeutisch relevant (FGFR-Inhibitor)")
+			.ngs(NgsPartType.RNA_FUSION, "numberReportedReads", "412", "effect", "in-frame", "fusionPartner5", "FGFR3",
+					"fusionPartner3", "TACC3", "variantenId", "GBM-SV-2", "partner5Gen", "HGNC:3690 FGFR3",
+					"partner5TranscriptId", "NM_000142.5", "partner5ExonId", "Exon 17", "partner5TranscriptPosition", "1808661",
+					"partner5Strand", "SO:0002262", "partner3Gen", "HGNC:11524 TACC3", "partner3TranscriptId", "NM_006342.3",
+					"partner3ExonId", "Exon 11", "partner3TranscriptPosition", "1739324", "partner3Strand", "SO:0002262",
+					"bemerkung", "RNA-Bestätigung der DNA-Fusion")
+			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "chromosom", "LA21260-7", "positionStart", "55019017",
+					"positionEnde", "55211628", "betroffeneGene", "HGNC:3236 EGFR", "type", "high-level-gain", "totalCn", "24",
+					"relativeCn", "11.4", "cna", "22", "cnb", "2", "reportedFocality", "100", "copyNumberNeutralLoh", "LA32-8",
+					"variantenId", "GBM-CNV-1")
+			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "chromosom", "LA21262-3", "positionStart", "21967752",
+					"positionEnde", "22009313", "betroffeneGene", "HGNC:1787 CDKN2A, HGNC:1788 CDKN2B", "type", "loss",
+					"totalCn", "0", "relativeCn", "0", "cna", "0", "cnb", "0", "reportedFocality", "100",
+					"copyNumberNeutralLoh", "LA32-8", "variantenId", "GBM-CNV-2", "bemerkung", "Homozygote Deletion")
 			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "gene-panel", "erstellungsdatum", "2026-09-28",
 					"referenzgenom", "GRCh38", "fragmentierung", "enzymatisch", "pipeline", "nf-core/sarek 3.4",
 					"bemerkung", "Panel-Sequenzierung, Referenzgenom GRCh38")
@@ -86,10 +102,13 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "bioinformatic", "tumorzellgehaltWert", "38")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-20",
-					"einfacheVariante", "EGFR Exon-19-Deletion p.E746_A750del",
-					"rnaFusion", "nicht bestimmt (DNA-Panel)",
-					"dnaFusion", "keine nachgewiesen",
-					"cnv", "EGFR-Amplifikation")
+					"einfacheVariante", "EGFR Exon-19-Deletion p.E746_A750del")
+			.ngs(NgsPartType.DNA_FUSION, "bemerkung", "keine nachgewiesen")
+			.ngs(NgsPartType.RNA_FUSION, "bemerkung", "nicht bestimmt (DNA-Panel)")
+			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "chromosom", "LA21260-7", "positionStart", "55019017",
+					"positionEnde", "55211628", "betroffeneGene", "HGNC:3236 EGFR", "type", "high-level-gain", "totalCn", "8",
+					"relativeCn", "3.5", "cna", "7", "cnb", "1", "reportedFocality", "100", "copyNumberNeutralLoh", "LA32-8",
+					"variantenId", "NSCLC-CNV-1")
 			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "gene-panel", "erstellungsdatum", "2026-05-18",
 					"referenzgenom", "GRCh38", "fragmentierung", "enzymatisch", "pipeline", "nf-core/sarek 3.4",
 					"bemerkung", "Panel-Sequenzierung (DNA), Referenzgenom GRCh38")
@@ -108,10 +127,10 @@ final class SampleEpisodes {
 			.ngs(NgsPartType.RNA_SEQ, "bemerkung", "nicht bestimmt (DNA-Panel)")
 			.ngs(NgsPartType.PLOIDIE, "kopienanzahl", "2.3", "interpretation", "I", "bemerkung", "2.3")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-05-27",
-					"einfacheVariante", "EGFR Exon-19-Deletion auf RNA-Ebene bestätigt",
-					"rnaFusion", "keine ALK-, ROS1- oder RET-Fusion nachgewiesen",
-					"dnaFusion", "nicht bestimmt (RNA-Panel)",
-					"cnv", "nicht bestimmt (RNA-Panel)")
+					"einfacheVariante", "EGFR Exon-19-Deletion auf RNA-Ebene bestätigt")
+			.ngs(NgsPartType.DNA_FUSION, "bemerkung", "nicht bestimmt (RNA-Panel)")
+			.ngs(NgsPartType.RNA_FUSION, "bemerkung", "keine ALK-, ROS1- oder RET-Fusion nachgewiesen")
+			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "bemerkung", "nicht bestimmt (RNA-Panel)")
 			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "fusion-detection-panel", "erstellungsdatum", "2026-05-25",
 					"referenzgenom", "GRCh38", "fragmentierung", "enzymatisch", "pipeline", "Archer Analysis 7.1",
 					"bemerkung", "RNA-Panel")
@@ -145,10 +164,14 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "60")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2026-04-01",
-					"einfacheVariante", "BRAF p.V600E",
-					"rnaFusion", "keine nachgewiesen",
-					"dnaFusion", "keine nachgewiesen",
-					"cnv", "keine relevante Kopienzahlveränderung")
+					"einfacheVariante", "BRAF p.V600E")
+			.ngs(NgsPartType.DNA_FUSION, "bemerkung", "keine nachgewiesen")
+			.ngs(NgsPartType.RNA_FUSION, "bemerkung", "keine nachgewiesen")
+			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "chromosom", "LA21273-0", "positionStart", "31000000",
+					"positionEnde", "64444167", "betroffeneGene", "HGNC:11393 AURKA", "type", "low-level-gain", "totalCn", "3",
+					"relativeCn", "1.5", "reportedFocality", "Arm-Level (20q)", "copyNumberNeutralLoh", "LA32-8",
+					"variantenId", "CRC-CNV-1",
+					"bemerkung", "keine relevante Kopienzahlveränderung (20q-Zugewinn, nicht therapierelevant)")
 			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "tngs", "erstellungsdatum", "2026-03-30",
 					"referenzgenom", "GRCh38", "fragmentierung", "Ultraschall", "pipeline", "nf-core/sarek 3.4",
 					"bemerkung", "Panel-Sequenzierung (DNA und RNA), Referenzgenom GRCh38")
@@ -187,10 +210,13 @@ final class SampleEpisodes {
 			.add(EpisodePartType.PROBE, "tumorzellgehaltMethode", "histologic", "tumorzellgehaltWert", "80")
 			.add(EpisodePartType.MOLEKULAR_PATHOLOGIE_BEFUND, "artDiagnostik", "IHC")
 			.add(EpisodePartType.NGS_BERICHT, "erstellungsdatum", "2025-11-28",
-					"einfacheVariante", "PIK3CA p.H1047R",
-					"rnaFusion", "keine nachgewiesen",
-					"dnaFusion", "keine nachgewiesen",
-					"cnv", "CCND1-Amplifikation")
+					"einfacheVariante", "PIK3CA p.H1047R")
+			.ngs(NgsPartType.DNA_FUSION, "bemerkung", "keine nachgewiesen")
+			.ngs(NgsPartType.RNA_FUSION, "bemerkung", "keine nachgewiesen")
+			.ngs(NgsPartType.COPY_NUMBER_VARIANTE, "chromosom", "LA21264-9", "positionStart", "69641156",
+					"positionEnde", "69654474", "betroffeneGene", "HGNC:1582 CCND1", "type", "high-level-gain", "totalCn", "12",
+					"relativeCn", "4.6", "cna", "11", "cnb", "1", "reportedFocality", "100", "copyNumberNeutralLoh", "LA32-8",
+					"variantenId", "BC-CNV-1")
 			.ngs(NgsPartType.NGS_METADATEN, "artSequenzierungCode", "tngs", "erstellungsdatum", "2025-11-26",
 					"referenzgenom", "GRCh38", "fragmentierung", "Ultraschall", "pipeline", "nf-core/sarek 3.4",
 					"bemerkung", "Panel-Sequenzierung (DNA und RNA), Referenzgenom GRCh38")

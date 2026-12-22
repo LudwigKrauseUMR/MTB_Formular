@@ -91,7 +91,45 @@ public enum NgsPartType implements PartDefinition {
 					number("cohortRanking", "Cohort Ranking"), remark())),
 
 	PLOIDIE("ploidie", "Ploidie", "Ploidie", "mii-pr-mtb-ploidie", false,
-			List.of(positive("kopienanzahl", "Kopienanzahl").withHelp("Beispiel: 2.4"), highLow(), remark()));
+			List.of(positive("kopienanzahl", "Kopienanzahl").withHelp("Beispiel: 2.4"), highLow(), remark())),
+	/** MTB-136: StrukturelleVeraenderungen; the 5' and 3' DNA_Fusion_Partner are part of each entry. */
+	DNA_FUSION("dna-fusion", "DNA-Fusion", "DNA_Fusion", "mii-pr-mtb-dna-fusion", true,
+			List.of(count("numberReportedReads", "Anzahl Reads (Number reported reads)"),
+					text("domain5", "5'-Domäne"), text("domain3", "3'-Domäne"), text("variantenId", "Varianten-ID"),
+					chromosome("partner5Chromosom"), count("partner5Position", "Position (Bruchpunkt)"),
+					gene("partner5Gen"), chromosome("partner3Chromosom"),
+					count("partner3Position", "Position (Bruchpunkt)"), gene("partner3Gen"), remark())),
+	/** MTB-136: the 5' and 3' RNA_Fusion_Partner are part of each entry (the profile wants exactly one of each). */
+	RNA_FUSION("rna-fusion", "RNA-Fusion", "RNA_Fusion", "mii-pr-mtb-rna-fusion", true,
+			List.of(count("numberReportedReads", "Anzahl Reads (Number reported reads)"),
+					text("cosmicId", "COSMIC-ID").withHelp("z. B. COSF1171"), text("effect", "Effekt (Effect)"),
+					text("fusionPartner5", "5'-Fusionspartner"), text("fusionPartner3", "3'-Fusionspartner"),
+					text("variantenId", "Varianten-ID"), gene("partner5Gen"),
+					transcript("partner5TranscriptId"), text("partner5ExonId", "Exon-ID").withHelp("z. B. Exon 13"),
+					count("partner5TranscriptPosition", "Transkript-Position (Bruchpunkt)"), strand("partner5Strand"),
+					gene("partner3Gen"), transcript("partner3TranscriptId"),
+					text("partner3ExonId", "Exon-ID").withHelp("z. B. Exon 20"),
+					count("partner3TranscriptPosition", "Transkript-Position (Bruchpunkt)"), strand("partner3Strand"),
+					remark())),
+	/** MTB-136: with its Positionsbereich and the Reported_Affected_Genes (Gen_Kodierung). */
+	COPY_NUMBER_VARIANTE("copy-number-variante", "Copy-Number-Variante", "Copy_Number_Variante",
+			"mii-pr-mtb-copy-number-variant", true,
+			List.of(chromosome("chromosom"), count("positionStart", "Positionsbereich: Start"),
+					count("positionEnde", "Positionsbereich: Ende"),
+					text("betroffeneGene", "Betroffene Gene (Reported_Affected_Genes)")
+						.withHelp("Kommagetrennt, je HGNC-ID mit Symbol (\"HGNC:3236 EGFR\") oder nur Symbol."),
+					text("type", "Typ (Type)").withOptions(MiiMtbRelease.BWHC_COPY_NUMBER_VARIANT,
+							new PartOption("low-level-gain", "Low-level gain", "low-level-gain"),
+							new PartOption("high-level-gain", "High-level gain (Amplifikation)", "high-level-gain"),
+							new PartOption("loss", "Loss (Deletion)", "loss")),
+					count("totalCn", "Total Copy Number (Total_CN)"),
+					decimal("relativeCn", "Relative Copy Number (Relative_CN)"),
+					count("cna", "Kopienzahl Allel A (CNA)"), count("cnb", "Kopienzahl Allel B (CNB)"),
+					text("reportedFocality", "Fokalität (Reported_Focality)")
+						.withHelp("Anteil in Prozent, z. B. 100; anderer Text wird als Bemerkung exportiert."),
+					text("copyNumberNeutralLoh", "Copy-Number-neutraler LoH").withOptions(MiiMtbRelease.LOINC,
+							new PartOption("LA33-6", "Ja", "Yes"), new PartOption("LA32-8", "Nein", "No")),
+					text("variantenId", "Varianten-ID"), remark()));
 
 	private final String slug;
 
@@ -143,7 +181,10 @@ public enum NgsPartType implements PartDefinition {
 	public enum Group {
 
 		NGS_METADATEN("gruppe-ngs-metadaten", "NGS-Metadaten", "NGS_Metadaten"),
-		KOMPLEXE_BIOMARKER("gruppe-komplexe-biomarker", "Komplexe Biomarker", "KomplexeBiomarker");
+		KOMPLEXE_BIOMARKER("gruppe-komplexe-biomarker", "Komplexe Biomarker", "KomplexeBiomarker"),
+		/** MTB-136. */
+		STRUKTURELLE_VERAENDERUNGEN("gruppe-strukturelle-veraenderungen", "Strukturelle Veränderungen",
+				"StrukturelleVeraenderungen");
 
 		private final String slug;
 
@@ -175,13 +216,79 @@ public enum NgsPartType implements PartDefinition {
 		return switch (this) {
 			case NGS_METADATEN, SEQUENZIERKIT, LIBRARY_PRAEPARATIONSKIT, SEQUENZIERGERAET, NGS_QC -> Group.NGS_METADATEN;
 			case TMB, HRD_SCORE, BRCANESS, MSI -> Group.KOMPLEXE_BIOMARKER;
-			case RNA_SEQ, PLOIDIE -> null;
+			case PLOIDIE, DNA_FUSION, RNA_FUSION, COPY_NUMBER_VARIANTE -> Group.STRUKTURELLE_VERAENDERUNGEN;
+			case RNA_SEQ -> null;
 		};
 	}
 
 	/** MTB-135: the kits and the sequencer, which belong to the NGS_Metadaten of the report. */
 	public boolean isDevice() {
 		return this == SEQUENZIERKIT || this == LIBRARY_PRAEPARATIONSKIT || this == SEQUENZIERGERAET;
+	}
+
+	/** MTB-136: fields of an entry shown together; label null for the entry's own fields. */
+	public record FieldGroup(String label, String slug, List<PartField> fields) {
+	}
+
+	/** MTB-136: the fields in boxes: the entry's own, then the 5' and the 3' partner of a fusion. */
+	public List<FieldGroup> fieldGroups() {
+		List<FieldGroup> groups = new java.util.ArrayList<>();
+		String side = null;
+		List<PartField> run = null;
+		for (PartField field : getFields()) {
+			String fieldSide = field.key().startsWith("partner5") ? "5" : field.key().startsWith("partner3") ? "3" : null;
+			if (run == null || !java.util.Objects.equals(side, fieldSide)) {
+				side = fieldSide;
+				run = new java.util.ArrayList<>();
+				groups.add(side == null ? new FieldGroup(null, null, run)
+						: new FieldGroup(side + "'-Fusionspartner (" + getModelClass() + "_Partner)", "partner-" + side, run));
+			}
+			run.add(field);
+		}
+		return groups;
+	}
+
+	/** Chromosomes of the LOINC answer list LL2938-0, which the variant profiles require. */
+	private static PartField chromosome(String key) {
+		return text(key, "Chromosom").withOptions(MiiMtbRelease.LOINC,
+				new PartOption("LA21254-0", "1", "Chromosome 1"),
+				new PartOption("LA21255-7", "2", "Chromosome 2"),
+				new PartOption("LA21256-5", "3", "Chromosome 3"),
+				new PartOption("LA21257-3", "4", "Chromosome 4"),
+				new PartOption("LA21258-1", "5", "Chromosome 5"),
+				new PartOption("LA21259-9", "6", "Chromosome 6"),
+				new PartOption("LA21260-7", "7", "Chromosome 7"),
+				new PartOption("LA21261-5", "8", "Chromosome 8"),
+				new PartOption("LA21262-3", "9", "Chromosome 9"),
+				new PartOption("LA21263-1", "10", "Chromosome 10"),
+				new PartOption("LA21264-9", "11", "Chromosome 11"),
+				new PartOption("LA21265-6", "12", "Chromosome 12"),
+				new PartOption("LA21266-4", "13", "Chromosome 13"),
+				new PartOption("LA21267-2", "14", "Chromosome 14"),
+				new PartOption("LA21268-0", "15", "Chromosome 15"),
+				new PartOption("LA21269-8", "16", "Chromosome 16"),
+				new PartOption("LA21270-6", "17", "Chromosome 17"),
+				new PartOption("LA21271-4", "18", "Chromosome 18"),
+				new PartOption("LA21272-2", "19", "Chromosome 19"),
+				new PartOption("LA21273-0", "20", "Chromosome 20"),
+				new PartOption("LA21274-8", "21", "Chromosome 21"),
+				new PartOption("LA21275-5", "22", "Chromosome 22"),
+				new PartOption("LA21276-3", "X", "Chromosome X"),
+				new PartOption("LA21277-1", "Y", "Chromosome Y"));
+	}
+
+	private static PartField gene(String key) {
+		return text(key, "Gen").withHelp("HGNC-ID mit Symbol, z. B. \"HGNC:427 ALK\", oder nur das Symbol.");
+	}
+
+	private static PartField transcript(String key) {
+		return text(key, "Transkript-ID").withHelp("RefSeq (NM_…) oder Ensembl (ENST…), z. B. NM_004304.5");
+	}
+
+	private static PartField strand(String key) {
+		return text(key, "Strang (Strand)").withOptions(MiiMtbRelease.SEQUENCE_ONTOLOGY,
+				new PartOption("SO:0002262", "+ (Watson)", "Watson_strand"),
+				new PartOption("SO:0002263", "− (Crick)", "Crick_strand"));
 	}
 
 	/** The part type with this URL segment, e.g. {@code hrd-score}. */

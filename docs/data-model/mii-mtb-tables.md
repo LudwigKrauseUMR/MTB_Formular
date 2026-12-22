@@ -86,10 +86,10 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_ngs_bericht` | `msi` | NGS_Bericht | MSI | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `einfache_variante` | NGS_Bericht | Einfache_Variante | simple text for the class (MTB-129) | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `rna_seq` | NGS_Bericht | RNA_Seq | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
-| `mtb_ngs_bericht` | `rna_fusion` | NGS_Bericht | RNA_Fusion | simple text for the class (MTB-129) | VARCHAR(4000) |
-| `mtb_ngs_bericht` | `dna_fusion` | NGS_Bericht | DNA_Fusion | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `rna_fusion` | NGS_Bericht | RNA_Fusion | simple text for the class (MTB-129), unused since MTB-136 | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `dna_fusion` | NGS_Bericht | DNA_Fusion | simple text for the class (MTB-129), unused since MTB-136 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `ploidie` | NGS_Bericht | Ploidie | simple text (MTB-129), unused since MTB-131 | VARCHAR(4000) |
-| `mtb_ngs_bericht` | `cnv` | NGS_Bericht | CNV | simple text for the class (MTB-129) | VARCHAR(4000) |
+| `mtb_ngs_bericht` | `cnv` | NGS_Bericht | CNV | simple text for the class (MTB-129), unused since MTB-136 | VARCHAR(4000) |
 | `mtb_ngs_bericht` | `episode_of_care_pk` | NGS_Bericht | (aggregation) |  | BIGINT FK |
 | `mtb_ngs_qc` | `sequencing_read_type` | NGS_QC | Sequencing_Read_Type | Zeichenkette | VARCHAR(255) |
 | `mtb_ngs_qc` | `lueckenstatistik` | NGS_QC | Lueckenstatistik | Dezimalzahl | NUMERIC(19,6) |
@@ -164,21 +164,25 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_rna_fusion` | `fusion_partner_5` | RNA_Fusion | 5'FusionPartner | Zeichenkette | VARCHAR(255) |
 | `mtb_rna_fusion` | `varianten_id` | RNA_Fusion | Varianten_ID | Zeichenkette | VARCHAR(255) |
 | `mtb_rna_fusion` | `ngs_bericht_pk` | RNA_Fusion | (aggregation) |  | BIGINT FK |
+| `mtb_rna_fusion` | `bemerkung` | RNA_Fusion | (FHIR note) | Zeichenkette (MTB-136) | VARCHAR(4000) |
 | `mtb_rna_fusion_partner` | `strand_{code,display,system,version}` | RNA_Fusion_Partner | RNA_Fusion_Partner_Strand | Kode | 4 × VARCHAR(255) |
 | `mtb_rna_fusion_partner` | `transcript_position` | RNA_Fusion_Partner | RNA_Fusion_Partner_Transcript_Position | Zähler | BIGINT |
 | `mtb_rna_fusion_partner` | `exon_id` | RNA_Fusion_Partner | RNA_Fusion_Partner_Exon_ID | Zeichenkette | VARCHAR(255) |
 | `mtb_rna_fusion_partner` | `transcript_id` | RNA_Fusion_Partner | RNA_Fusion_Partner_Transcript_ID | Zeichenkette | VARCHAR(255) |
 | `mtb_rna_fusion_partner` | `gen` | RNA_Fusion_Partner | RNA_Fusion_Partner_Gen | Zeichenkette | VARCHAR(255) |
 | `mtb_rna_fusion_partner` | `rna_fusion_pk` | RNA_Fusion_Partner | (aggregation) |  | BIGINT FK |
+| `mtb_rna_fusion_partner` | `seite` | RNA_Fusion_Partner | five-prime-* / three-prime-* | "5" or "3" (MTB-136) | VARCHAR(1) |
 | `mtb_dna_fusion` | `number_reported_reads` | DNA_Fusion | Number_reported_reads | Zähler | BIGINT |
 | `mtb_dna_fusion` | `domain_3` | DNA_Fusion | 3'Domain | Zeichenkette | VARCHAR(255) |
 | `mtb_dna_fusion` | `domain_5` | DNA_Fusion | 5'Domain | Zeichenkette | VARCHAR(255) |
 | `mtb_dna_fusion` | `varianten_id` | DNA_Fusion | Varianten_ID | Zeichenkette | VARCHAR(255) |
 | `mtb_dna_fusion` | `ngs_bericht_pk` | DNA_Fusion | (aggregation) |  | BIGINT FK |
+| `mtb_dna_fusion` | `bemerkung` | DNA_Fusion | (FHIR note) | Zeichenkette (MTB-136) | VARCHAR(4000) |
 | `mtb_dna_fusion_partner` | `chromosom` | DNA_Fusion_Partner | Fusion_Partner_Chromosom | Zeichenkette | VARCHAR(255) |
 | `mtb_dna_fusion_partner` | `position` | DNA_Fusion_Partner | Fusion_Partner_Position | Zähler | BIGINT |
 | `mtb_dna_fusion_partner` | `gen` | DNA_Fusion_Partner | Fusion_Partner_Gen | Zähler | VARCHAR(255) |
 | `mtb_dna_fusion_partner` | `dna_fusion_pk` | DNA_Fusion_Partner | (aggregation) |  | BIGINT FK |
+| `mtb_dna_fusion_partner` | `seite` | DNA_Fusion_Partner | five-prime-* / three-prime-* | "5" or "3" (MTB-136) | VARCHAR(1) |
 | `mtb_ploidie` | `kopienanzahl_wert` | Ploidie | Kopienanzahl | Zähler, as Dezimalzahl (MTB-131) | NUMERIC(19,6) |
 | `mtb_ploidie` | `interpretation` | Ploidie | (MII profile: interpretation) | Kode (MTB-131) | VARCHAR(255) |
 | `mtb_ploidie` | `bemerkung` | Ploidie | (FHIR note) | Zeichenkette (MTB-131) | VARCHAR(4000) |
@@ -193,6 +197,7 @@ Every table also has `pk` (BIGINT, generated). A model attribute of type Kode is
 | `mtb_copy_number_variante` | `chromosom` | Copy_Number_Variante | Chromosom | Zeichenkette | VARCHAR(255) |
 | `mtb_copy_number_variante` | `varianten_id` | Copy_Number_Variante | Varianten_ID | Zeichenkette | VARCHAR(255) |
 | `mtb_copy_number_variante` | `ngs_bericht_pk` | Copy_Number_Variante | (aggregation) |  | BIGINT FK |
+| `mtb_copy_number_variante` | `bemerkung` | Copy_Number_Variante | (FHIR note) | Zeichenkette (MTB-136) | VARCHAR(4000) |
 | `mtb_beschluss_therapieplan` | `erstellungsdatum` | MTB_Beschluss_Therapieplan | Erstellungsdatum | Datum | DATE |
 | `mtb_beschluss_therapieplan` | `protokollauszug` | MTB_Beschluss_Therapieplan | Protokollauszug | Zeichenkette | VARCHAR(4000) |
 | `mtb_beschluss_therapieplan` | `status_begruendung` | MTB_Beschluss_Therapieplan | Status_Begründung | Zeichenkette | VARCHAR(4000) |

@@ -33,6 +33,11 @@ import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsMetadaten;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Sequenzierkit;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.LibraryPraeparationskit;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Sequenziergeraet;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.DnaFusion;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.DnaFusionPartner;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.RnaFusion;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.RnaFusionPartner;
+import de.example.notes.mtbdiagnosis.domain.tumorboard.CopyNumberVariante;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.NgsQc;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.Ploidie;
 import de.example.notes.mtbdiagnosis.domain.tumorboard.RnaSeq;
@@ -78,9 +83,12 @@ public class NgsBerichtFhirMapper {
 	private record Finding(String name, Function<NgsBericht, String> text) {
 	}
 
-	private static final List<Finding> FINDINGS = List.of(new Finding("Einfache Variante", NgsBericht::getEinfacheVariante),
-			new Finding("RNA-Fusion", NgsBericht::getRnaFusion), new Finding("DNA-Fusion", NgsBericht::getDnaFusion),
-			new Finding("Copy-Number-Variante", NgsBericht::getCnv));
+	private static final List<Finding> FINDINGS = List
+		.of(new Finding("Einfache Variante", NgsBericht::getEinfacheVariante));
+
+	private static final String UCUM = "http://unitsofmeasure.org";
+
+	private static final java.util.regex.Pattern HGNC_ID = java.util.regex.Pattern.compile("(?i)(HGNC:\\d+)\\s*(.*)");
 
 	/** The report followed by the resources it refers to; empty when the entry has no value. */
 	List<Resource> resources(NgsBericht bericht, String patientReference) {
@@ -274,8 +282,21 @@ public class NgsBerichtFhirMapper {
 					.setValue(new StringType(text));
 			}
 		}
+		// MTB-136: entries that only hold a text (e.g. "keine nachgewiesen") are notes, not variant Observations.
+		bericht.getDnaFusions().stream().filter(fusion -> !structured(fusion)).forEach(fusion -> freeText(observation,
+				"DNA-Fusion", fusion.getBemerkung()));
+		bericht.getRnaFusions().stream().filter(fusion -> !structured(fusion)).forEach(fusion -> freeText(observation,
+				"RNA-Fusion", fusion.getBemerkung()));
+		bericht.getCopyNumberVarianten().stream().filter(cnv -> !structured(cnv)).forEach(cnv -> freeText(observation,
+				"Copy-Number-Variante", cnv.getBemerkung()));
 		parts.forEach(part -> observation.addHasMember(reference(part)));
 		return observation;
+	}
+
+	private static void freeText(Observation observation, String name, String text) {
+		if (hasText(text)) {
+			observation.addNote().setText(name + ": " + text);
+		}
 	}
 
 	/** The structured results, in the model's order. */
@@ -319,7 +340,222 @@ public class NgsBerichtFhirMapper {
 			parts.add(complete(observation, quantity(ploidie.getKopienanzahl(), null, null), NgsPartType.PLOIDIE,
 					ploidie.getInterpretation(), ploidie.getBemerkung()));
 		}
+		bericht.getDnaFusions().stream().filter(NgsBerichtFhirMapper::structured)
+			.forEach(fusion -> parts.add(dnaFusion(fusion, patientReference)));
+		bericht.getRnaFusions().stream().filter(NgsBerichtFhirMapper::structured)
+			.forEach(fusion -> parts.add(rnaFusion(fusion, patientReference)));
+		bericht.getCopyNumberVarianten().stream().filter(NgsBerichtFhirMapper::structured)
+			.forEach(cnv -> parts.add(copyNumberVariant(cnv, patientReference)));
 		return parts;
+	}
+
+	private static boolean structured(DnaFusion fusion) {
+		return !fusion.getPartner().isEmpty() || fusion.getNumberReportedReads() != null || hasText(fusion.getDomain5())
+				|| hasText(fusion.getDomain3()) || hasText(fusion.getVariantenId());
+	}
+
+	private static boolean structured(RnaFusion fusion) {
+		return !fusion.getPartner().isEmpty() || fusion.getNumberReportedReads() != null || hasText(fusion.getCosmicId())
+				|| hasText(fusion.getEffect()) || hasText(fusion.getFusionPartner5()) || hasText(fusion.getFusionPartner3())
+				|| hasText(fusion.getVariantenId());
+	}
+
+	private static boolean structured(CopyNumberVariante cnv) {
+		return hasText(cnv.getChromosom()) || !cnv.getPositionsbereiche().isEmpty()
+				|| !cnv.getBetroffeneGenKodierungen().isEmpty() || hasText(cnv.getType()) || cnv.getTotalCn() != null
+				|| cnv.getRelativeCn() != null || hasText(cnv.getCna()) || hasText(cnv.getCnb())
+				|| hasText(cnv.getReportedFocality()) || hasText(cnv.getCopyNumberNeutralLoh())
+				|| hasText(cnv.getVariantenId());
+	}
+
+	/** MTB-136: a variant Observation (LOINC 69548-6, value "Present") with Varianten-ID and number of reads. */
+	private static Observation variant(String kind, Long pk, String profile, String patientReference, String variantenId,
+			Long reads) {
+		Observation observation = observation(kind, pk, profile, patientReference, GENETICS);
+		observation.getCode().addCoding(VARIANT_CODE.copy());
+		if (hasText(variantenId)) {
+			observation.addIdentifier().setValue(variantenId);
+		}
+		if (reads != null) {
+			component(observation, new CodeableConcept().addCoding(loinc("82121-5")),
+					new Quantity().setValue(reads).setUnit("reads").setSystem(UCUM).setCode("1"));
+		}
+		observation.setValue(new CodeableConcept().addCoding(new Coding(MiiMtbRelease.LOINC, "LA9633-4", "Present")));
+		return observation;
+	}
+
+	private static CodeableConcept biomarker(String code) {
+		return new CodeableConcept().addCoding(new Coding(MiiMtbRelease.MOLEKULARE_BIOMARKER_CODE_SYSTEM, code, null));
+	}
+
+	private static String side(String seite) {
+		return "5".equals(seite) ? "five-prime-" : "three-prime-";
+	}
+
+	/** MTB-136: DNA_Fusion with its 5' and 3' DNA_Fusion_Partner; a missing gene is taken from the domain. */
+	private static Observation dnaFusion(DnaFusion fusion, String patientReference) {
+		Observation observation = variant("dna-fusion", fusion.getPk(), MiiMtbRelease.DNA_FUSION_PROFILE,
+				patientReference, fusion.getVariantenId(), fusion.getNumberReportedReads());
+		for (String seite : List.of("5", "3")) {
+			DnaFusionPartner partner = fusion.partner(seite);
+			String domain = "5".equals(seite) ? fusion.getDomain5() : fusion.getDomain3();
+			if (partner != null && hasText(partner.getChromosom())) {
+				component(observation, biomarker(side(seite) + "chromosome"),
+						option(NgsPartType.DNA_FUSION, "partner" + seite + "Chromosom", partner.getChromosom()));
+			}
+			if (partner != null && partner.getPosition() != null) {
+				component(observation, biomarker(side(seite) + "position"), range(partner.getPosition(), partner.getPosition()));
+			}
+			String gene = partner != null && hasText(partner.getGen()) ? partner.getGen() : domain;
+			component(observation, biomarker(side(seite) + "gene"), gene(gene));
+		}
+		if (hasText(fusion.getDomain5())) {
+			observation.addNote().setText("5'-Domäne: " + fusion.getDomain5());
+		}
+		if (hasText(fusion.getDomain3())) {
+			observation.addNote().setText("3'-Domäne: " + fusion.getDomain3());
+		}
+		return complete(observation, null, NgsPartType.DNA_FUSION, null, fusion.getBemerkung());
+	}
+
+	/** MTB-136: RNA_Fusion with its 5' and 3' RNA_Fusion_Partner; a missing gene is taken from 5'/3'FusionPartner. */
+	private static Observation rnaFusion(RnaFusion fusion, String patientReference) {
+		Observation observation = variant("rna-fusion", fusion.getPk(), MiiMtbRelease.RNA_FUSION_PROFILE,
+				patientReference, fusion.getVariantenId(), fusion.getNumberReportedReads());
+		for (String seite : List.of("5", "3")) {
+			RnaFusionPartner partner = fusion.partner(seite);
+			String named = "5".equals(seite) ? fusion.getFusionPartner5() : fusion.getFusionPartner3();
+			String gene = partner != null && hasText(partner.getGen()) ? partner.getGen() : named;
+			component(observation, biomarker(side(seite) + "gene"), gene(gene));
+			if (partner == null) {
+				continue;
+			}
+			component(observation, biomarker(side(seite) + "transcript-id"), transcript(partner.getTranscriptId()));
+			component(observation, biomarker(side(seite) + "exon-id"), concept(partner.getExonId()));
+			if (partner.getTranscriptPosition() != null) {
+				component(observation, biomarker(side(seite) + "position"),
+						range(partner.getTranscriptPosition(), partner.getTranscriptPosition()));
+			}
+			if (partner.getStrand() != null && hasText(partner.getStrand().getCode())) {
+				component(observation, biomarker(side(seite) + "strand"),
+						option(NgsPartType.RNA_FUSION, "partner" + seite + "Strand", partner.getStrand().getCode()));
+			}
+		}
+		if (hasText(fusion.getCosmicId())) {
+			component(observation, new CodeableConcept().addCoding(loinc("81252-9")),
+					new CodeableConcept().addCoding(new Coding(MiiMtbRelease.COSMIC, fusion.getCosmicId().strip(), null)));
+		}
+		if (hasText(fusion.getEffect())) {
+			observation.addNote().setText("Effect: " + fusion.getEffect());
+		}
+		return complete(observation, null, NgsPartType.RNA_FUSION, null, fusion.getBemerkung());
+	}
+
+	/** MTB-136: Copy_Number_Variante; CNA, CNB and focality that are not numbers become notes. */
+	private static Observation copyNumberVariant(CopyNumberVariante cnv, String patientReference) {
+		Observation observation = variant("copy-number-variante", cnv.getPk(),
+				MiiMtbRelease.COPY_NUMBER_VARIANT_PROFILE, patientReference, cnv.getVariantenId(), null);
+		NgsPartType type = NgsPartType.COPY_NUMBER_VARIANTE;
+		if (hasText(cnv.getChromosom())) {
+			component(observation, new CodeableConcept().addCoding(loinc("48000-4")),
+					option(type, "chromosom", cnv.getChromosom()));
+		}
+		for (var bereich : cnv.getPositionsbereiche()) {
+			component(observation, new CodeableConcept().addCoding(loinc("81254-5")),
+					range(bereich.getStart(), bereich.getEnde()));
+		}
+		for (var gen : cnv.getBetroffeneGenKodierungen()) {
+			component(observation, new CodeableConcept().addCoding(loinc("48018-6")),
+					gene(String.join(" ", java.util.stream.Stream.of(gen.getHgncId(), gen.getSymbol())
+						.filter(NgsBerichtFhirMapper::hasText)
+						.toList())));
+		}
+		if (cnv.getTotalCn() != null) {
+			component(observation, new CodeableConcept().addCoding(loinc("82155-3")), count(cnv.getTotalCn().toString(), "1"));
+		}
+		if (cnv.getRelativeCn() != null) {
+			component(observation, biomarker("relative-copy-number"),
+					new Quantity().setValue(cnv.getRelativeCn()).setSystem(UCUM).setCode("1"));
+		}
+		number(observation, "copy-number-allele-a", "CNA", cnv.getCna(), "1");
+		number(observation, "copy-number-allele-b", "CNB", cnv.getCnb(), "1");
+		number(observation, "reported-focality", "Reported focality", cnv.getReportedFocality(), "%");
+		if (hasText(cnv.getType())) {
+			component(observation,
+					new CodeableConcept().addCoding(new Coding(MiiMtbRelease.BWHC_COPY_NUMBER_VARIANT, "type", null)),
+					option(type, "type", cnv.getType()));
+		}
+		if (hasText(cnv.getCopyNumberNeutralLoh())) {
+			component(observation, biomarker("copy-number-neutral-loh"),
+					option(type, "copyNumberNeutralLoh", cnv.getCopyNumberNeutralLoh()));
+		}
+		return complete(observation, null, type, null, cnv.getBemerkung());
+	}
+
+	/** A number as a component in {@code unit}; other text as a note. */
+	private static void number(Observation observation, String code, String name, String text, String unit) {
+		if (!hasText(text)) {
+			return;
+		}
+		Quantity quantity = count(text, unit);
+		if (quantity != null) {
+			component(observation, biomarker(code), quantity);
+		}
+		else {
+			observation.addNote().setText(name + ": " + text);
+		}
+	}
+
+	private static Quantity count(String text, String unit) {
+		try {
+			return new Quantity().setValue(new java.math.BigDecimal(text.strip().replace(',', '.').replace("%", "").strip()))
+				.setSystem(UCUM)
+				.setCode(unit)
+				.setUnit("%".equals(unit) ? "%" : null);
+		}
+		catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
+	private static org.hl7.fhir.r4.model.Range range(Long low, Long high) {
+		org.hl7.fhir.r4.model.Range range = new org.hl7.fhir.r4.model.Range();
+		if (low != null) {
+			range.setLow(new org.hl7.fhir.r4.model.SimpleQuantity().setValue(low));
+		}
+		if (high != null) {
+			range.setHigh(new org.hl7.fhir.r4.model.SimpleQuantity().setValue(high));
+		}
+		return range;
+	}
+
+	/** An HGNC ID with optional symbol ("HGNC:427 ALK") is coded; a symbol alone is text. */
+	private static CodeableConcept gene(String text) {
+		if (!hasText(text)) {
+			return null;
+		}
+		java.util.regex.Matcher matcher = HGNC_ID.matcher(text.strip());
+		if (matcher.matches()) {
+			String symbol = matcher.group(2).strip();
+			return new CodeableConcept().addCoding(new Coding(MiiMtbRelease.HGNC,
+					matcher.group(1).toUpperCase(java.util.Locale.ROOT), symbol.isEmpty() ? null : symbol));
+		}
+		return new CodeableConcept().setText(text.strip());
+	}
+
+	/** RefSeq (NM_, NR_, XM_) and Ensembl (ENST) transcripts are coded; other IDs are text. */
+	private static CodeableConcept transcript(String text) {
+		if (!hasText(text)) {
+			return null;
+		}
+		String id = text.strip();
+		if (id.matches("(NM|NR|XM|XR)_\\d+(\\.\\d+)?")) {
+			return new CodeableConcept().addCoding(new Coding(MiiMtbRelease.REFSEQ, id, null));
+		}
+		if (id.matches("ENST\\d+(\\.\\d+)?")) {
+			return new CodeableConcept().addCoding(new Coding(MiiMtbRelease.ENSEMBL, id, null));
+		}
+		return new CodeableConcept().setText(id);
 	}
 
 	private static Observation hrdScore(HrdScore hrd, String patientReference) {

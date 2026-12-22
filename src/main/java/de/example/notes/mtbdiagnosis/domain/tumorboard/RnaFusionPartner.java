@@ -31,6 +31,10 @@ public class RnaFusionPartner {
 	@JoinColumn(name = "rna_fusion_pk")
 	private RnaFusion rnaFusion;
 
+	/** MTB-136: the side of the partner in the fusion, "5" (5') or "3" (3'). */
+	@Column(name = "seite", length = 1)
+	private String seite;
+
 	/** Model: RNA_Fusion_Partner_Strand: Kode. */
 	@Embedded
 	@AttributeOverrides({
@@ -106,5 +110,18 @@ public class RnaFusionPartner {
 
 	public void setGen(String gen) {
 		this.gen = gen;
+	}
+
+	public String getSeite() {
+		return seite;
+	}
+
+	public void setSeite(String seite) {
+		this.seite = seite;
+	}
+
+	/** MTB-136: true when no value of the partner is given. */
+	public boolean isEmpty() {
+		return gen == null && transcriptId == null && exonId == null && transcriptPosition == null && strand == null;
 	}
 }
