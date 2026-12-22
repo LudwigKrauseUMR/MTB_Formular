@@ -1,0 +1,141 @@
+{
+  "schema": "comforge-observations/v1",
+  "repository": "LudwigKrauseUMR/MTB_Formular",
+  "ticket": "MTB-141",
+  "initiative": "MTB-141",
+  "issueNumber": 81,
+  "specification": {
+    "digest": "10810a0d6332d088d5c5aef7230d7f9929ae67f99199e7f63158b30d310b06df",
+    "digestVerified": true
+  },
+  "base": {
+    "commit": "ed2ea2f556491577cc6ba0748a6ccfb23d913018"
+  },
+  "candidate": {
+    "commit": "5ac05f45d52a83c1b7e1d1c5f00b2cc70c34fb7d",
+    "tree": "7df39edcc9f49f702e5b79440bcac0bc11436a2a"
+  },
+  "changed": {
+    "files": [
+      {
+        "path": "README.md",
+        "change": "modified",
+        "additions": 3,
+        "deletions": 2
+      },
+      {
+        "path": "docs/decisions/0030-navigation-collapsed-one-level-at-a-time.md",
+        "change": "added",
+        "additions": 40,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/EpisodePartType.java",
+        "change": "modified",
+        "additions": 5,
+        "deletions": 4
+      },
+      {
+        "path": "src/main/java/de/example/notes/mtbdiagnosis/dto/episode/ModelNode.java",
+        "change": "modified",
+        "additions": 4,
+        "deletions": 13
+      },
+      {
+        "path": "src/main/resources/static/js/nav-tree.js",
+        "change": "added",
+        "additions": 30,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/fragments.html",
+        "change": "modified",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "src/main/resources/templates/navigation.html",
+        "change": "modified",
+        "additions": 17,
+        "deletions": 16
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/EpisodeControllerTest.java",
+        "change": "modified",
+        "additions": 50,
+        "deletions": 16
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisControllerTest.java",
+        "change": "modified",
+        "additions": 6,
+        "deletions": 3
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/MtbDiagnosisWebFlowTest.java",
+        "change": "modified",
+        "additions": 10,
+        "deletions": 1
+      },
+      {
+        "path": "src/test/java/de/example/notes/mtbdiagnosis/web/PatientControllerTest.java",
+        "change": "modified",
+        "additions": 4,
+        "deletions": 5
+      }
+    ],
+    "count": 11,
+    "additions": 171,
+    "deletions": 60,
+    "truncated": false
+  },
+  "validation": {
+    "status": "PASS",
+    "at": "2026-12-22T12:59:40.192Z",
+    "snapshot": false,
+    "policy": "configuration",
+    "commands": [
+      {
+        "name": "build-and-test",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 354310
+      },
+      {
+        "name": "hygiene",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 11732
+      },
+      {
+        "name": "security",
+        "exitStatus": 0,
+        "timedOut": false,
+        "durationMs": 2039
+      }
+    ],
+    "summary": null,
+    "reason": null
+  },
+  "gates": [
+    {
+      "gate": "build-and-test",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "hygiene",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "gate": "security",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "generatedBy": {
+    "tool": "@comforge/cli",
+    "version": "0.18.2"
+  }
+}

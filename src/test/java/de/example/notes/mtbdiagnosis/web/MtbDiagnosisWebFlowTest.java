@@ -239,6 +239,15 @@ class MtbDiagnosisWebFlowTest {
 			.contains("<code value=\"396925001\"");
 	}
 
+	/** MTB-141: the script that closes the sub-levels of a closed navigation node is served. */
+	@Test
+	void navTreeScriptIsServed() throws Exception {
+		mvc.perform(get("/js/nav-tree.js"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("nav.toc.tree")))
+			.andExpect(content().string(containsString("addEventListener('toggle'")));
+	}
+
 	@Test
 	void valuePickerScriptIsServed() throws Exception {
 		mvc.perform(get("/js/value-picker.js"))
@@ -254,7 +263,7 @@ class MtbDiagnosisWebFlowTest {
 	@Test
 	void scriptsAndStylesheetsAreLinkedByTheirContentSoNoOldCopyIsUsed() throws Exception {
 		String html = mvc.perform(get("/patients")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-		for (String file : java.util.List.of("css/app", "js/value-picker", "js/scroll-position")) {
+		for (String file : java.util.List.of("css/app", "js/value-picker", "js/scroll-position", "js/nav-tree")) {
 			java.util.regex.Matcher link = java.util.regex.Pattern.compile("\"(/" + file + "-([0-9a-f]{32})\\.(?:js|css))\"")
 				.matcher(html);
 			assertThat(link.find()).as(file).isTrue();

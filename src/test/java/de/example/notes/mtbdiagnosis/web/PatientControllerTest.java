@@ -129,7 +129,7 @@ class PatientControllerTest {
 	}
 
 	@Test
-	void episodePageOpensOnlyItsEpisodeBelowThePatient() throws Exception {
+	void episodePageShowsAllEpisodesBelowThePatientCollapsed() throws Exception {
 		when(service.get(12L)).thenReturn(de.example.notes.mtbdiagnosis.TestData.fullDiagnosis("D-12"));
 		String html = mvc.perform(get("/episodes/6/allgemein")).andExpect(status().isOk()).andReturn().getResponse()
 			.getContentAsString();
@@ -137,10 +137,9 @@ class PatientControllerTest {
 		String tree = html.substring(start, html.indexOf("</nav>", start));
 
 		assertThat(tree).containsSubsequence("href=\"/patients/1\"", "Molekulares Tumorboard 10.01.2025", "Molekulares Tumorboard 22.09.2026");
-		int second = tree.indexOf("Molekulares Tumorboard 22.09.2026");
-		assertThat(tree.substring(tree.lastIndexOf("<details", second), second)).contains("open");
-		int first = tree.indexOf("Molekulares Tumorboard 10.01.2025");
-		assertThat(tree.substring(tree.lastIndexOf("<details", first), first)).doesNotContain("open");
+		// MTB-141: every node, the episode shown included, is collapsed when the page loads; the current entry is marked.
+		assertThat(tree).as("no node rendered open").doesNotContain("<details open").contains("<details>")
+			.contains("href=\"/episodes/6/allgemein\" class=\"current\"");
 		// MTB-128: the Tumorboard opens on Allgemein; it links to its patient in the tree and shows the patient ID.
 		assertThat(tree).as("episode links to its patient").contains("href=\"/patients/1\"");
 		assertThat(html).contains("name=\"patientId\"", "value=\"P-1\"");

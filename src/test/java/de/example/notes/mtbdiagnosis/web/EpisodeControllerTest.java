@@ -268,8 +268,8 @@ class EpisodeControllerTest {
 				}
 			}
 		}
-		assertThat(html).as("the part is open in the navigation")
-			.containsPattern("<details open=\"open\">\\s*<summary><a href=\"/episodes/5/parts/ngs-bericht\"");
+		assertThat(html).as("MTB-141: the part is collapsed in the navigation, like every node")
+			.containsPattern("<details>\\s*<summary><a href=\"/episodes/5/parts/ngs-bericht\"");
 		assertThat(html).as("value sets as dropdowns, suggestions, stored choice")
 			.contains(">Hoch (H)</option>", ">MSI-H (LA26203-2)</option>", ">PCR</option>",
 					"<option value=\"Paired-end\">Paired-end</option>", "list=\"ngs-7-ngs-qc-list-0-sequencingReadType\"")
@@ -604,14 +604,14 @@ class EpisodeControllerTest {
 		}
 	}
 
-	/** MTB-134: TMB, HRD-Score, BRCAness and MSI are grouped under KomplexeBiomarker in the tree, which is open. */
+	/** MTB-134: TMB, HRD-Score, BRCAness and MSI are grouped under KomplexeBiomarker in the tree (MTB-141: collapsed). */
 	@Test
 	void navigationGroupsTheComplexBiomarkers() throws Exception {
 		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn().getResponse()
 			.getContentAsString();
 
 		java.util.regex.Matcher group = java.util.regex.Pattern
-			.compile("<details open=\"open\" class=\"model-group\">\\s*<summary><a href=\"/episodes/5/parts/ngs-bericht#gruppe-komplexe-biomarker\">"
+			.compile("<details class=\"model-group\">\\s*<summary><a href=\"/episodes/5/parts/ngs-bericht#gruppe-komplexe-biomarker\">"
 					+ "KomplexeBiomarker</a></summary>(.*?)</details>", java.util.regex.Pattern.DOTALL)
 			.matcher(html);
 		assertThat(group.find()).isTrue();
@@ -643,14 +643,17 @@ class EpisodeControllerTest {
 				html.indexOf("/ngs-berichte/7/einfache-variante#"));
 		assertThat(Pattern.compile("/ngs-berichte/7/([a-z-]+)#").matcher(biomarker).results().map(m -> m.group(1)))
 			.containsExactly("tmb", "hrd-score", "brcaness", "msi");
-		java.util.regex.Matcher group = Pattern.compile("<details open=\"open\" class=\"model-group\">\\s*<summary><a href=\"/episodes/5/parts/"
+		java.util.regex.Matcher group = Pattern.compile("<details class=\"model-group\">\\s*<summary><a href=\"/episodes/5/parts/"
 				+ "ngs-bericht#gruppe-ngs-metadaten\">NGS_Metadaten</a></summary>(.*?)</details>", Pattern.DOTALL).matcher(html);
 		assertThat(group.find()).isTrue();
 		assertThat(Pattern.compile(">([^<]+)</a>").matcher(group.group(1)).results().map(m -> m.group(1)))
 			.containsExactly("Sequenzierkit", "Library_Praeperationskit", "Sequenziergeraet", "NGS_QC");
 	}
 
-	/** MTB-136: Ploidie, DNA-/RNA-Fusion and CNV are a box; a fusion entry shows its 5' and 3' partner. */
+	/**
+	 * MTB-136: Ploidie, DNA-/RNA-Fusion and CNV are a box; a fusion entry shows its 5' and 3' partner. MTB-141: the
+	 * partners are in the form only, not in the navigation.
+	 */
 	@Test
 	void structuralChangesAreAGroupAndFusionsShowTheirPartners() throws Exception {
 		when(ngsBerichte.getAll(5L)).thenReturn(List.of(new NgsBerichtParts(7L, java.time.LocalDate.of(2026, 9, 30),
@@ -668,11 +671,12 @@ class EpisodeControllerTest {
 				">+ (Watson)</option>", "<option value=\"LA21270-6\" selected=\"selected\">17</option>", ">High-level gain (Amplifikation)</option>",
 				"name=\"rows[0].values[partner3TranscriptId]\"");
 		java.util.regex.Matcher nav = Pattern.compile("<summary><a href=\"/episodes/5/parts/ngs-bericht#gruppe-strukturelle-veraenderungen\">"
-				+ "StrukturelleVeraenderungen</a></summary>(.*?)</details>\\s*</li>\\s*</ul>\\s*</details>", Pattern.DOTALL).matcher(html);
+				+ "StrukturelleVeraenderungen</a></summary>(.*?)</details>", Pattern.DOTALL).matcher(html);
 		assertThat(nav.find()).isTrue();
+		assertThat(nav.group(1)).as("no sub-levels below the fusions").doesNotContain("<details");
 		assertThat(Pattern.compile(">([A-Za-z_]+)</a>").matcher(nav.group(1)).results().map(m -> m.group(1)))
-			.containsExactly("Ploidie", "DNA_Fusion", "DNA_Fusion_Partner", "RNA_Fusion", "RNA_Fusion_Partner",
-					"Copy_Number_Variante");
+			.containsExactly("Ploidie", "DNA_Fusion", "RNA_Fusion", "Copy_Number_Variante");
+		assertThat(html).doesNotContain("DNA_Fusion_Partner</a>", "RNA_Fusion_Partner</a>", "DNA_Fusion_Partner</summary>");
 		assertThat(html).doesNotContain(">Copy_Number_Variante</span>", ">RNA_Fusion</span>");
 	}
 
@@ -691,7 +695,7 @@ class EpisodeControllerTest {
 		assertThat(html).contains("<a href=\"/episodes/5/parts/ngs-bericht#ngs-7\">NGS-Bericht 1 vom 20.05.2026</a>",
 				"<a href=\"/episodes/5/parts/ngs-bericht#ngs-8\">NGS-Bericht 2 vom 27.05.2026</a>",
 				"href=\"/episodes/5/parts/ngs-bericht#ngs-8-gruppe-komplexe-biomarker\">KomplexeBiomarker</a>",
-				"href=\"/episodes/5/parts/ngs-bericht#ngs-8-rna-fusion\">RNA_Fusion_Partner</a>",
+				"href=\"/episodes/5/parts/ngs-bericht#ngs-8-rna-fusion\">RNA_Fusion</a>",
 				"id=\"ngs-8-rna-fusion\"", "id=\"ngs-8-gruppe-komplexe-biomarker\"");
 		assertThat(html).doesNotContain("href=\"/episodes/5/parts/ngs-bericht#tmb\"");
 	}
@@ -710,7 +714,10 @@ class EpisodeControllerTest {
 					"+ Add <span>RNA-Fusion</span>");
 	}
 
-	/** MTB-139: Einfache_Variante has Gen and Positionsbereich boxes, a Save per entry and its subtree in the navigation. */
+	/**
+	 * MTB-139: Einfache_Variante has Gen and Positionsbereich boxes and a Save per entry. MTB-141: in the navigation it
+	 * is a plain link, without Gen_Kodierung and Positionsbereich below it.
+	 */
 	@Test
 	void einfacheVarianteHasGeneAndPositionBoxesAndASavePerEntry() throws Exception {
 		when(ngsBerichte.getAll(5L)).thenReturn(List.of(new NgsBerichtParts(7L, java.time.LocalDate.of(2026, 9, 30),
@@ -727,11 +734,38 @@ class EpisodeControllerTest {
 				"value=\"140753336\"", "<option value=\"LA21260-7\" selected=\"selected\">7</option>",
 				"name=\"rows[1].values[genHgncId]\"", "mii-pr-mtb-einfache-variante", "value=\"unklare Signifikanz (VUS)\"");
 		assertThat(html).as("only Einfache_Variante saves per entry").doesNotContain("aria-label=\"Save RNA-Seq 1\"");
-		java.util.regex.Matcher nav = Pattern.compile("<summary><a href=\"/episodes/5/parts/ngs-bericht#einfache-variante\">"
-				+ "Einfache_Variante</a></summary>(.*?)</details>", Pattern.DOTALL).matcher(html);
-		assertThat(nav.find()).isTrue();
-		assertThat(Pattern.compile("#einfache-variante\">([A-Za-z_]+)</a>").matcher(nav.group(1)).results()
-			.map(m -> m.group(1))).containsExactly("Gen_Kodierung", "Positionsbereich");
+		assertThat(html).containsPattern("<li>\\s*<a href=\"/episodes/5/parts/ngs-bericht#einfache-variante\">Einfache_Variante</a>")
+			.doesNotContain(">Gen_Kodierung</a>", ">Positionsbereich</a>", "Einfache_Variante</a></summary>");
+	}
+
+	/**
+	 * MTB-141: with a DNA_Fusion, an RNA_Fusion and an Einfache_Variante, the navigation has no partner, gene or
+	 * position nodes, renders no node open, and still links to the entries; the forms keep their boxes.
+	 */
+	@Test
+	void ngsNavigationHasNoSubLevelsBelowFusionsAndVariantsAndIsCollapsed() throws Exception {
+		when(ngsBerichte.getAll(5L)).thenReturn(List.of(new NgsBerichtParts(7L, java.time.LocalDate.of(2026, 9, 30),
+				Map.of(NgsPartType.DNA_FUSION, List.of(new EpisodePartRow(1L, Map.of("partner5Gen", "HGNC:3430 ERG"))),
+						NgsPartType.RNA_FUSION, List.of(new EpisodePartRow(2L, Map.of("partner5Gen", "HGNC:1316 EML4"))),
+						NgsPartType.EINFACHE_VARIANTE, List.of(new EpisodePartRow(3L, Map.of("genSymbol", "BRAF")))))));
+
+		String html = mvc.perform(get("/episodes/5/parts/ngs-bericht")).andExpect(status().isOk()).andReturn().getResponse()
+			.getContentAsString();
+		int start = html.indexOf("<nav class=\"toc tree\"");
+		String tree = html.substring(start, html.indexOf("</nav>", start));
+
+		assertThat(tree).as("no partner, gene or position nodes")
+			.doesNotContain("DNA_Fusion_Partner", "RNA_Fusion_Partner", "Gen_Kodierung", "Positionsbereich");
+		assertThat(tree).as("no collapsible node rendered open").contains("<details").doesNotContain("<details open", " open=");
+		for (String slug : List.of("dna-fusion", "rna-fusion", "einfache-variante")) {
+			assertThat(tree).as(slug + " is a plain link")
+				.containsPattern("<li>\\s*<a href=\"/episodes/5/parts/ngs-bericht#" + slug + "\">[A-Za-z_]+</a>\\s*</li>");
+			assertThat(html).as(slug + " link target").contains("id=\"" + slug + "\"");
+		}
+		assertThat(html).as("the forms keep the partner, gene and position boxes")
+			.contains("<legend>5&#39;-Fusionspartner (DNA_Fusion_Partner)</legend>",
+					"<legend>3&#39;-Fusionspartner (RNA_Fusion_Partner)</legend>", "<legend>Gen (Gen_Kodierung)</legend>",
+					"<legend>Positionsbereich</legend>", "value=\"HGNC:3430 ERG\"", "value=\"BRAF\"");
 	}
 
 	/** MTB-139: an Einfache_Variante is checked and saved with its NGS-Bericht; the page returns to its section. */
