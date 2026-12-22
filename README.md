@@ -65,7 +65,8 @@ columns and links: `docs/data-model/mii-mtb-tables.md`, rules: `docs/decisions/0
 Episode of care (MTB-122): the start page `/episodes` lists MTB episodes of care (MII `MTB_EpisodeOfCare`), the
 main input. The left navigation is a collapsible tree: the episode, its diagnoses (with the sections of the diagnosis
 form) and the first-degree parts (Einwilligung, Vortherapie, ECOG, Probe, Molekular-Pathologie-Befund, NGS-Bericht,
-MTB-Beschluss, Follow-up) with simple string forms; deeper model classes are listed without form. Diagnoses stored
+MTB-Beschluss, Follow-up) with simple string forms; deeper model classes are listed without form. Every node of the tree
+is collapsed when a page loads and opens one level at a time (MTB-141, `docs/decisions/0030-navigation-collapsed-one-level-at-a-time.md`). Diagnoses stored
 before are linked to an episode of their patient at start-up. See `docs/decisions/0015-episode-of-care-main-input.md`.
 
 Patients and search (MTB-123): the start page `/patients` lists patients, the top level of the GUI; a patient can
@@ -109,7 +110,7 @@ like the MII MTB model: **NGS-Metadaten** (Art der Sequenzierung, Erstellungsdat
 with one Sequenzierkit, Library-Präparationskit and Sequenziergerät each (MTB-137) and NGS-QC) and **Komplexe Biomarker** (TMB, HRD-Score,
 BRCAness, MSI), RNA-Seq, and **Strukturelle Veränderungen** (MTB-136: Ploidie, DNA-Fusion and RNA-Fusion with their 5' and 3'
 partner, Copy-Number-Variante with position range and affected genes). Value sets are dropdowns; the navigation has the
-same groups, and with several NGS-Berichte one subtree per report. **Einfache Variante** (MTB-139) has its own entries with Gen and Positionsbereich boxes and a Save per entry; an RNA-Seq entry with the same Varianten-ID refers to it in the FHIR export. NGS-Berichte are in the FHIR export and validation of the diagnosis
+same groups, and with several NGS-Berichte one subtree per report (MTB-141: without sub-levels below the fusions and Einfache Variante). **Einfache Variante** (MTB-139) has its own entries with Gen and Positionsbereich boxes and a Save per entry; an RNA-Seq entry with the same Varianten-ID refers to it in the FHIR export. NGS-Berichte are in the FHIR export and validation of the diagnosis
 and the Molekulares Tumorboard (kits and sequencer as Device), with the "Export FHIR XML" and "Validate FHIR (MII)" buttons
 on the page. Texts entered before become the Bemerkung of their part. See decisions 0022, 0023 and 0024 in
 `docs/decisions/` (MTB-136: 0025, MTB-139: 0028, MTB-140: 0029).
