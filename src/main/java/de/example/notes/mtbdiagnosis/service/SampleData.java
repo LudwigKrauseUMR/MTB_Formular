@@ -110,6 +110,14 @@ public class SampleData implements ApplicationRunner {
 			if (upgraded > 0) {
 				log.info("Replaced {} outdated sample entry list(s) (Einwilligung, ECOG, Probe) with valid examples", upgraded);
 			}
+			int diagnoses = completeSampleDiagnoses();
+			if (diagnoses > 0) {
+				log.info("Added example values to {} sample diagnosis/diagnoses", diagnoses);
+			}
+			int parts = completeEpisodeParts();
+			if (parts > 0) {
+				log.info("Added example values to {} sample entry list(s)", parts);
+			}
 			int completed = completeNgsBerichte();
 			if (completed > 0) {
 				log.info("Added example values to {} sample NGS-Bericht(e)", completed);
@@ -185,10 +193,139 @@ public class SampleData implements ApplicationRunner {
 	}
 
 	/**
-	 * MTB-130/MTB-131: gives the NGS-Berichte of sample patients stored by an earlier version (without, or with only
-	 * simple texts) the missing example values. Only an NGS-Bericht that still is the example is completed: same
-	 * Erstellungsdatum and no value that differs from it, in its own fields and in its structured parts; edited ones
-	 * and other patients are left alone. Returns how many NGS-Berichte were completed.
+	 * MTB-138: gives the stored diagnosis of every sample patient the example values of each section that is still
+	 * empty (germline codes, staging, other classifications of a staging entry with the example's date, Tumorausbreitung,
+	 * WHO grade ZNS, histology, notes, health insurance); sections with values are left alone. Returns how many
+	 * diagnoses got values.
+	 */
+	public int completeSampleDiagnoses() {
+		int completed = 0;
+		Map<Long, MtbDiagnosis> stored = service.findAll();
+		for (SampleCase example : cases()) {
+			String patientId = example.patient().getId();
+			Map.Entry<Long, MtbDiagnosis> entry = stored.entrySet().stream()
+				.filter(e -> e.getValue().getPatient() != null && patientId.equals(e.getValue().getPatient().getId()))
+				.findFirst().orElse(null);
+			if (entry == null) {
+				continue;
+			}
+			MtbDiagnosis d = entry.getValue();
+			MtbDiagnosis e = example.diagnosis();
+			boolean changed = false;
+			if (isEmpty(d.getGermlineCodes()) && !isEmpty(e.getGermlineCodes())) {
+				d.setGermlineCodes(e.getGermlineCodes());
+				changed = true;
+			}
+			if (isEmpty(d.getHistology()) && !isEmpty(e.getHistology())) {
+				d.setHistology(e.getHistology());
+				changed = true;
+			}
+			if (isEmpty(d.getNotes()) && !isEmpty(e.getNotes())) {
+				d.setNotes(e.getNotes());
+				changed = true;
+			}
+			if (e.getStaging() != null) {
+				if (d.getStaging() == null || isEmpty(d.getStaging().getHistory())) {
+					d.setStaging(e.getStaging());
+					changed = true;
+				}
+				else {
+					for (TumorStaging s : d.getStaging().getHistory()) {
+						TumorStaging match = e.getStaging().getHistory().stream()
+							.filter(x -> x.getDate() != null && x.getDate().equals(s.getDate())).findFirst().orElse(null);
+						if (match != null && isEmpty(s.getOtherClassifications())) {
+							s.setOtherClassifications(match.getOtherClassifications());
+							changed = true;
+						}
+					}
+				}
+			}
+			MiiDiagnoseTumorausbreitung ausbreitung = service.getTumorausbreitung(entry.getKey());
+			MiiTumorausbreitung erst = ausbreitung.getErstdiagnose();
+			MiiTumorausbreitung mtb = ausbreitung.getMolekularesTumorboard();
+			if (erst.isEmpty() && !example.tumorausbreitung().getErstdiagnose().isEmpty()) {
+				erst = example.tumorausbreitung().getErstdiagnose();
+				changed = true;
+			}
+			if (mtb.isEmpty() && !example.tumorausbreitung().getMolekularesTumorboard().isEmpty()) {
+				mtb = example.tumorausbreitung().getMolekularesTumorboard();
+				changed = true;
+			}
+			MiiWhoGradTumorZns who = service.getWhoGradZns(entry.getKey());
+			if (isBlank(who.getGrad()) && !isBlank(example.whoGradZns().getGrad())) {
+				who = example.whoGradZns();
+				changed = true;
+			}
+			Patient patient = service.getPatient(patientId);
+			if (patient.getHealthInsurance() != null && patient.getHealthInsurance().getReference() == null
+					&& example.patient().getHealthInsurance().getReference() != null) {
+				patient.getHealthInsurance().setReference(example.patient().getHealthInsurance().getReference());
+				changed = true;
+			}
+			if (changed) {
+				service.update(entry.getKey(), patient, d, new MiiDiagnoseTumorausbreitung(erst, mtb), who);
+				completed++;
+			}
+		}
+		return completed;
+	}
+
+	/**
+	 * MTB-138: in the episode of every sample patient, a list of entries (except the NGS-Berichte, see
+	 * {@link #completeNgsBerichte()}) that is empty, or whose entries only hold values of the example entries at the
+	 * same place, gets the example entries; lists with other values are left alone. Returns how many lists changed.
+	 */
+	public int completeEpisodeParts() {
+		int completed = 0;
+		for (Map.Entry<String, SampleEpisodes.SampleEpisode> sample : SampleEpisodes.byPatientId().entrySet()) {
+			if (!service.hasDiagnosis(sample.getKey())) {
+				continue;
+			}
+			Long episode = episodes.episodeOfPatient(sample.getKey());
+			for (Map.Entry<EpisodePartType, List<EpisodePartRow>> part : sample.getValue().parts().entrySet()) {
+				if (part.getKey() == EpisodePartType.NGS_BERICHT) {
+					continue;
+				}
+				List<EpisodePartRow> stored = episodes.getParts(episode, part.getKey());
+				List<EpisodePartRow> example = part.getValue();
+				if (stored.size() > example.size()) {
+					continue;
+				}
+				boolean outdated = stored.isEmpty() && !example.isEmpty();
+				boolean onlyExample = true;
+				for (int i = 0; i < stored.size(); i++) {
+					onlyExample &= isPartOf(stored.get(i), example.get(i));
+					outdated |= !isPartOf(example.get(i), stored.get(i));
+				}
+				outdated |= stored.size() < example.size();
+				if (onlyExample && outdated) {
+					List<EpisodePartRow> rows = new ArrayList<>();
+					for (int i = 0; i < example.size(); i++) {
+						rows.add(new EpisodePartRow(i < stored.size() ? stored.get(i).getPk() : null,
+								new LinkedHashMap<>(example.get(i).getValues())));
+					}
+					episodes.saveParts(episode, part.getKey(), rows);
+					completed++;
+				}
+			}
+		}
+		return completed;
+	}
+
+	private static boolean isEmpty(java.util.Collection<?> values) {
+		return values == null || values.isEmpty();
+	}
+
+	private static boolean isBlank(String value) {
+		return value == null || value.isBlank();
+	}
+
+	/**
+	 * MTB-130/MTB-131: gives the NGS-Berichte of sample patients stored by an earlier version the missing example
+	 * values; the NGS-Bericht is found by its Erstellungsdatum. MTB-138: decided part by part ({@link #isReplaceable}):
+	 * a part without entries, with only a remark of an earlier example version or only example values gets the example;
+	 * a part with other values is left alone, and so are the NGS-Bericht's own fields when one of them differs. Other
+	 * patients are never touched. Returns how many NGS-Berichte got values.
 	 */
 	public int completeNgsBerichte() {
 		int completed = 0;
@@ -204,8 +341,7 @@ public class SampleData implements ApplicationRunner {
 				for (int i = 0; i < examples.size(); i++) {
 					Map<NgsPartType, List<EpisodePartRow>> parts = sample.getValue().ngsParts().get(i);
 					Map<String, String> example = examples.get(i).getValues();
-					if (example.get("erstellungsdatum").equals(row.getValues().get("erstellungsdatum"))
-							&& isPartOf(row, examples.get(i)) && isPartOf(stored.parts(), parts)) {
+					if (example.get("erstellungsdatum").equals(row.getValues().get("erstellungsdatum"))) {
 						if (complete(episode, stored, parts, row, examples.get(i), rows)) {
 							completed++;
 						}
@@ -221,29 +357,61 @@ public class SampleData implements ApplicationRunner {
 	private boolean complete(Long episode, NgsBerichtParts stored, Map<NgsPartType, List<EpisodePartRow>> parts,
 			EpisodePartRow row, EpisodePartRow example, List<EpisodePartRow> rows) {
 		boolean changed = false;
-		if (!isPartOf(example, row)) {
+		if (isPartOf(row, example) && !isPartOf(example, row)) {
 			row.setValues(new LinkedHashMap<>(example.getValues()));
 			episodes.saveParts(episode, EpisodePartType.NGS_BERICHT, rows);
 			changed = true;
 		}
 		for (Map.Entry<NgsPartType, List<EpisodePartRow>> part : parts.entrySet()) {
 			List<EpisodePartRow> storedRows = stored.parts().get(part.getKey());
-			if (storedRows.isEmpty() || !isPartOf(part.getValue().get(0), storedRows.get(0))) {
-				ngsBerichte.saveParts(episode, stored.pk(), part.getKey(), part.getValue());
+			if (isReplaceable(part.getKey(), storedRows, part.getValue()) && (storedRows.size() < part.getValue().size()
+					|| !isPartOf(part.getValue().get(0), storedRows.get(0)))) {
+				ngsBerichte.saveParts(episode, stored.pk(), part.getKey(), withPks(storedRows, part.getValue()));
 				changed = true;
 			}
 		}
 		return changed;
 	}
 
-	/** Whether every stored structured entry only holds values of the example. */
-	private static boolean isPartOf(Map<NgsPartType, List<EpisodePartRow>> stored,
-			Map<NgsPartType, List<EpisodePartRow>> example) {
-		return stored.entrySet().stream().allMatch(part -> {
-			List<EpisodePartRow> rows = part.getValue();
-			List<EpisodePartRow> exampleRows = example.getOrDefault(part.getKey(), List.of());
-			return rows.isEmpty() || rows.size() == 1 && !exampleRows.isEmpty() && isPartOf(rows.get(0), exampleRows.get(0));
-		});
+	/**
+	 * MTB-138: the example entries with the keys of the stored entries at the same place, so a stored entry is updated,
+	 * not replaced (an NGS_Metadaten keeps its kits and sequencer).
+	 */
+	private static List<EpisodePartRow> withPks(List<EpisodePartRow> stored, List<EpisodePartRow> example) {
+		List<EpisodePartRow> rows = new ArrayList<>();
+		for (int i = 0; i < example.size(); i++) {
+			rows.add(new EpisodePartRow(i < stored.size() ? stored.get(i).getPk() : null,
+					new LinkedHashMap<>(example.get(i).getValues())));
+		}
+		return rows;
+	}
+
+	/**
+	 * MTB-138: whether the stored entries of a part may be replaced by the example: none, only remarks of an earlier
+	 * example version, or only values of the example entries at the same place. Entries with other values (edited)
+	 * stay, also when other parts of the same NGS-Bericht are completed.
+	 */
+	private static boolean isReplaceable(NgsPartType type, List<EpisodePartRow> rows, List<EpisodePartRow> exampleRows) {
+		if (rows.stream().allMatch(row -> isEarlierRemark(type, row))) {
+			return true;
+		}
+		if (rows.size() > exampleRows.size()) {
+			return false;
+		}
+		for (int i = 0; i < rows.size(); i++) {
+			if (!isPartOf(rows.get(i), exampleRows.get(i))) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** MTB-138: whether the entry only holds a remark of an earlier version of the examples. */
+	private static boolean isEarlierRemark(NgsPartType type, EpisodePartRow row) {
+		String remark = row.getValues().get("bemerkung");
+		return remark != null && SampleEpisodes.EARLIER_REMARKS.getOrDefault(type, java.util.Set.of()).contains(remark)
+				&& row.getValues().entrySet().stream()
+					.allMatch(v -> "bemerkung".equals(v.getKey()) || v.getValue() == null || v.getValue().isBlank());
 	}
 
 	/** Whether every value of {@code row} is the same in {@code other}. */
@@ -273,6 +441,8 @@ public class SampleData implements ApplicationRunner {
 				code("C71.1", "Frontallappen", ICD_O_3, "2019"));
 		d.setType(types(type(MtbDiagnosisTypeCoding.CodeEnum.MAIN, LocalDate.of(2025, 11, 4))));
 		d.setGrading(grading(grade(LocalDate.of(2025, 11, 12), "4")));
+		d.setGermlineCodes(new LinkedHashSet<>(List.of(code("Z80.8",
+				"Bösartige Neubildung sonstiger Organe oder Systeme in der Familienanamnese", ICD10_GM, "2026"))));
 		d.setHistology(histology("HIST-2025-11873"));
 		d.setGuidelineTreatmentStatus(guideline(MtbDiagnosisGuidelineTreatmentStatusCoding.CodeEnum.EXHAUSTED));
 		d.setNotes(notes("Glioblastom, IDH-Wildtyp, MGMT-Promotor unmethyliert. Resektion und Radiochemotherapie nach Stupp.",
@@ -294,9 +464,11 @@ public class SampleData implements ApplicationRunner {
 				code("C34.1", "Bösartige Neubildung: Oberlappen (-Bronchus)", ICD10_GM, "2026"),
 				code("C34.1", "Lungenoberlappen", ICD_O_3, "2019"));
 		d.setType(types(type(MtbDiagnosisTypeCoding.CodeEnum.MAIN, LocalDate.of(2025, 6, 17))));
-		d.setStaging(staging(stage(LocalDate.of(2025, 6, 30), TumorStagingMethodCoding.CodeEnum.CLINICAL, "T2a", "N2", "M0"),
-				stage(LocalDate.of(2026, 8, 12), TumorStagingMethodCoding.CodeEnum.CLINICAL, "T2a", "N2", "M1b")));
+		d.setStaging(staging(stage(LocalDate.of(2025, 6, 30), TumorStagingMethodCoding.CodeEnum.CLINICAL, "T2a", "N2", "M0", "IIIA"),
+				stage(LocalDate.of(2026, 8, 12), TumorStagingMethodCoding.CodeEnum.CLINICAL, "T2a", "N2", "M1b", "IVA")));
 		d.setGrading(grading(grade(LocalDate.of(2025, 6, 24), "3")));
+		d.setGermlineCodes(new LinkedHashSet<>(List.of(code("Z80.1",
+				"Bösartige Neubildung der Trachea, der Bronchien oder der Lunge in der Familienanamnese", ICD10_GM, "2026"))));
 		d.setHistology(histology("HIST-2025-05211", "MOL-2026-00342"));
 		d.setGuidelineTreatmentStatus(guideline(MtbDiagnosisGuidelineTreatmentStatusCoding.CodeEnum.EXHAUSTED));
 		d.setNotes(notes("Adenokarzinom, PD-L1 TPS 5 %. Progress unter Chemoimmuntherapie, ossäre Metastase.",
@@ -313,12 +485,12 @@ public class SampleData implements ApplicationRunner {
 	/** Sigmoid colon carcinoma, metastasised to the liver at diagnosis; family history of colorectal cancer. */
 	private static SampleCase colorectalCancer() {
 		Patient patient = patient("SAMPLE-CRC-01", GenderCoding.CodeEnum.MALE, LocalDate.of(1974, 12, 1), 52,
-				HealthInsuranceTypeCoding.CodeEnum.PKV, null, null, "13075039");
+				HealthInsuranceTypeCoding.CodeEnum.PKV, "168140950", "Debeka Krankenversicherungsverein a. G.", "13075039");
 		MtbDiagnosis d = diagnosis(patient, LocalDate.of(2026, 1, 20),
 				code("C18.7", "Bösartige Neubildung: Colon sigmoideum", ICD10_GM, "2026"),
 				code("C18.7", "Colon sigmoideum", ICD_O_3, "2019"));
 		d.setType(types(type(MtbDiagnosisTypeCoding.CodeEnum.MAIN, LocalDate.of(2026, 1, 20))));
-		d.setStaging(staging(stage(LocalDate.of(2026, 2, 3), TumorStagingMethodCoding.CodeEnum.PATHOLOGIC, "T3", "N1b", "M1a")));
+		d.setStaging(staging(stage(LocalDate.of(2026, 2, 3), TumorStagingMethodCoding.CodeEnum.PATHOLOGIC, "T3", "N1b", "M1a", "IVA")));
 		d.setGrading(grading(grade(LocalDate.of(2026, 2, 3), "2")));
 		d.setGermlineCodes(new LinkedHashSet<>(List.of(code("Z80.0", "Bösartige Neubildung der Verdauungsorgane in der Familienanamnese", ICD10_GM, "2026"))));
 		d.setHistology(histology("HIST-2026-00788"));
@@ -328,7 +500,8 @@ public class SampleData implements ApplicationRunner {
 				new MiiDiagnoseTumorausbreitung(
 						ausbreitung(MiiTumorausbreitungZeitpunkt.ERSTDIAGNOSE, LocalDate.of(2026, 2, 3),
 								MiiTumorausbreitungWert.METASTASES),
-						new MiiTumorausbreitung(MiiTumorausbreitungZeitpunkt.MOLEKULARES_TUMORBOARD)),
+						ausbreitung(MiiTumorausbreitungZeitpunkt.MOLEKULARES_TUMORBOARD, LocalDate.of(2026, 3, 16),
+								MiiTumorausbreitungWert.METASTASES)),
 				new MiiWhoGradTumorZns());
 	}
 
@@ -342,8 +515,8 @@ public class SampleData implements ApplicationRunner {
 				code("C50.4", "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse", ICD10_GM, "2026"),
 				code("C50.4", "Oberer äußerer Quadrant der Brust", ICD_O_3, "2019"));
 		d.setType(types(type(MtbDiagnosisTypeCoding.CodeEnum.MAIN, LocalDate.of(2024, 3, 8))));
-		d.setStaging(staging(stage(LocalDate.of(2024, 4, 2), TumorStagingMethodCoding.CodeEnum.PATHOLOGIC, "T2", "N1a", "M0"),
-				stage(LocalDate.of(2026, 2, 19), TumorStagingMethodCoding.CodeEnum.CLINICAL, "T2", "N1a", "M1")));
+		d.setStaging(staging(stage(LocalDate.of(2024, 4, 2), TumorStagingMethodCoding.CodeEnum.PATHOLOGIC, "T2", "N1a", "M0", "IIB"),
+				stage(LocalDate.of(2026, 2, 19), TumorStagingMethodCoding.CodeEnum.CLINICAL, "T2", "N1a", "M1", "IV")));
 		d.setGrading(grading(grade(LocalDate.of(2024, 4, 2), "3")));
 		d.setGermlineCodes(new LinkedHashSet<>(List.of(code("Z80.3", "Bösartige Neubildung der Brustdrüse [Mamma] in der Familienanamnese", ICD10_GM, "2026"))));
 		d.setHistology(histology("HIST-2024-02215"));
@@ -410,12 +583,15 @@ public class SampleData implements ApplicationRunner {
 		return new MtbDiagnosisStaging().history(new ArrayList<>(List.of(entries)));
 	}
 
-	private static TumorStaging stage(LocalDate date, TumorStagingMethodCoding.CodeEnum method, String t, String n, String m) {
+	/** MTB-138: with the UICC stage as other classification. */
+	private static TumorStaging stage(LocalDate date, TumorStagingMethodCoding.CodeEnum method, String t, String n, String m,
+			String uiccStage) {
 		return new TumorStaging().date(date(date))
 			.method(new TumorStagingMethodCoding().code(method))
 			.tnmClassification(new TumorStagingTnmClassification().tumor(code(t, null, UICC, TNM_EDITION))
 				.nodes(code(n, null, UICC, TNM_EDITION))
-				.metastasis(code(m, null, UICC, TNM_EDITION)));
+				.metastasis(code(m, null, UICC, TNM_EDITION)))
+			.otherClassifications(new ArrayList<>(List.of(code(uiccStage, "UICC-Stadium " + uiccStage, UICC, TNM_EDITION))));
 	}
 
 	private static List<Reference> histology(String... reportIds) {
