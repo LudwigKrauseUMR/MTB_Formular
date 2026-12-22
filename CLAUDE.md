@@ -39,7 +39,8 @@ Run every `comforge` command from the primary clone (this directory) as
   `./mvnw -o -q test -Dtest='<ChangedClass>*Test' -Dsurefire.failIfNoSpecifiedTests=false`
 - Add `ArchitectureTest` to -Dtest when you add, move or rename classes.
 - Re-run only what failed: `./mvnw -o -q test -Dtest='<FailingTest>#<method>'`
-- Exclude slow tests in the loop: `-DexcludedGroups=slow,fhir`
+- In the loop, leave out FHIR tests unless the ticket changes FHIR mapping, export or validation
+  code: `-DexcludedGroups=fhir`. They always run in the full `./mvnw -B test` before verify.
 - Run the full `./mvnw -B test` once, right before `comforge verify`. Never after every small step.
 
 ## Owner-controlled files (a ticket that changes them fails `comforge verify`)
@@ -58,14 +59,23 @@ If the specification cannot be done without changing one of them, stop and tell 
 - One test class: `./mvnw -o -q test -Dtest=MtbDiagnosisControllerTest`
 - Full check (before comforge verify): `./mvnw -B test`
 
-## FHIR export example (only on owners request)
+## FHIR export example and validation: only when the issue asks for it
 
-On owners request the ticket commits one FHIR export example that covers the whole data range, and validates it
-when the validator is running. Do this in the ticket's checkout, after the implementation and
-before the report (mtb-iteration step 6), and mention the result in the report.
+This step runs only if the ticket's issue contains this exact line:
+
+    FHIR-Export: yes
+
+Read it from the adopted issue text (mtb-iteration step 2). If the line is missing, or says
+anything else, skip all of the following and write "FHIR export example: not requested" in the
+report. Do not run it because the change touches FHIR code, because an earlier ticket did it, or
+because it seems useful. Do not start the app on port 8091, do not call the validator, do not
+create files in `docs/fhir-examples/`.
+
+When it is requested, do it in the ticket's checkout, after the implementation and before the
+report (mtb-iteration step 6):
 
 1. Start the checkout's app with its own throwaway database, never `./data`:
-   `./mvnw -q spring-boot:run -Dspring-boot.run.arguments="--server.port=8091 --spring.datasource.url=jdbc:h2:mem:fhir-example"`
+   `./mvnw -o -q spring-boot:run -Dspring-boot.run.arguments="--server.port=8091 --spring.datasource.url=jdbc:h2:mem:fhir-example"`
    (in the background; stop it afterwards by its process id).
 2. Enter one patient with one diagnosis in which every field the forms offer is filled, every
    repeatable section has at least two entries, and every section (including the MII parts) is
@@ -75,7 +85,7 @@ before the report (mtb-iteration step 6), and mention the result in the report.
 4. Check whether the FHIR validator is reachable on `http://localhost:8083` (do not start it). If
    it is, validate the export and save the returned OperationOutcome next to it:
    ```
-   curl -X POST http://localhost:8083/validateResource \
+   ./scripts/localcurl.sh -X POST http://localhost:8083/validateResource \
      -H "Content-Type: application/fhir+xml" -H "Accept: application/fhir+xml" \
      --data-binary @docs/fhir-examples/MTB-<number>-fhir-export.xml \
      -o docs/fhir-examples/MTB-<number>-fhir-validation.xml
