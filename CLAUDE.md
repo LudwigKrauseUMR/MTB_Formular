@@ -39,9 +39,17 @@ Run every `comforge` command from the primary clone (this directory) as
   `./mvnw -o -q test -Dtest='<ChangedClass>*Test' -Dsurefire.failIfNoSpecifiedTests=false`
 - Add `ArchitectureTest` to -Dtest when you add, move or rename classes.
 - Re-run only what failed: `./mvnw -o -q test -Dtest='<FailingTest>#<method>'`
-- In the loop, leave out FHIR tests unless the ticket changes FHIR mapping, export or validation
-  code: `-DexcludedGroups=fhir`. They always run in the full `./mvnw -B test` before verify.
-- Run the full `./mvnw -B test` once, right before `comforge verify`. Never after every small step.
+- Do not run the full test suite yourself. `comforge verify` runs it.
+
+## FHIR tests: only when the issue asks for them
+
+Tests tagged `@Tag("fhir")` are excluded from every Maven run by default (`pom.xml`, property
+`test.excludedGroups`), including the one in `comforge verify`. Run them only if the ticket's issue
+contains the line `FHIR-Tests: yes` or `FHIR-Export: yes`. Then add `-Pfhir-tests`:
+`./mvnw -o -q test -Pfhir-tests -Dtest='<ChangedClass>*Test' -Dsurefire.failIfNoSpecifiedTests=false`,
+and once before the report all of them: `./mvnw -o -q test -Pfhir-tests -Dgroups=fhir`.
+Without that line, do not run them, not even when the change touches FHIR code; say in the
+report "FHIR tests: not requested". A new FHIR test gets `@Tag("fhir")`.
 
 ## Owner-controlled files (a ticket that changes them fails `comforge verify`)
 
@@ -51,13 +59,12 @@ If the specification cannot be done without changing one of them, stop and tell 
 
 ## Commands
 
-- Build and test: `./mvnw -B verify` (compiles, runs all tests including ArchitectureTest)
+- Build and test: `./mvnw -B test` (what `comforge verify` runs; FHIR tests excluded)
 - Run: `./mvnw spring-boot:run` (port 8080, H2 console at /h2-console)
 - Knowledge: `npx comforge knowledge search "<topic>" --agent` before design decisions; cite only
   results marked committed.
 - Quick compile: `./mvnw -o -q compile`
 - One test class: `./mvnw -o -q test -Dtest=MtbDiagnosisControllerTest`
-- Full check (before comforge verify): `./mvnw -B test`
 
 ## FHIR export example and validation: only when the issue asks for it
 
