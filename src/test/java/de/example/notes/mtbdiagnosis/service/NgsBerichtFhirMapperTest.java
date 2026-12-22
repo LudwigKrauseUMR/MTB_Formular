@@ -205,9 +205,9 @@ class NgsBerichtFhirMapperTest {
 		Observation rna = (Observation) resources.get(11);
 		assertThat(rna.getIdentifierFirstRep().getValue()).isEqualTo("VAR-1");
 		assertThat(rna.getComponent()).extracting(c -> c.getCode().getText())
-			.containsExactly("Gen", "Ensembl-ID", "Entrez-ID", "Transcript ID", "Transcripts per million",
+			.containsExactly("Gen", "Transcript ID", "Transcripts per million",
 					"Tissue corrected expression", "Raw counts", "Library size", "Cohort ranking");
-		assertThat(rna.getComponent().get(4).getValueRatio().getDenominator().getValue()).isEqualByComparingTo("1000000");
+		assertThat(rna.getComponent().get(2).getValueRatio().getDenominator().getValue()).isEqualByComparingTo("1000000");
 	}
 
 	@Test

@@ -141,5 +141,8 @@ public final class MiiMtbRelease {
 
 	public static final String ENSEMBL = "http://www.ensembl.org";
 
+	/** NCBI Gene (Entrez) IDs, as HL7 Genomics Reporting codes them (MTB-140). */
+	public static final String NCBI_GENE = "http://www.ncbi.nlm.nih.gov/gene";
+
 	public static final String BWHC_COPY_NUMBER_VARIANT = "http://bwhc.de/mtb/genetics-copy-number-variant";
 }

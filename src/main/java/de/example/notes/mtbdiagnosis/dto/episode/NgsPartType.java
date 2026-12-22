@@ -107,7 +107,7 @@ public enum NgsPartType implements PartDefinition {
 					count("positionStart", "Start"), count("positionEnde", "Ende"))),
 
 	RNA_SEQ("rna-seq", "RNA-Seq", "RNA_Seq", "variant (HL7 Genomics Reporting)", true,
-			List.of(text("gen", "Gen (HGNC-Symbol)").withHelp("Beispiel: EGFR"),
+			List.of(text("gen", "Gen (HGNC-Symbol)").withHelp("Beispiel: HGNC:3236 EGFR oder EGFR"),
 					text("ensemblId", "Ensembl-ID").withHelp("Beispiel: ENSG00000146648"),
 					text("entrezId", "Entrez-ID").withHelp("Beispiel: 1956"),
 					text("transcriptId", "Transcript-ID"), text("variantenId", "Varianten-ID"),

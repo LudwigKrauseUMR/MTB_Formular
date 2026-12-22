@@ -673,11 +673,7 @@ public class NgsBerichtFhirMapper {
 		if (hasText(rnaSeq.getVariantenId())) {
 			observation.addIdentifier().setValue(rnaSeq.getVariantenId());
 		}
-		component(observation, new CodeableConcept().addCoding(loinc("48018-6")).setText("Gen"), concept(rnaSeq.getGen()));
-		component(observation, new CodeableConcept().addCoding(loinc("81252-9")).setText("Ensembl-ID"),
-				concept(rnaSeq.getEnsemblId()));
-		component(observation, new CodeableConcept().addCoding(loinc("81252-9")).setText("Entrez-ID"),
-				concept(rnaSeq.getEntrezId()));
+		component(observation, new CodeableConcept().addCoding(loinc("48018-6")).setText("Gen"), rnaSeqGene(rnaSeq));
 		component(observation, concept("Transcript ID"), concept(rnaSeq.getTranscriptId()));
 		component(observation, concept("Transcripts per million"), rnaSeq.getTranscriptsPerMillion() == null ? null
 				: new Ratio().setNumerator(new Quantity().setValue(rnaSeq.getTranscriptsPerMillion()))
@@ -688,6 +684,29 @@ public class NgsBerichtFhirMapper {
 		component(observation, concept("Library size"), quantity(rnaSeq.getLibrarySize()));
 		component(observation, concept("Cohort ranking"), quantity(rnaSeq.getCohortRanking()));
 		return complete(observation, null, NgsPartType.RNA_SEQ, null, rnaSeq.getBemerkung());
+	}
+
+	/**
+	 * MTB-140: the gene studied (LOINC 48018-6) holds all IDs of the gene, as in the package example of
+	 * Einfache_Variante: HGNC when the field has an ID ("HGNC:3236 EGFR"), Ensembl and NCBI Gene (Entrez) as further
+	 * codings. Before, Ensembl and Entrez were components coded 81252-9 "Discrete genetic variant", which is the code of
+	 * a variant, not of a gene, and the gene had no code.
+	 */
+	private static CodeableConcept rnaSeqGene(RnaSeq rnaSeq) {
+		CodeableConcept gene = gene(rnaSeq.getGen());
+		if (gene == null) {
+			gene = new CodeableConcept();
+		}
+		if (hasText(rnaSeq.getEnsemblId())) {
+			gene.addCoding(new Coding(MiiMtbRelease.ENSEMBL, rnaSeq.getEnsemblId().strip(), null));
+		}
+		if (hasText(rnaSeq.getEntrezId())) {
+			gene.addCoding(new Coding(MiiMtbRelease.NCBI_GENE, rnaSeq.getEntrezId().strip(), null));
+		}
+		if (!gene.hasText() && gene.getCodingFirstRep().hasDisplay()) {
+			gene.setText(gene.getCodingFirstRep().getDisplay());
+		}
+		return gene.isEmpty() ? null : gene;
 	}
 
 	private static void component(Observation observation, CodeableConcept code, Type value) {
