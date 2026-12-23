@@ -29,6 +29,8 @@
 	<properties>
 		<java.version>21</java.version>
 		<hapi-fhir.version>8.6.0</hapi-fhir.version>
+		<!-- MTB-142: tests tagged "fhir" are left out of every run unless the profile fhir-tests is active -->
+		<test.excludedGroups>fhir</test.excludedGroups>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -102,6 +104,14 @@
                                 	<jvmArguments>-Xmx1g</jvmArguments>
                           	</configuration>
                         </plugin>
+			<!-- MTB-142: JUnit tags excluded from the tests; "fhir" unless the profile fhir-tests is active -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<excludedGroups>${test.excludedGroups}</excludedGroups>
+				</configuration>
+			</plugin>
 			<!-- Compile the vendored MV64e DTOs from libs/ as a second source root -->
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
@@ -123,5 +133,15 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- MTB-142: run the FHIR tests too (./mvnw test -Pfhir-tests); only them: add -Dgroups=fhir -->
+		<profile>
+			<id>fhir-tests</id>
+			<properties>
+				<test.excludedGroups></test.excludedGroups>
+			</properties>
+		</profile>
+	</profiles>
 
 </project>

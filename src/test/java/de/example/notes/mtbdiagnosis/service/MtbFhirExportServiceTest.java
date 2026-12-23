@@ -16,6 +16,7 @@ import org.hl7.fhir.r4.model.Condition;
 import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.Observation;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +35,7 @@ import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradZnsWert;
 
 /** Export from the real H2 database; the XML is parsed back with HAPI FHIR. */
+@Tag("fhir")
 @SpringBootTest
 class MtbFhirExportServiceTest {
 

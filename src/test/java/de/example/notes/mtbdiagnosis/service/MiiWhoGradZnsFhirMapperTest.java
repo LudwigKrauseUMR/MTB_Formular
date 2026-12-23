@@ -4,12 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.hl7.fhir.r4.model.Condition;
 import org.hl7.fhir.r4.model.Observation;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import de.example.notes.mtbdiagnosis.dto.mii.MiiMtbRelease;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradTumorZns;
 import de.example.notes.mtbdiagnosis.dto.mii.MiiWhoGradZnsWert;
 
+@Tag("fhir")
 class MiiWhoGradZnsFhirMapperTest {
 
 	private final MiiWhoGradZnsFhirMapper mapper = new MiiWhoGradZnsFhirMapper();
